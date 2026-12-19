@@ -231,6 +231,64 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
       "RAG retrieves relevant external or private knowledge chunks at query time and injects them into the prompt, improving factual accuracy and reducing hallucinations.",
     xp: 45,
   },
+  {
+    id: "q-adk-1",
+    lessonId: "l-adk-1",
+    worldSlug: "agentic-adk",
+    topic: "Google ADK",
+    type: "scenario",
+    difficulty: "Hard",
+    prompt: "In Google ADK (adk-python), you need to fetch flight options and hotel options simultaneously before passing both to a summarizer agent. Which composition fits best?",
+    options: [
+      "ParallelAgent inside a SequentialAgent",
+      "A single while-True prompt loop",
+      "Three nested LoopAgents with no exit",
+      "Hard-coding responses inside SessionService",
+    ],
+    correctAnswer: "ParallelAgent inside a SequentialAgent",
+    teluguExplanation:
+      "Flights మరియు Hotels రెండూ independent tasks కాబట్టి **ParallelAgent** ఒకేసారి fetch చేస్తుంది. ఆ తర్వాత Summarizer run అవ్వాలి కాబట్టి మొత్తాన్ని **SequentialAgent** లో wrap చేస్తాం!",
+    englishExplanation:
+      "ParallelAgent runs independent sub-agents concurrently to cut latency, and wrapping it before the summarizer inside a SequentialAgent guarantees deterministic ordering.",
+    xp: 50,
+  },
+  {
+    id: "q-sd-1",
+    lessonId: "l-sd-1",
+    worldSlug: "system-design-pro",
+    topic: "System Design",
+    type: "scenario",
+    difficulty: "Hard",
+    prompt: "During a flash sale, your read-heavy API sees 10x traffic and database CPU spikes to 100%. What is the fastest high-impact mitigation?",
+    options: [
+      "Add Redis/CDN caching for hot reads and enable rate limiting",
+      "Rename all variables to camelCase",
+      "Remove all database indexes",
+      "Increase font size on the frontend",
+    ],
+    correctAnswer: "Add Redis/CDN caching for hot reads and enable rate limiting",
+    teluguExplanation:
+      "Hot read queries ని Redis cache లో పెడితే DB మీద load 90% తగ్గుతుంది, Rate Limiting abusive bursts ని 429 తో block చేస్తుంది!",
+    englishExplanation:
+      "Caching offloads repeated reads from the database while rate limiting protects capacity by shedding excess or abusive requests (HTTP 429).",
+    xp: 45,
+  },
+  {
+    id: "q-dp-1",
+    lessonId: "l-dp-1",
+    worldSlug: "system-design-pro",
+    topic: "Design Patterns",
+    type: "mcq",
+    difficulty: "Medium",
+    prompt: "Which design pattern lets you broadcast an event (like 'lesson completed') to XP, Streak, and Badge listeners independently?",
+    options: ["Observer Pattern", "Singleton Pattern", "Prototype Pattern", "Adapter Pattern"],
+    correctAnswer: "Observer Pattern",
+    teluguExplanation:
+      "YouTube Subscribe bell లాగా — ఒక event జరిగితే అన్ని subscribed listeners కి automatic గా notify చేసేదే **Observer Pattern**!",
+    englishExplanation:
+      "The Observer pattern establishes a one-to-many dependency so that when a subject changes state, all registered subscribers are notified automatically.",
+    xp: 35,
+  },
 ];
 
 export function getQuestionsByIds(ids: string[]): QuizQuestion[] {

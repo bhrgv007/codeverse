@@ -3,15 +3,14 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/layout/AppShell";
-import { Badge, DifficultyBadge } from "@/components/ui/primitives";
+import { DifficultyBadge } from "@/components/ui/primitives";
 import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
 import { LESSONS } from "@/data/lessons";
 import {
-  Sparkles,
   Volume2,
   Loader2,
-  ChevronUp,
-  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ArrowRight,
   Bookmark,
   BookmarkCheck,
@@ -76,123 +75,142 @@ export default function ReelsFeedPage() {
     }
   };
 
+  const go = (delta: number) => {
+    setPlayingId(null);
+    setIndex((i) => (i + delta + LESSONS.length) % LESSONS.length);
+  };
+
   return (
     <AppShell showRightPanel={false}>
-      <div className="mx-auto max-w-4xl space-y-5">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="mx-auto max-w-2xl space-y-5">
+        <div className="flex flex-wrap items-end justify-between gap-2">
           <div>
-            <Badge variant="violet" className="mb-2">
-              <Sparkles className="h-3 w-3" /> 60-Second Telugu Micro-Lessons
-            </Badge>
-            <h1 className="text-2xl font-bold sm:text-3xl">Concept Reels</h1>
+            <h1 className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl">Concept Reels</h1>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Fast, reel-style Telugu explanations with everyday analogies, 3-line code, and neural voiceover.
+              Short, easy Telugu explanations with an everyday analogy, code snippet, and voiceover.
             </p>
           </div>
-          <span className="font-mono-code text-xs text-[var(--text-muted)]">
-            Reel {(index % LESSONS.length) + 1} / {LESSONS.length}
+          <span className="tabular-nums font-mono-code text-xs text-[var(--text-muted)]">
+            {String((index % LESSONS.length) + 1).padStart(2, "0")} / {String(LESSONS.length).padStart(2, "0")}
           </span>
         </div>
 
-        <div className="flex flex-col items-center gap-4 md:flex-row md:items-stretch md:justify-center">
-          {/* Vertical Reel Card */}
-          <div className="relative flex w-full max-w-md flex-col justify-between overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-6 shadow-2xl shadow-black/50">
-            <div>
-              <div className="flex items-center justify-between gap-2">
-                <Badge variant="cyan">{lesson.worldSlug.toUpperCase()}</Badge>
-                <div className="flex items-center gap-2">
-                  <DifficultyBadge level={lesson.level} />
-                  <button
-                    onClick={() => toggleBookmarkLesson(lesson.id)}
-                    className="rounded-lg p-1.5 text-[var(--text-muted)] hover:text-cyan-300"
-                    aria-label="Bookmark lesson"
-                  >
-                    {bookmarked ? (
-                      <BookmarkCheck className="h-4 w-4 text-cyan-400" />
-                    ) : (
-                      <Bookmark className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
+        {/* Progress Track */}
+        <div className="flex gap-1">
+          {LESSONS.map((l, i) => (
+            <button
+              key={l.id}
+              onClick={() => {
+                setPlayingId(null);
+                setIndex(i);
+              }}
+              aria-label={`Open reel ${i + 1}: ${l.title}`}
+              className={`h-1.5 flex-1 rounded-full transition ${
+                i === index ? "bg-[var(--accent)]" : "bg-[var(--border-subtle)] hover:bg-[var(--border-strong)]"
+              }`}
+            />
+          ))}
+        </div>
 
-              <h2 className="mt-4 text-2xl font-extrabold leading-tight text-white">
-                {lesson.title}
-              </h2>
+        {/* Main Reel Card */}
+        <article className="overflow-hidden rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] shadow-2xl shadow-black/40">
+          <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-3.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono-code text-[11px] font-medium text-[var(--text-muted)] uppercase">
+                {lesson.worldSlug}
+              </span>
+              <DifficultyBadge level={lesson.level} />
+            </div>
+            <button
+              onClick={() => toggleBookmarkLesson(lesson.id)}
+              className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+              aria-label="Bookmark lesson"
+            >
+              {bookmarked ? (
+                <BookmarkCheck className="h-4 w-4 text-[var(--accent-text)]" />
+              ) : (
+                <Bookmark className="h-4 w-4" />
+              )}
+            </button>
+          </div>
 
-              <p className="font-telugu mt-4 text-base leading-relaxed text-slate-100">
-                {lesson.teluguExplanationParagraphs[0]}
+          <div className="space-y-5 p-5 sm:p-6">
+            <h2 className="text-xl font-bold leading-snug tracking-[-0.02em] sm:text-2xl">
+              {lesson.title}
+            </h2>
+
+            <p className="font-telugu text-[15px] leading-relaxed text-[var(--text-primary)] sm:text-base">
+              {lesson.teluguExplanationParagraphs[0]}
+            </p>
+
+            <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.07] p-4">
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-300">
+                <Lightbulb className="h-3.5 w-3.5" /> {lesson.realLifeAnalogy.title}
               </p>
+              <p className="font-telugu mt-1.5 text-xs leading-relaxed text-[var(--text-primary)] sm:text-sm">
+                {lesson.realLifeAnalogy.teluguStory}
+              </p>
+            </div>
 
-              <div className="mt-4 rounded-2xl border border-amber-500/25 bg-amber-500/10 p-3.5">
-                <p className="flex items-center gap-1.5 text-[11px] font-semibold text-amber-300 uppercase">
-                  <Lightbulb className="h-3.5 w-3.5" /> Everyday Analogy
-                </p>
-                <p className="font-telugu mt-1 text-xs leading-relaxed text-slate-200">
-                  {lesson.realLifeAnalogy.teluguStory}
-                </p>
-              </div>
-
-              <div className="mt-4 overflow-hidden rounded-2xl border border-slate-800 bg-[#050811]">
-                <pre className="overflow-x-auto p-3.5 font-mono-code text-[11px] leading-5 text-cyan-200">
-                  {lesson.codeExample.code}
-                </pre>
-                <div className="border-t border-slate-800 px-3.5 py-2 font-mono-code text-[11px] text-emerald-300">
-                  &gt; {lesson.codeExample.output.split("\n")[0]}
-                </div>
-              </div>
-
-              <div className="mt-4 rounded-xl border border-cyan-500/25 bg-cyan-500/10 p-3 text-xs text-cyan-100">
-                <strong className="text-cyan-300">Interview Definition:</strong> &ldquo;{lesson.englishDefinition}&rdquo;
+            <div className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[#07090e]">
+              <pre className="overflow-x-auto p-4 font-mono-code text-xs leading-5 text-slate-200">
+                {lesson.codeExample.code}
+              </pre>
+              <div className="border-t border-white/5 px-4 py-2 font-mono-code text-[11px] text-emerald-400">
+                &gt; {lesson.codeExample.output.split("\n")[0]}
               </div>
             </div>
 
-            <div className="mt-6 flex items-center gap-2.5">
+            <div className="border-t border-[var(--border-subtle)] pt-4">
+              <p className="text-[11px] font-medium text-[var(--text-muted)]">
+                Interview definition (English)
+              </p>
+              <p className="mt-1 text-sm leading-relaxed text-[var(--text-secondary)]">
+                {lesson.englishDefinition}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3.5 sm:px-5">
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => go(-1)}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)]"
+                aria-label="Previous reel"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                onClick={() => go(1)}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--border-strong)]"
+                aria-label="Next reel"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="flex flex-1 items-center justify-end gap-2">
               <button
                 onClick={playReelAudio}
                 disabled={loadingAudio}
-                className="cv-btn-primary inline-flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 text-xs font-bold disabled:opacity-60"
+                className="cv-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs disabled:opacity-60"
               >
                 {loadingAudio ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
                 ) : (
-                  <Volume2 className="h-4 w-4" />
+                  <Volume2 className="h-3.5 w-3.5" />
                 )}
-                {playingId === lesson.id ? "Playing Telugu..." : "Play Telugu Voice"}
+                {playingId === lesson.id ? "Playing..." : "Listen (Telugu)"}
               </button>
               <Link
                 href={`/lesson/${lesson.id}`}
-                className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white hover:bg-white/20"
+                className="inline-flex items-center gap-1 rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]"
               >
-                Full Lesson <ArrowRight className="h-3.5 w-3.5" />
+                Full lesson <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
           </div>
-
-          {/* Vertical Navigation Controls */}
-          <div className="flex flex-row items-center justify-center gap-3 md:flex-col">
-            <button
-              onClick={() => {
-                setPlayingId(null);
-                setIndex((i) => (i - 1 + LESSONS.length) % LESSONS.length);
-              }}
-              className="cv-card flex h-12 w-12 items-center justify-center rounded-full hover:border-cyan-400/50"
-              aria-label="Previous reel"
-            >
-              <ChevronUp className="h-5 w-5" />
-            </button>
-            <button
-              onClick={() => {
-                setPlayingId(null);
-                setIndex((i) => (i + 1) % LESSONS.length);
-              }}
-              className="cv-card flex h-12 w-12 items-center justify-center rounded-full hover:border-cyan-400/50"
-              aria-label="Next reel"
-            >
-              <ChevronDown className="h-5 w-5" />
-            </button>
-          </div>
-        </div>
+        </article>
       </div>
     </AppShell>
   );

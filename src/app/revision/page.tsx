@@ -52,57 +52,64 @@ export default function RevisionPage() {
 
   return (
     <AppShell>
-      <div className="space-y-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <Badge variant="cyan" className="mb-2">Under 2 Minutes Per Topic</Badge>
-            <h1 className="text-2xl font-bold sm:text-3xl">Revision Center</h1>
+      <div className="min-w-0 space-y-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl">Revision Center</h1>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Memory notes, Telugu one-liners, interview definitions, bookmarks, and spaced-repetition flashcards.
+              2-minute memory notes, Telugu summaries, interview definitions, bookmarks, and spaced-repetition flashcards.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 text-xs font-semibold">
+            <div className="inline-flex w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 text-xs font-semibold sm:w-auto">
               <button
                 onClick={() => setTab("notes")}
-                className={`rounded-lg px-3.5 py-1.5 ${tab === "notes" ? "bg-violet-600 text-white" : "text-[var(--text-secondary)]"}`}
+                className={`flex-1 rounded-lg px-3.5 py-2 sm:flex-none sm:py-1.5 ${
+                  tab === "notes"
+                    ? "bg-[var(--accent)] text-white"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
               >
                 Memory Notes
               </button>
               <button
                 onClick={() => setTab("flashcards")}
-                className={`rounded-lg px-3.5 py-1.5 ${tab === "flashcards" ? "bg-violet-600 text-white" : "text-[var(--text-secondary)]"}`}
+                className={`flex-1 rounded-lg px-3.5 py-2 sm:flex-none sm:py-1.5 ${
+                  tab === "flashcards"
+                    ? "bg-[var(--accent)] text-white"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                }`}
               >
                 Flashcards ({FLASHCARDS.length})
               </button>
             </div>
             <button
               onClick={handleDownloadSheet}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]"
+              className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold hover:bg-[var(--bg-surface-hover)] sm:w-auto"
             >
-              <Download className="h-3.5 w-3.5 text-cyan-300" /> Export Sheet
+              <Download className="h-3.5 w-3.5" /> Export Sheet
             </button>
           </div>
         </div>
 
         {tab === "notes" ? (
           <>
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="relative flex-1 min-w-[220px] max-w-md">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <div className="relative w-full sm:max-w-md">
                 <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--text-muted)]" />
                 <input
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder="Search revision notes..."
-                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2 pr-4 pl-9 text-sm focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2.5 pr-4 pl-9 text-sm focus:border-[var(--accent)] focus:outline-none"
                 />
               </div>
               <button
                 onClick={() => setOnlyBookmarked((v) => !v)}
-                className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-xs font-semibold ${
+                className={`inline-flex w-full items-center justify-center gap-1.5 rounded-xl border px-3.5 py-2.5 text-xs font-semibold sm:w-auto ${
                   onlyBookmarked
-                    ? "border-cyan-500/50 bg-cyan-500/15 text-cyan-300"
+                    ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]"
                     : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
                 }`}
               >
@@ -110,90 +117,107 @@ export default function RevisionPage() {
               </button>
             </div>
 
-            <div className="grid gap-5 md:grid-cols-2">
-              {filteredNotes.map((n) => {
-                const bookmarked = progress.bookmarkedNoteIds.includes(n.id);
-                const understood = progress.understoodNoteIds.includes(n.id);
-                return (
-                  <div key={n.id} className="cv-card flex flex-col justify-between p-5">
-                    <div>
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <h2 className="text-base font-bold">{n.topic}</h2>
-                          <DifficultyBadge level={n.difficulty} />
+            {filteredNotes.length === 0 ? (
+              <div className="cv-card p-8 text-center text-sm text-[var(--text-muted)]">
+                No matching revision notes. Try clearing the search or bookmark filter.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                {filteredNotes.map((n) => {
+                  const bookmarked = progress.bookmarkedNoteIds.includes(n.id);
+                  const understood = progress.understoodNoteIds.includes(n.id);
+                  return (
+                    <div key={n.id} className="cv-card flex min-w-0 flex-col justify-between p-4 sm:p-5">
+                      <div className="min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className="flex min-w-0 flex-wrap items-center gap-2">
+                            <h2 className="break-words text-sm font-bold sm:text-base">{n.topic}</h2>
+                            <DifficultyBadge level={n.difficulty} />
+                          </div>
+                          <button
+                            onClick={() => toggleBookmarkNote(n.id)}
+                            className="shrink-0 rounded-lg p-1.5 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                            aria-label="Bookmark note"
+                          >
+                            {bookmarked ? (
+                              <BookmarkCheck className="h-4 w-4 text-[var(--accent-text)]" />
+                            ) : (
+                              <Bookmark className="h-4 w-4" />
+                            )}
+                          </button>
                         </div>
+                        <p className="font-telugu mt-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-xs text-[var(--text-primary)]">
+                          {n.oneLineTelugu}
+                        </p>
+                        <p className="mt-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+                          {n.englishDefinition}
+                        </p>
+                        <pre className="mt-3 max-w-full overflow-x-auto rounded-lg border border-[var(--border-subtle)] bg-[#07090e] p-3 font-mono-code text-[11px] leading-5 text-slate-200">
+                          {n.syntaxExample}
+                        </pre>
+                        <p className="font-telugu mt-2.5 text-[11px] text-amber-300">
+                          Memory trick: {n.memoryTrick}
+                        </p>
+                        <p className="mt-2 text-[11px] text-[var(--text-muted)]">
+                          <strong className="text-[var(--text-secondary)]">Interview Q:</strong>{" "}
+                          {n.interviewQuestion}
+                        </p>
+                      </div>
+                      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-3">
+                        <span className="text-[11px] text-[var(--text-muted)]">
+                          {understood ? "Mastered" : "Needs review"}
+                        </span>
                         <button
-                          onClick={() => toggleBookmarkNote(n.id)}
-                          className="rounded-lg p-1.5 text-[var(--text-muted)] hover:text-cyan-300"
-                          aria-label="Bookmark note"
+                          onClick={() => toggleUnderstoodNote(n.id)}
+                          className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-semibold transition ${
+                            understood
+                              ? "bg-emerald-500/15 text-emerald-300"
+                              : "bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                          }`}
                         >
-                          {bookmarked ? <BookmarkCheck className="h-4 w-4 text-cyan-400" /> : <Bookmark className="h-4 w-4" />}
+                          <CheckCircle2 className="h-3.5 w-3.5" />{" "}
+                          {understood ? "Understood" : "Mark Understood"}
                         </button>
                       </div>
-                      <p className="font-telugu mt-2.5 rounded-xl border border-violet-500/20 bg-violet-500/10 p-3 text-xs text-[var(--text-primary)]">
-                        {n.oneLineTelugu}
-                      </p>
-                      <p className="mt-2.5 text-xs text-[var(--text-secondary)]">{n.englishDefinition}</p>
-                      <pre className="mt-3 overflow-x-auto rounded-lg bg-[#070b14] p-3 font-mono-code text-[11px] text-cyan-200">
-                        {n.syntaxExample}
-                      </pre>
-                      <p className="font-telugu mt-2.5 text-[11px] text-amber-300">
-                        Trick: {n.memoryTrick}
-                      </p>
-                      <p className="mt-2 text-[11px] text-[var(--text-muted)]">
-                        <strong>Interview Q:</strong> {n.interviewQuestion}
-                      </p>
                     </div>
-                    <div className="mt-4 flex items-center justify-between border-t border-[var(--border-subtle)] pt-3">
-                      <span className="text-[11px] text-[var(--text-muted)]">
-                        {understood ? "Marked as understood" : "Needs review"}
-                      </span>
-                      <button
-                        onClick={() => toggleUnderstoodNote(n.id)}
-                        className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-semibold ${
-                          understood
-                            ? "bg-emerald-500/20 text-emerald-300"
-                            : "bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                        }`}
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5" /> {understood ? "Understood" : "Mark Understood"}
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            )}
           </>
         ) : (
           <div className="mx-auto max-w-xl space-y-5">
-            <div
+            <button
+              type="button"
               onClick={() => setFlipped((f) => !f)}
-              className="cv-card flex min-h-[260px] cursor-pointer flex-col items-center justify-center border-[var(--border-strong)] bg-[var(--bg-elevated)] p-8 text-center transition hover:border-indigo-400/50"
+              className="cv-card flex min-h-[260px] w-full flex-col items-center justify-center border-[var(--border-strong)] bg-[var(--bg-elevated)] p-6 text-center transition hover:border-[var(--accent)] sm:p-8"
             >
-              <Badge variant="cyan" className="mb-4">{activeCard.topic}</Badge>
+              <Badge variant="blue" className="mb-4">{activeCard.topic}</Badge>
               {!flipped ? (
                 <>
-                  <p className="text-xl font-bold">{activeCard.front}</p>
+                  <p className="text-lg font-bold sm:text-xl">{activeCard.front}</p>
                   <p className="mt-4 inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-                    <RotateCw className="h-3.5 w-3.5" /> Click card to reveal Telugu + English answer
+                    <RotateCw className="h-3.5 w-3.5" /> Tap card to reveal Telugu + English answer
                   </p>
                 </>
               ) : (
                 <div className="space-y-3">
-                  <p className="font-telugu text-base font-medium text-[var(--text-primary)]">
+                  <p className="font-telugu text-sm font-medium text-[var(--text-primary)] sm:text-base">
                     {activeCard.backTelugu}
                   </p>
-                  <p className="text-xs text-[var(--text-secondary)]">{activeCard.backEnglish}</p>
+                  <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
+                    {activeCard.backEnglish}
+                  </p>
                   {activeCard.codeHint && (
-                    <code className="inline-block rounded-lg bg-[#070b14] px-3 py-1 font-mono-code text-xs text-cyan-300">
+                    <code className="inline-block max-w-full overflow-x-auto rounded-lg bg-[#07090e] px-3 py-1 font-mono-code text-xs text-slate-200">
                       {activeCard.codeHint}
                     </code>
                   )}
                 </div>
               )}
-            </div>
+            </button>
 
-            <div className="flex flex-wrap items-center justify-center gap-3">
+            <div className="grid grid-cols-3 gap-2.5">
               {(["again", "good", "easy"] as const).map((q) => (
                 <button
                   key={q}
@@ -202,19 +226,19 @@ export default function RevisionPage() {
                     setFlipped(false);
                     setCardIdx((i) => i + 1);
                   }}
-                  className={`rounded-xl border px-5 py-2.5 text-xs font-semibold capitalize transition ${
+                  className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
                     q === "again"
-                      ? "border-rose-500/40 bg-rose-500/15 text-rose-300"
+                      ? "border-rose-500/40 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20"
                       : q === "good"
-                        ? "border-blue-500/40 bg-blue-500/15 text-blue-300"
-                        : "border-emerald-500/40 bg-emerald-500/15 text-emerald-300"
+                        ? "border-indigo-500/40 bg-indigo-500/10 text-indigo-200 hover:bg-indigo-500/20"
+                        : "border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20"
                   }`}
                 >
                   {q === "again" ? "Again (1d)" : q === "good" ? "Good (2d+)" : "Easy (4d+)"}
                 </button>
               ))}
             </div>
-            <p className="text-center text-xs text-[var(--text-muted)]">
+            <p className="tabular-nums text-center text-xs text-[var(--text-muted)]">
               Card {(cardIdx % FLASHCARDS.length) + 1} of {FLASHCARDS.length} · Spaced repetition intervals saved locally
             </p>
           </div>
