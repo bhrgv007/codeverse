@@ -25,6 +25,16 @@ export function isTTSConfigured(): boolean {
   return Boolean(key && !key.includes("your-tts-api-key") && key.length > 8);
 }
 
+export function isSarvamConfigured(): boolean {
+  const key = process.env.SARVAM_API_KEY;
+  return Boolean(key && !key.includes("your-sarvam-api-key") && key.length > 8);
+}
+
+export function isElevenLabsConfigured(): boolean {
+  const key = process.env.ELEVENLABS_API_KEY;
+  return Boolean(key && !key.includes("your-elevenlabs-api-key") && key.length > 8);
+}
+
 export function isCodeExecutionConfigured(): boolean {
   const url = process.env.CODE_EXECUTION_API_URL;
   const key = process.env.CODE_EXECUTION_API_KEY;

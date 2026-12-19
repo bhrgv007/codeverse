@@ -10,6 +10,8 @@ interface HealthState {
   supabase: boolean;
   openrouter: boolean;
   openai: boolean;
+  sarvamTts: boolean;
+  elevenLabsTts: boolean;
   edgeTts: boolean;
   externalSandbox: boolean;
 }
@@ -174,9 +176,11 @@ export default function SettingsPage() {
           ) : (
             <div className="grid gap-2.5 sm:grid-cols-2">
               {[
+                { label: "Sarvam AI (Native Telugu TTS)", ok: health.sarvamTts, fallback: "Add SARVAM_API_KEY" },
+                { label: "ElevenLabs Multilingual TTS", ok: health.elevenLabsTts, fallback: "Optional" },
+                { label: "Edge Neural Telugu TTS", ok: health.edgeTts, fallback: "Web Speech" },
                 { label: "OpenRouter AI Tutor", ok: health.openrouter, fallback: "Zero-AI fallback" },
                 { label: "OpenAI API", ok: health.openai, fallback: "Optional" },
-                { label: "Edge Neural Telugu TTS", ok: health.edgeTts, fallback: "Web Speech" },
                 { label: "Supabase Cloud Auth & DB", ok: health.supabase, fallback: "LocalStorage" },
                 { label: "External Code Sandbox", ok: health.externalSandbox, fallback: "Browser Sandbox" },
               ].map((item) => (

@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import {
   isCodeExecutionConfigured,
+  isElevenLabsConfigured,
   isOpenAIConfigured,
   isOpenRouterConfigured,
+  isSarvamConfigured,
   isSupabaseConfigured,
-  isTTSConfigured,
 } from "@/lib/supabase/env";
 
 export async function GET() {
@@ -14,8 +15,9 @@ export async function GET() {
       supabase: isSupabaseConfigured(),
       openrouter: isOpenRouterConfigured(),
       openai: isOpenAIConfigured(),
+      sarvamTts: isSarvamConfigured(),
+      elevenLabsTts: isElevenLabsConfigured(),
       edgeTts: true,
-      customTtsKey: isTTSConfigured(),
       externalSandbox: isCodeExecutionConfigured(),
     },
   });
