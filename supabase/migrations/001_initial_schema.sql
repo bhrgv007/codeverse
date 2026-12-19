@@ -368,7 +368,7 @@ create table if not exists public.ai_messages (
   user_id uuid not null references public.profiles(id) on delete cascade,
   role text not null check (role in ('user', 'assistant', 'system')),
   content text not null,
-  provider text default 'openai',
+  provider text default 'ollama',
   created_at timestamptz not null default timezone('utc', now())
 );
 

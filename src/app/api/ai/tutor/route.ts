@@ -47,7 +47,7 @@ function buildBilingualFallback(message: string, level: string): string {
     return `Mock Interview Round (${level}) మొదలుపెడదాం! ఇక్కడ 3 core questions:\n\n1. List vs Tuple — when would you choose each?\n2. Why does \`asyncio\` beat threads for LLM API fan-out?\n3. What happens during a network partition under the CAP theorem?\n\nReply with your answer to any one and I'll give hints & feedback in Telugu!`;
   }
 
-  return `మంచి question! "${message}" గురించి ${level} level లో simple గా నేర్చుకుందాం:\n\n1. Problem ని input → logic → output steps గా break చేయండి.\n2. Exact technical term ని English లో గుర్తుపెట్టుకుని, intuition ని Telugu లో grasp చేయండి.\n3. Right now this runs with the **built-in zero-AI bilingual engine** — set \`OPENROUTER_API_KEY\` (free tier available!) or \`OPENAI_API_KEY\` in Vercel env vars to unlock live streaming LLM mentorship.\n\nTry asking about: **Google ADK**, **RAG**, **System Design**, **Python GIL**, **Recursion**, **OOP**, or **Interview prep**!`;
+  return `మంచి question! "${message}" గురించి ${level} level లో simple గా నేర్చుకుందాం:\n\n1. Problem ని input → logic → output steps గా break చేయండి.\n2. Exact technical term ని English లో గుర్తుపెట్టుకుని, intuition ని Telugu లో grasp చేయండి.\n3. Right now this runs with the **built-in zero-AI bilingual engine** — set \`OLLAMA_BASE_URL\` (self-hosted open-source) or \`OPENROUTER_API_KEY\` (open-weight free tier) in env vars to unlock live LLM mentorship.\n\nTry asking about: **Google ADK**, **RAG**, **System Design**, **Python GIL**, **Recursion**, **OOP**, or **Interview prep**!`;
 }
 
 const SYSTEM_PROMPT = (level: string) => `You are CodeVerse's warm, experienced Telugu-speaking programming & AI instructor.

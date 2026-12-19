@@ -36,7 +36,7 @@ const FEATURE_BLOCKS = [
   {
     icon: Bot,
     title: "AI Telugu Teacher",
-    desc: "Powered by server-side OpenAI streaming routes with rate limiting. Explains code line-by-line, gives hints before revealing answers, runs mock interviews, and falls back honestly when API keys are not configured.",
+    desc: "Powered by server-side open-source LLM routes (Ollama / vLLM / OpenRouter open-weight models) with rate limiting. Explains code line-by-line, gives hints before revealing answers, runs mock interviews, and falls back honestly to a built-in zero-AI bilingual engine.",
     tag: "AI Mentorship",
   },
   {
