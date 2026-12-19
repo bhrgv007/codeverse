@@ -86,7 +86,7 @@ export function PythonEditor({
           <button
             onClick={handleRun}
             disabled={running}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-violet-600 to-cyan-500 px-3.5 py-1 text-xs font-semibold text-white hover:opacity-95 disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1 text-xs font-semibold text-white transition hover:bg-indigo-500 disabled:opacity-50"
           >
             <Play className="h-3 w-3" /> {running ? "Running..." : "Run Code"}
           </button>

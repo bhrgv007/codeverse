@@ -184,7 +184,7 @@ export function ReelModeModal({
 
           <button
             onClick={playCardVoice}
-            className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet-600 to-cyan-500 py-2.5 text-xs font-bold text-white shadow-lg"
+            className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-indigo-600 py-2.5 text-xs font-bold text-white shadow-lg transition hover:bg-indigo-500"
           >
             <Volume2 className="h-4 w-4" />
             {speaking ? "Speaking Telugu..." : "Listen (Telugu Voice)"}

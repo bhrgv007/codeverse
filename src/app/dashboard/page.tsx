@@ -59,7 +59,7 @@ export default function DashboardPage() {
     <AppShell>
       <div className="space-y-6">
         {/* Welcome Banner */}
-        <section className="cv-card relative overflow-hidden bg-gradient-to-r from-violet-600/20 via-blue-600/10 to-cyan-500/15 p-6 sm:p-8">
+        <section className="cv-card relative overflow-hidden bg-[var(--bg-elevated)] p-6 sm:p-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
             <div className="max-w-xl">
               <Badge variant="violet" className="mb-3">
@@ -170,7 +170,7 @@ export default function DashboardPage() {
                     <span className="text-[10px] font-medium text-[var(--text-muted)]">{item.xp}</span>
                     <div className="flex h-32 w-full max-w-[44px] items-end rounded-lg bg-slate-800/50 p-1">
                       <div
-                        className="w-full rounded-md bg-gradient-to-t from-violet-600 via-blue-500 to-cyan-400 transition-all duration-500"
+                        className="w-full rounded-md bg-indigo-500 transition-all duration-500"
                         style={{ height: `${heightPct}%` }}
                       />
                     </div>

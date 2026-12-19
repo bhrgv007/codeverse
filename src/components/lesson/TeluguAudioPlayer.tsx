@@ -171,7 +171,7 @@ export function TeluguAudioPlayer({
     : "Shruti";
 
   return (
-    <div className="cv-card border-violet-500/25 bg-gradient-to-r from-violet-500/10 via-[var(--bg-surface)] to-cyan-500/10 p-4">
+    <div className="cv-card border-[var(--border-strong)] bg-[var(--bg-elevated)] p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <button

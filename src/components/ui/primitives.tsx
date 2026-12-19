@@ -70,7 +70,7 @@ export function ProgressBar({
     >
       <div
         className={cn(
-          "h-full rounded-full bg-gradient-to-r from-violet-500 via-blue-500 to-cyan-400 transition-all duration-500 ease-out",
+          "h-full rounded-full bg-indigo-500 transition-all duration-500 ease-out",
           barClassName
         )}
         style={{ width: `${pct}%` }}
@@ -115,7 +115,7 @@ export function CardSkeleton() {
 export function BrandLogo({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
-      <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600 via-blue-600 to-cyan-400 shadow-lg shadow-violet-600/25">
+      <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 shadow-lg shadow-indigo-950/40 ring-1 ring-indigo-400/30">
         <span className="font-mono-code text-sm font-bold text-white">&lt;/&gt;</span>
       </div>
       {!compact && (
