@@ -72,7 +72,9 @@ export default function SettingsPage() {
               aria-label="Preferred Telugu voice"
               className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold"
             >
-              <option value="te-IN">Telugu (India) — te-IN</option>
+              <option value="te-IN-ShrutiNeural">Shruti (Female · Edge Neural Telugu)</option>
+              <option value="te-IN-MohanNeural">Mohan (Male · Edge Neural Telugu)</option>
+              <option value="te-IN">Browser Web Speech (te-IN)</option>
               <option value="text-only">Text-Only Mode (No Audio)</option>
             </select>
           </div>

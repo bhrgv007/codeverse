@@ -6,6 +6,7 @@ import { useParams } from "next/navigation";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge, DifficultyBadge, EmptyState } from "@/components/ui/primitives";
 import { TeluguAudioPlayer } from "@/components/lesson/TeluguAudioPlayer";
+import { ReelModeModal } from "@/components/lesson/ReelModeModal";
 import { ConceptDiagram } from "@/components/lesson/ConceptDiagram";
 import { PythonEditor } from "@/components/playground/PythonEditor";
 import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
@@ -38,6 +39,7 @@ export default function LessonPage() {
   } = useCodeVerse();
 
   const [activePara, setActivePara] = useState(0);
+  const [reelOpen, setReelOpen] = useState(false);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
   const [submittedQuiz, setSubmittedQuiz] = useState<Record<string, boolean>>({});
 
@@ -77,6 +79,12 @@ export default function LessonPage() {
             <ArrowLeft className="h-3.5 w-3.5" /> {world?.shortTitle ?? "Curriculum"}
           </Link>
           <div className="flex items-center gap-2">
+            <button
+              onClick={() => setReelOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:opacity-95"
+            >
+              <Sparkles className="h-3.5 w-3.5" /> 60s Reel Mode
+            </button>
             <button
               onClick={() => toggleBookmarkLesson(lesson.id)}
               className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -436,6 +444,7 @@ export default function LessonPage() {
           </div>
         </footer>
       </article>
+      <ReelModeModal lesson={lesson} open={reelOpen} onClose={() => setReelOpen(false)} />
     </AppShell>
   );
 }
