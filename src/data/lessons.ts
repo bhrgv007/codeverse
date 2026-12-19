@@ -2,6 +2,7 @@ import type { Lesson } from "@/types/codeverse";
 import { EXTRA_LESSONS } from "@/data/lessons-extra";
 import { ADVANCED_LESSONS } from "@/data/lessons-advanced";
 import { PRO_LESSONS } from "@/data/lessons-pro";
+import { SYSTEMS_LESSONS } from "@/data/lessons-systems";
 
 const CORE_LESSONS: Lesson[] = [
   {
@@ -1224,7 +1225,13 @@ print(build_rag_prompt(doc_chunk, "What is RAM?"))`,
   },
 ];
 
-export const LESSONS: Lesson[] = [...CORE_LESSONS, ...EXTRA_LESSONS, ...ADVANCED_LESSONS, ...PRO_LESSONS];
+export const LESSONS: Lesson[] = [
+  ...CORE_LESSONS,
+  ...EXTRA_LESSONS,
+  ...ADVANCED_LESSONS,
+  ...PRO_LESSONS,
+  ...SYSTEMS_LESSONS,
+];
 
 export function getLessonById(id: string): Lesson | undefined {
   return LESSONS.find((l) => l.id === id);
