@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BrandLogo } from "@/components/ui/primitives";
 import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { ArrowRight } from "lucide-react";
 
 export default function SignupPage() {
@@ -13,9 +14,28 @@ export default function SignupPage() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError("");
+    setSubmitting(true);
+
+    const supabase = createSupabaseBrowserClient();
+    if (supabase) {
+      const { error: authErr } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { full_name: name || "Learner" } },
+      });
+      if (authErr) {
+        setSubmitting(false);
+        setError(authErr.message);
+        return;
+      }
+    }
+
     loginDemo("student", name || "Learner", email);
     router.push("/dashboard");
   };
@@ -77,8 +97,17 @@ export default function SignupPage() {
                 className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm focus:border-violet-500/60 focus:outline-none"
               />
             </div>
-            <button type="submit" className="cv-btn-primary flex w-full items-center justify-center gap-2 py-2.5 text-sm">
-              Create Account <ArrowRight className="h-4 w-4" />
+            {error && (
+              <p className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+                {error}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={submitting}
+              className="cv-btn-primary flex w-full items-center justify-center gap-2 py-2.5 text-sm disabled:opacity-60"
+            >
+              {submitting ? "Creating account..." : "Create Account"} <ArrowRight className="h-4 w-4" />
             </button>
           </form>
           <p className="mt-6 text-center text-xs text-[var(--text-muted)]">

@@ -28,6 +28,7 @@ import {
   PanelRightOpen,
   LogOut,
   LogIn,
+  Clapperboard,
 } from "lucide-react";
 import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
 import { BrandLogo, ProgressBar } from "@/components/ui/primitives";
@@ -38,6 +39,7 @@ import { LESSONS } from "@/data/lessons";
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/learn", label: "Learn Worlds", icon: Map },
+  { href: "/reels", label: "Concept Reels", icon: Clapperboard },
   { href: "/practice", label: "Practice", icon: Target },
   { href: "/playground", label: "Playground", icon: Terminal },
   { href: "/challenges", label: "Boss Battles", icon: Swords },
@@ -57,9 +59,9 @@ const SECONDARY_ITEMS = [
 const MOBILE_TABS = [
   { href: "/dashboard", label: "Home", icon: LayoutDashboard },
   { href: "/learn", label: "Learn", icon: Map },
+  { href: "/reels", label: "Reels", icon: Clapperboard },
   { href: "/playground", label: "Code", icon: Terminal },
   { href: "/ai-tutor", label: "Tutor", icon: Bot },
-  { href: "/revision", label: "Revise", icon: BookMarked },
 ];
 
 export function AppShell({

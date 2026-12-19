@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BrandLogo, Badge } from "@/components/ui/primitives";
 import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
+import { createSupabaseBrowserClient } from "@/lib/supabase/client";
 import { ArrowRight, ShieldCheck, User } from "lucide-react";
 
 export default function LoginPage() {
@@ -13,8 +14,9 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.includes("@")) {
       setError("Please enter a valid email address.");
@@ -25,6 +27,27 @@ export default function LoginPage() {
       return;
     }
     setError("");
+    setSubmitting(true);
+
+    const supabase = createSupabaseBrowserClient();
+    if (supabase) {
+      const { data, error: authErr } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+      if (authErr) {
+        setSubmitting(false);
+        setError(authErr.message);
+        return;
+      }
+      const displayName =
+        (data.user?.user_metadata?.full_name as string | undefined) ||
+        email.split("@")[0].replace(/[._-]/g, " ");
+      loginDemo("student", displayName, email);
+      router.push("/dashboard");
+      return;
+    }
+
     const derivedName = email.split("@")[0].replace(/[._-]/g, " ");
     loginDemo("student", derivedName.replace(/\b\w/g, (c) => c.toUpperCase()), email);
     router.push("/dashboard");
@@ -86,8 +109,12 @@ export default function LoginPage() {
                 {error}
               </p>
             )}
-            <button type="submit" className="cv-btn-primary flex w-full items-center justify-center gap-2 py-2.5 text-sm">
-              Log In <ArrowRight className="h-4 w-4" />
+            <button
+              type="submit"
+              disabled={submitting}
+              className="cv-btn-primary flex w-full items-center justify-center gap-2 py-2.5 text-sm disabled:opacity-60"
+            >
+              {submitting ? "Signing in..." : "Log In"} <ArrowRight className="h-4 w-4" />
             </button>
           </form>
 
