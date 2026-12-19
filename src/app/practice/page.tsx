@@ -12,14 +12,24 @@ import { Shuffle, RotateCcw, ArrowUp, ArrowDown, CheckCircle2, XCircle } from "l
 export default function PracticePage() {
   const { progress, recordQuizAttempt } = useCodeVerse();
   const [difficulty, setDifficulty] = useState<"all" | QuestionDifficulty>("all");
+  const [topicFilter, setTopicFilter] = useState<string>("all");
   const [seed, setSeed] = useState(0);
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState("");
   const [arranged, setArranged] = useState<string[] | null>(null);
   const [checked, setChecked] = useState<{ correct: boolean } | null>(null);
 
+  const topics = useMemo(
+    () => Array.from(new Set(QUIZ_QUESTIONS.map((q) => q.topic))).sort(),
+    []
+  );
+
   const pool = useMemo(() => {
-    const filtered = QUIZ_QUESTIONS.filter((q) => difficulty === "all" || q.difficulty === difficulty);
+    const filtered = QUIZ_QUESTIONS.filter(
+      (q) =>
+        (difficulty === "all" || q.difficulty === difficulty) &&
+        (topicFilter === "all" || q.topic === topicFilter)
+    );
     if (seed === 0) return filtered;
     const copy = [...filtered];
     for (let i = copy.length - 1; i > 0; i--) {
@@ -27,7 +37,7 @@ export default function PracticePage() {
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
     return copy;
-  }, [difficulty, seed]);
+  }, [difficulty, topicFilter, seed]);
 
   const current = pool[index % Math.max(1, pool.length)];
 
@@ -76,7 +86,24 @@ export default function PracticePage() {
               MCQ, True/False, Fill in the Blank, Output Prediction, Find the Bug, Arrange Code, Write Code, and Scenario questions.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              value={topicFilter}
+              onChange={(e) => {
+                setTopicFilter(e.target.value);
+                setIndex(0);
+                resetCurrent();
+              }}
+              aria-label="Filter topic"
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium"
+            >
+              <option value="all">All Topics</option>
+              {topics.map((t) => (
+                <option key={t} value={t}>
+                  {t}
+                </option>
+              ))}
+            </select>
             <select
               value={difficulty}
               onChange={(e) => {

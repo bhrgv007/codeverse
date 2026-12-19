@@ -1,14 +1,34 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/primitives";
 import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
-import { Trash2, Sun, Moon } from "lucide-react";
+import { Trash2, Sun, Moon, Activity } from "lucide-react";
+
+interface HealthState {
+  supabase: boolean;
+  openrouter: boolean;
+  openai: boolean;
+  edgeTts: boolean;
+  externalSandbox: boolean;
+}
 
 export default function SettingsPage() {
   const { progress, updateSettings, resetProgress, pushToast } = useCodeVerse();
   const s = progress.settings;
+  const [health, setHealth] = useState<HealthState | null>(null);
+
+  useEffect(() => {
+    fetch("/api/health")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.integrations) setHealth(d.integrations as HealthState);
+      })
+      .catch(() => {
+        // leave null silently
+      });
+  }, []);
 
   return (
     <AppShell>
@@ -140,6 +160,38 @@ export default function SettingsPage() {
               <option value="private">Private</option>
             </select>
           </div>
+        </section>
+
+        <section className="cv-card space-y-4 p-6">
+          <div className="flex items-center gap-2">
+            <Activity className="h-4 w-4 text-[var(--accent-text)]" />
+            <h2 className="text-sm font-bold tracking-wider text-[var(--accent-text)] uppercase">
+              Live Cloud Integrations
+            </h2>
+          </div>
+          {!health ? (
+            <p className="text-xs text-[var(--text-muted)]">Checking server integration status...</p>
+          ) : (
+            <div className="grid gap-2.5 sm:grid-cols-2">
+              {[
+                { label: "OpenRouter AI Tutor", ok: health.openrouter, fallback: "Zero-AI fallback" },
+                { label: "OpenAI API", ok: health.openai, fallback: "Optional" },
+                { label: "Edge Neural Telugu TTS", ok: health.edgeTts, fallback: "Web Speech" },
+                { label: "Supabase Cloud Auth & DB", ok: health.supabase, fallback: "LocalStorage" },
+                { label: "External Code Sandbox", ok: health.externalSandbox, fallback: "Browser Sandbox" },
+              ].map((item) => (
+                <div
+                  key={item.label}
+                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-xs"
+                >
+                  <span className="font-medium text-[var(--text-primary)]">{item.label}</span>
+                  <Badge variant={item.ok ? "emerald" : "default"}>
+                    {item.ok ? "Connected" : item.fallback}
+                  </Badge>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="cv-card border-rose-500/30 p-6">
