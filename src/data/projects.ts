@@ -340,4 +340,120 @@ print(simple_agent("Please define recursion"))
     testingChecklist: ["Tool schema validates strictly", "Step limit stops runaway loops", "Audit log records every step"],
     finalExplanationTelugu: "Modern AI systems simple chatbots కాదు — tools వాడే autonomous agents! ఈ project మిమ్మల్ని AI Engineer level కి తీసుకెళ్తుంది.",
   },
+  {
+    id: "p-9",
+    slug: "capstone-google-adk-research-team",
+    title: "Capstone: Multi-Agent Research & Travel Team (Google ADK)",
+    difficulty: "Advanced",
+    worldSlug: "agentic-adk",
+    estimatedHours: 16,
+    xpReward: 700,
+    summary: "Ship a production multi-agent app using open-source google/adk-python (LlmAgent, ParallelAgent, SequentialAgent, Runner, SessionService) + OpenRouter/Gemini.",
+    skills: ["Google ADK", "ParallelAgent", "SequentialAgent", "MCP Tools", "SessionService"],
+    requirements: [
+      "Run two specialist LlmAgents (flights & hotels or docs & benchmarks) concurrently via ParallelAgent.",
+      "Share results through SessionService output_key into a Summarizer LlmAgent.",
+      "Include an adk web trace evaluation suite and max_steps guardrails.",
+    ],
+    architecture: ["Runner", "SequentialAgent", "ParallelAgent (2 Specialists)", "SessionService", "Summarizer LlmAgent"],
+    teluguSteps: [
+      "`pip install google-adk` చేసి `adk create research_team` తో project scaffold చేయండి.",
+      "Docstrings & type hints తో pure Python tool functions define చేయండి.",
+      "Independent tools ని ParallelAgent లో, final synthesis ని SequentialAgent లో wire చేయండి.",
+      "`adk web` run చేసి every event, tool call, latency trace ని browser లో inspect చేయండి.",
+    ],
+    starterCode: `# Open-source stack: google-adk + FastAPI
+from google.adk.agents import LlmAgent, ParallelAgent, SequentialAgent
+
+researcher = LlmAgent(name="researcher", model="gemini-2.0-flash", output_key="facts")
+critic = LlmAgent(name="critic", model="gemini-2.0-flash", output_key="review")
+
+parallel_step = ParallelAgent(name="gather", sub_agents=[researcher, critic])
+writer = LlmAgent(name="writer", model="gemini-2.0-flash", instruction="Use facts & review.")
+
+root_agent = SequentialAgent(name="capstone_team", sub_agents=[parallel_step, writer])
+`,
+    challenges: ["Expose the agent behind a FastAPI streaming endpoint.", "Add a LoopAgent for automated fact-check revision."],
+    testingChecklist: ["Parallel sub-agents complete faster than sequential", "output_key flows cleanly into summarizer", "Zero unguarded infinite loops"],
+    finalExplanationTelugu: "Resume లో 'Built deterministic multi-agent system with Google ADK & MCP tools' అని చెప్తే AI Engineer interviews లో instant stand-out!",
+  },
+  {
+    id: "p-10",
+    slug: "capstone-distributed-url-shortener",
+    title: "Capstone: Scalable URL Shortener & Analytics (FastAPI + Redis)",
+    difficulty: "Advanced",
+    worldSlug: "system-design-pro",
+    estimatedHours: 14,
+    xpReward: 650,
+    summary: "Engineer a production-ready short-link service demonstrating caching, rate limiting (429), idempotent creation, and PostgreSQL persistence.",
+    skills: ["System Design", "FastAPI", "Redis Cache", "Rate Limiting", "PostgreSQL"],
+    requirements: [
+      "POST /shorten with Base62 short codes and idempotency key support.",
+      "GET /{code} serving 302 redirects from Redis cache in <5ms with DB fallback.",
+      "Sliding-window rate limiter returning HTTP 429 on bursts.",
+    ],
+    architecture: ["Client", "Rate Limiter (429)", "FastAPI", "Redis Cache (TTL)", "PostgreSQL + Async Analytics Queue"],
+    teluguSteps: [
+      "Base62 encoding helper రాసి unique short code generate చేయండి.",
+      "Redis cache-aside pattern add చేసి DB load 90% తగ్గించండి (explicit TTL తో).",
+      "Click analytics ని redirect path block చేయకుండా background queue లో log చేయండి.",
+      "Docker Compose తో FastAPI + Redis + Postgres local గా run చేసి load-test చేయండి.",
+    ],
+    starterCode: `ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+def encode_base62(num: int) -> str:
+    if num == 0:
+        return ALPHABET[0]
+    chars = []
+    while num > 0:
+        chars.append(ALPHABET[num % 62])
+        num //= 62
+    return "".join(reversed(chars))
+
+print("Short code for ID 12543:", encode_base62(12543))
+`,
+    challenges: ["Add custom expiration timestamps.", "Handle cache stampede with locking/jitter."],
+    testingChecklist: ["Cache hit skips DB query", "Duplicate idempotency key returns same code", "Burst exceeding limit returns 429"],
+    finalExplanationTelugu: "Backend & System Design interviews లో అత్యంత classic question — దీన్ని end-to-end build చేస్తే confidence skyrocket అవుతుంది!",
+  },
+  {
+    id: "p-11",
+    slug: "capstone-telugu-voice-rag-tutor",
+    title: "Capstone: Telugu Voice-First RAG Study App (OpenRouter + Edge TTS)",
+    difficulty: "Advanced",
+    worldSlug: "genai",
+    estimatedHours: 18,
+    xpReward: 750,
+    summary: "Build a zero-cost open-source bilingual study app combining PDF chunking, vector search, OpenRouter free-tier models, and Edge Neural Telugu TTS.",
+    skills: ["OpenRouter", "RAG", "Edge TTS", "Next.js", "PostgreSQL pgvector"],
+    requirements: [
+      "Ingest PDF/Markdown notes into overlapping chunks stored in Supabase pgvector (or SQLite/Chroma).",
+      "Query OpenRouter (`google/gemini-2.0-flash-exp:free` or Llama 3.3 free tier) with strict Telugu+English grounding prompt.",
+      "Synthesize spoken Telugu explanations via Microsoft Edge TTS (`te-IN-ShrutiNeural`).",
+    ],
+    architecture: ["PDF/MD Loader", "Chunker + Embeddings", "pgvector / Chroma", "OpenRouter LLM", "Edge Neural Telugu TTS"],
+    teluguSteps: [
+      "OpenRouter API key (free tier) setup చేసి server route ద్వారా call చేయండి.",
+      "Notes ని 400–600 token chunks గా split చేసి pgvector / ChromaDB లో index చేయండి.",
+      "Answers ఎప్పుడూ retrieved source chunks కి grounded గా ఉండేలా prompt guardrails రాయండి.",
+      "Edge TTS తో spoken Telugu MP3 stream చేసి mobile users కి hands-free learning ఇవ్వండి.",
+    ],
+    starterCode: `# Grounded Telugu + English RAG system prompt template
+def make_prompt(context: str, question: str) -> str:
+    return f"""You are a friendly Telugu CS teacher.
+Answer in ~80% conversational Telugu + 20% English technical terms.
+Use ONLY the context below.
+
+Context:
+{context}
+
+Question: {question}
+"""
+
+print(make_prompt("CAP theorem forces CP or AP on network partition.", "What is CAP?"))
+`,
+    challenges: ["Add clickable source citations.", "Support Hindi & Tamil language toggle using the same decoupled pipeline."],
+    testingChecklist: ["Missing facts produce honest refusal", "Audio fallback works when TTS fails", "No API keys exposed to client"],
+    finalExplanationTelugu: "Zero-budget open-source AI stack తో real users కోసం complete product ship చేయడం నేర్చుకుంటారు!",
+  },
 ];

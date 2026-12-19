@@ -15,6 +15,11 @@ export function isOpenAIConfigured(): boolean {
   return Boolean(key && !key.includes("your-openai-api-key") && key.length > 10);
 }
 
+export function isOpenRouterConfigured(): boolean {
+  const key = process.env.OPENROUTER_API_KEY;
+  return Boolean(key && !key.includes("your-openrouter-api-key") && key.length > 10);
+}
+
 export function isTTSConfigured(): boolean {
   const key = process.env.TTS_API_KEY;
   return Boolean(key && !key.includes("your-tts-api-key") && key.length > 8);

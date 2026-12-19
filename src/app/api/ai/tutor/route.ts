@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { isOpenAIConfigured } from "@/lib/supabase/env";
+import { isOpenAIConfigured, isOpenRouterConfigured } from "@/lib/supabase/env";
 
 const TutorSchema = z.object({
   message: z.string().min(1).max(2000),
@@ -11,27 +11,82 @@ const TutorSchema = z.object({
 function buildBilingualFallback(message: string, level: string): string {
   const q = message.toLowerCase();
 
+  if (q.includes("adk") || q.includes("agent")) {
+    return `Google ADK (adk-python) లో multi-agent system build చేయాలంటే 3 core pieces వాడతాం:\n\n1. \`LlmAgent\` — specialist agent (model + instruction + Python/MCP tools + output_key).\n2. Workflow controllers — \`ParallelAgent\` (run concurrently), \`SequentialAgent\` (ordered pipeline), \`LoopAgent\` (writer ↔ critic).\n3. \`Runner\` + \`SessionService\` — shared memory & \`adk web\` trace logs.\n\nEnglish Interview Definition:\n"Google ADK orchestrates modular LLM agents and deterministic workflow controllers with shared session state for reliable, evaluable multi-agent applications."`;
+  }
+
+  if (q.includes("rag") || q.includes("vector") || q.includes("embedding")) {
+    return `RAG (Retrieval Augmented Generation) అంటే exam లో LLM కి open-book reference ఇవ్వడం లాంటిది!\n\nSteps:\n1. Docs ని chunks గా split చేసి embeddings గా Vector DB లో store చేయండి.\n2. User question ని embed చేసి top-k similar chunks retrieve చేయండి.\n3. ఆ context ని prompt లో కలిపి grounded, cited answer రప్పించండి.\n\nEnglish Definition:\n"RAG retrieves relevant external document chunks via vector similarity search and injects them into the prompt to reduce hallucinations."`;
+  }
+
+  if (q.includes("system design") || q.includes("cache") || q.includes("scale") || q.includes("cap")) {
+    return `High-traffic system scaling checklist (**L-C-R-Q**):\n\n1. **Load Balancer** — traffic ని stateless API servers మధ్య split చేస్తుంది.\n2. **Cache (Redis/CDN)** — hot reads 2ms లో serve చేసి DB load 90% తగ్గిస్తుంది (always set TTL!).\n3. **Rate Limiter** — abusive bursts ని HTTP 429 తో block చేస్తుంది.\n4. **Queue (Kafka/SQS)** — slow tasks ని background లో async గా process చేస్తుంది.\n\nCAP Theorem: Network partition (P) వచ్చినప్పుడు **CP** (banking accuracy) లేదా **AP** (social feed availability) choose చేసుకోవాలి!`;
+  }
+
+  if (q.includes("gil") || q.includes("async") || q.includes("concurrency") || q.includes("thread")) {
+    return `Python Concurrency golden rule:\n\n• **I/O-bound** (HTTP APIs, DB queries, LLM calls) → **\`asyncio\`**\n• **CPU-bound** (video encoding, heavy math) → **\`multiprocessing\`** (bypasses Python's **GIL**!)\n\nNever call \`time.sleep()\` inside \`async def\` — it blocks the entire event loop. Always use \`await asyncio.sleep()\`.`;
+  }
+
   if (q.includes("variable")) {
     return `Variable అంటే ఒక value ని store చేసుకునే labeled container (box) లాంటిది.\n\nమనం kitchen లో "Sugar" అని label ఉన్న jar లో sugar పెట్టినట్టే, Python లో:\n\nstudent_name = "Ananya"\nage = 20\n\nEnglish Interview Definition:\n"A variable is a named storage location used to hold a value in memory."\n\n(${level} tip: Python is dynamically typed — మీరు ముందుగా type declare చేయాల్సిన అవసరం లేదు.)`;
   }
 
   if (q.includes("recursion")) {
-    return `Recursion అంటే ఒక function తనని తానే మళ్ళీ call చేసుకోవడం!\n\nReal-life analogy: రెండు mirrors ఎదురుగా పెట్టినట్టు లేదా nested gift boxes తెరుస్తూ చివరికి smallest box (base case) దగ్గర ఆగడం లాంటిది.\n\ndef countdown(n):\n    if n == 0:  # Base case!\n        return\n    print(n)\n    countdown(n - 1)\n\nEnglish Definition:\n"Recursion is a technique where a function solves a problem by calling itself with a smaller input until reaching a base case."\n\nHint: ఎప్పుడూ base case మర్చిపోకండి — లేదంటే infinite recursion error వస్తుంది!`;
+    return `Recursion అంటే ఒక function తనని తానే మళ్ళీ call చేసుకోవడం!\n\nReal-life analogy: nested gift boxes తెరుస్తూ చివరికి smallest box (base case) దగ్గర ఆగడం లాంటిది.\n\ndef countdown(n):\n    if n == 0:  # Base case!\n        return\n    print(n)\n    countdown(n - 1)\n\nEnglish Definition:\n"Recursion is a technique where a function solves a problem by calling itself with a smaller input until reaching a base case."`;
   }
 
   if (q.includes("inheritance") || q.includes("oop")) {
-    return `Inheritance అంటే Parent class లో ఉన్న properties మరియు methods ని Child class automatically reuse చేసుకోవడం — తండ్రి నుండి గుణాలు/ఆస్తులు వచ్చినట్టు!\n\n5 Quick Practice Questions about Inheritance:\n1. What is the difference between a parent (base) class and a child (derived) class?\n2. What does \`super()\` do inside a child class constructor?\n3. What is method overriding?\n4. What is multiple inheritance in Python?\n5. When should you prefer composition over inheritance?\n\nEnglish Definition:\n"Inheritance allows a subclass to acquire attributes and behaviors from a superclass, promoting code reuse and hierarchy."`;
+    return `Inheritance అంటే Parent class లో ఉన్న properties మరియు methods ని Child class automatically reuse చేసుకోవడం!\n\n5 Quick Practice Questions:\n1. Base class vs derived class difference?\n2. What does \`super()\` do?\n3. What is method overriding?\n4. Multiple inheritance in Python?\n5. Why favor composition over inheritance?\n\nEnglish Definition:\n"Inheritance allows a subclass to acquire attributes and behaviors from a superclass, promoting reuse and hierarchy."`;
   }
 
   if (q.includes("for ") || q.includes("loop") || q.includes("line by line")) {
-    return `ఈ Python code ని line-by-line చూద్దాం:\n\n1. \`for i in range(5):\` -> \`i\` value 0, 1, 2, 3, 4 అవుతుంది (5 excluded!).\n2. \`    print(i)\` -> 4 spaces indentation ఉంది కాబట్టి loop లోపల ప్రతి round కి current \`i\` print అవుతుంది.\n\nOutput: 0, 1, 2, 3, 4\n\nEnglish Definition:\n"A for loop iterates over a sequence of elements, executing its indented body once per item."`;
+    return `ఈ Python code ని line-by-line చూద్దాం:\n\n1. \`for i in range(5):\` -> \`i\` value 0, 1, 2, 3, 4 అవుతుంది (5 excluded!).\n2. \`    print(i)\` -> 4 spaces indentation ఉంది కాబట్టి loop లోపల ప్రతి round కి \`i\` print అవుతుంది.\n\nOutput: 0, 1, 2, 3, 4`;
   }
 
   if (q.includes("interview")) {
-    return `Python Interview Mock Round (${level}) మొదలుపెడదాం! ఇక్కడ మొదటి 3 questions:\n\n1. What is the difference between a List and a Tuple?\n2. Explain the difference between \`print()\` and \`return\`.\n3. What does Big O notation measure?\n\nమీరు ఏ ఒక్క question కైనా answer type చేసి పంపండి — నేను Telugu లో hint & feedback ఇస్తాను!`;
+    return `Mock Interview Round (${level}) మొదలుపెడదాం! ఇక్కడ 3 core questions:\n\n1. List vs Tuple — when would you choose each?\n2. Why does \`asyncio\` beat threads for LLM API fan-out?\n3. What happens during a network partition under the CAP theorem?\n\nReply with your answer to any one and I'll give hints & feedback in Telugu!`;
   }
 
-  return `మంచి question! "${message}" గురించి ${level} level లో simple గా చూద్దాం:\n\n1. ముందు problem ని చిన్న steps గా break చేయండి (Algorithm thinking).\n2. Exact technical term ని English లో గుర్తుపెట్టుకుని, concept intuition ని Telugu లో grasp చేయండి.\n3. Browser Playground లో చిన్న Python snippet రాసి test చేయండి.\n\n(Note: Live LLM responses require setting \`OPENAI_API_KEY\` in your server environment variables. Until then, this built-in bilingual tutor covers core CS, Python, OOP, DSA, recursion, and interview prep.)`;
+  return `మంచి question! "${message}" గురించి ${level} level లో simple గా నేర్చుకుందాం:\n\n1. Problem ని input → logic → output steps గా break చేయండి.\n2. Exact technical term ని English లో గుర్తుపెట్టుకుని, intuition ని Telugu లో grasp చేయండి.\n3. Right now this runs with the **built-in zero-AI bilingual engine** — set \`OPENROUTER_API_KEY\` (free tier available!) or \`OPENAI_API_KEY\` in Vercel env vars to unlock live streaming LLM mentorship.\n\nTry asking about: **Google ADK**, **RAG**, **System Design**, **Python GIL**, **Recursion**, **OOP**, or **Interview prep**!`;
+}
+
+const SYSTEM_PROMPT = (level: string) => `You are CodeVerse's warm, experienced Telugu-speaking programming & AI instructor.
+Student level: ${level}.
+Rules:
+- Explain in ~80% natural conversational Telugu and ~20% English technical terms.
+- NEVER translate Python keywords or standard CS terminology into formal Telugu.
+- Always include a concise interview-ready English definition.
+- Use simple real-life analogies and line-by-line code explanations.
+- Give hints before full answers when coaching. Never shame beginners.`;
+
+async function callCompatibleLLM(params: {
+  url: string;
+  apiKey: string;
+  model: string;
+  message: string;
+  level: string;
+  extraHeaders?: Record<string, string>;
+}): Promise<string | null> {
+  const resp = await fetch(params.url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${params.apiKey}`,
+      ...(params.extraHeaders ?? {}),
+    },
+    body: JSON.stringify({
+      model: params.model,
+      temperature: 0.4,
+      max_tokens: 750,
+      messages: [
+        { role: "system", content: SYSTEM_PROMPT(params.level) },
+        { role: "user", content: params.message },
+      ],
+    }),
+  });
+  if (!resp.ok) return null;
+  const json = await resp.json();
+  return json?.choices?.[0]?.message?.content ?? null;
 }
 
 export async function POST(req: NextRequest) {
@@ -58,62 +113,50 @@ export async function POST(req: NextRequest) {
 
   const { message, level } = parsed.data;
 
-  if (!isOpenAIConfigured()) {
-    return NextResponse.json({
-      reply: buildBilingualFallback(message, level),
-      provider: "local-fallback",
-      configured: false,
-    });
-  }
-
-  try {
-    const model = process.env.OPENAI_MODEL || "gpt-4o-mini";
-    const resp = await fetch("https://api.openai.com/v1/chat/completions", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-      },
-      body: JSON.stringify({
-        model,
-        temperature: 0.4,
-        max_tokens: 700,
-        messages: [
-          {
-            role: "system",
-            content: `You are CodeVerse's warm, experienced Telugu-speaking programming instructor.
-Student level: ${level}.
-Rules:
-- Explain in ~80% natural conversational Telugu and ~20% English technical terms.
-- NEVER translate Python keywords or standard CS terminology into formal Telugu.
-- Always include a concise interview-ready English definition.
-- Use simple real-life analogies and line-by-line code explanations.
-- Give hints first before full answers when coaching. Never shame beginners.`,
-          },
-          { role: "user", content: message },
-        ],
-      }),
-    });
-
-    if (!resp.ok) {
-      return NextResponse.json(
-        {
-          reply: buildBilingualFallback(message, level),
-          provider: "local-fallback",
-          warning: "Upstream OpenAI call failed; returned built-in tutor fallback.",
+  // 1. Prefer OpenRouter if configured (supports free & multi-vendor models)
+  if (isOpenRouterConfigured()) {
+    try {
+      const reply = await callCompatibleLLM({
+        url: "https://openrouter.ai/api/v1/chat/completions",
+        apiKey: process.env.OPENROUTER_API_KEY!,
+        model: process.env.OPENROUTER_MODEL || "google/gemini-2.0-flash-exp:free",
+        message,
+        level,
+        extraHeaders: {
+          "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL || "https://codeverse-telugu.vercel.app",
+          "X-Title": "CodeVerse Telugu",
         },
-        { status: 200 }
-      );
+      });
+      if (reply) {
+        return NextResponse.json({ reply, provider: "openrouter", configured: true });
+      }
+    } catch {
+      // fall through gracefully
     }
-
-    const json = await resp.json();
-    const reply = json?.choices?.[0]?.message?.content ?? buildBilingualFallback(message, level);
-    return NextResponse.json({ reply, provider: "openai", configured: true });
-  } catch {
-    return NextResponse.json({
-      reply: buildBilingualFallback(message, level),
-      provider: "local-fallback",
-      configured: true,
-    });
   }
+
+  // 2. Fallback to OpenAI if configured
+  if (isOpenAIConfigured()) {
+    try {
+      const reply = await callCompatibleLLM({
+        url: "https://api.openai.com/v1/chat/completions",
+        apiKey: process.env.OPENAI_API_KEY!,
+        model: process.env.OPENAI_MODEL || "gpt-4o-mini",
+        message,
+        level,
+      });
+      if (reply) {
+        return NextResponse.json({ reply, provider: "openai", configured: true });
+      }
+    } catch {
+      // fall through gracefully
+    }
+  }
+
+  // 3. Zero-AI built-in bilingual fallback
+  return NextResponse.json({
+    reply: buildBilingualFallback(message, level),
+    provider: "local-fallback",
+    configured: false,
+  });
 }

@@ -133,9 +133,11 @@ export default function AiTutorPage() {
                 {m.role === "assistant" && (
                   <div className="mt-2 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] pt-2 text-[10px] text-[var(--text-muted)]">
                     <span>
-                      {m.provider === "openai"
-                        ? "Powered by OpenAI"
-                        : "Built-in Bilingual Fallback (set OPENAI_API_KEY for live LLM)"}
+                      {m.provider === "openrouter"
+                        ? "Powered by OpenRouter"
+                        : m.provider === "openai"
+                          ? "Powered by OpenAI"
+                          : "Zero-AI Built-in Bilingual Tutor (set OPENROUTER_API_KEY or OPENAI_API_KEY for live LLM)"}
                     </span>
                     <button
                       onClick={() => speakTelugu(m.content)}
