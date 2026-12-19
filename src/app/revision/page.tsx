@@ -168,7 +168,7 @@ export default function RevisionPage() {
           <div className="mx-auto max-w-xl space-y-5">
             <div
               onClick={() => setFlipped((f) => !f)}
-              className="cv-card flex min-h-[260px] cursor-pointer flex-col items-center justify-center border-violet-500/30 bg-gradient-to-br from-violet-600/15 via-[var(--bg-surface)] to-cyan-500/10 p-8 text-center transition hover:border-cyan-400/50"
+              className="cv-card flex min-h-[260px] cursor-pointer flex-col items-center justify-center border-[var(--border-strong)] bg-[var(--bg-elevated)] p-8 text-center transition hover:border-indigo-400/50"
             >
               <Badge variant="cyan" className="mb-4">{activeCard.topic}</Badge>
               {!flipped ? (

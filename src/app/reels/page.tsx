@@ -96,7 +96,7 @@ export default function ReelsFeedPage() {
 
         <div className="flex flex-col items-center gap-4 md:flex-row md:items-stretch md:justify-center">
           {/* Vertical Reel Card */}
-          <div className="relative flex w-full max-w-md flex-col justify-between overflow-hidden rounded-3xl border border-violet-500/30 bg-gradient-to-b from-violet-600/20 via-[#0a1020] to-cyan-500/15 p-6 shadow-2xl">
+          <div className="relative flex w-full max-w-md flex-col justify-between overflow-hidden rounded-3xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-6 shadow-2xl shadow-black/50">
             <div>
               <div className="flex items-center justify-between gap-2">
                 <Badge variant="cyan">{lesson.worldSlug.toUpperCase()}</Badge>
@@ -151,7 +151,7 @@ export default function ReelsFeedPage() {
               <button
                 onClick={playReelAudio}
                 disabled={loadingAudio}
-                className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-violet-600 to-cyan-500 py-2.5 text-xs font-bold text-white shadow-lg disabled:opacity-60"
+                className="cv-btn-primary inline-flex flex-1 items-center justify-center gap-2 rounded-full py-2.5 text-xs font-bold disabled:opacity-60"
               >
                 {loadingAudio ? (
                   <Loader2 className="h-4 w-4 animate-spin" />

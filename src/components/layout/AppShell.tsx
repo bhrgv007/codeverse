@@ -146,7 +146,7 @@ export function AppShell({
           {user ? (
             <div className="flex items-center justify-between gap-2 rounded-xl bg-[var(--bg-surface)] p-2.5">
               <div className="flex min-w-0 items-center gap-2.5">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-violet-600 to-cyan-500 text-xs font-bold text-white">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-xs font-bold text-white">
                   {user.avatarInitials}
                 </div>
                 <div className="min-w-0">

@@ -104,7 +104,7 @@ export default function ProjectsPage() {
               </div>
 
               <div>
-                <h3 className="text-xs font-semibold tracking-wider text-violet-300 uppercase">
+                <h3 className="text-xs font-semibold tracking-wider text-[var(--accent-text)] uppercase">
                   Architecture Flow
                 </h3>
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">

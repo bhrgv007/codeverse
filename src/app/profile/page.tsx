@@ -30,7 +30,7 @@ export default function ProfilePage() {
       <div className="space-y-6">
         <div className="cv-card flex flex-col items-start justify-between gap-5 p-6 sm:flex-row sm:items-center">
           <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-600 via-blue-600 to-cyan-400 text-xl font-bold text-white shadow-lg">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-600 text-xl font-bold text-white shadow-lg">
               {user?.avatarInitials ?? "CV"}
             </div>
             <div>

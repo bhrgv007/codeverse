@@ -81,7 +81,7 @@ export default function LessonPage() {
           <div className="flex items-center gap-2">
             <button
               onClick={() => setReelOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-violet-600 to-cyan-500 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:opacity-95"
+              className="cv-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs"
             >
               <Sparkles className="h-3.5 w-3.5" /> 60s Reel Mode
             </button>
@@ -103,7 +103,7 @@ export default function LessonPage() {
         </div>
 
         {/* Lesson Header */}
-        <header className="cv-card bg-gradient-to-br from-violet-600/15 via-[var(--bg-surface)] to-cyan-500/10 p-6 sm:p-8">
+        <header className="cv-card bg-[var(--bg-elevated)] p-6 sm:p-8">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="violet">{lesson.moduleTitle}</Badge>
             <DifficultyBadge level={lesson.level} />
@@ -415,7 +415,7 @@ export default function LessonPage() {
         </section>
 
         {/* Completion Action Bar */}
-        <footer className="cv-card flex flex-wrap items-center justify-between gap-4 border-violet-500/30 bg-gradient-to-r from-violet-500/10 to-cyan-500/10 p-5">
+        <footer className="cv-card flex flex-wrap items-center justify-between gap-4 border-[var(--border-strong)] bg-[var(--bg-elevated)] p-5">
           <div>
             <p className="text-sm font-bold">
               {completed ? "Lesson Completed!" : "Finished reading & practicing?"}

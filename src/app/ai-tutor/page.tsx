@@ -125,7 +125,7 @@ export default function AiTutorPage() {
               <div
                 className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed sm:max-w-[75%] ${
                   m.role === "user"
-                    ? "bg-gradient-to-r from-violet-600 to-blue-600 text-white"
+                    ? "bg-indigo-600 text-white"
                     : "border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)]"
                 }`}
               >

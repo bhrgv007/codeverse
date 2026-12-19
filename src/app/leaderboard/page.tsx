@@ -108,7 +108,7 @@ export default function LeaderboardPage() {
                   >
                     {idx + 1}
                   </span>
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-violet-600/40 to-cyan-500/40 text-xs font-bold text-white">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/20 text-xs font-bold text-indigo-200">
                     {entry.initials}
                   </div>
                   <div>

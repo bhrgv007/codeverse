@@ -20,7 +20,6 @@ import {
   BookMarked,
   CheckCircle2,
   Play,
-  Sparkles,
 } from "lucide-react";
 
 export default function DashboardPage() {
@@ -62,10 +61,10 @@ export default function DashboardPage() {
         <section className="cv-card relative overflow-hidden bg-[var(--bg-elevated)] p-6 sm:p-8">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
             <div className="max-w-xl">
-              <Badge variant="violet" className="mb-3">
-                <Sparkles className="h-3 w-3" /> Level {levelInfo.level} · {levelInfo.title}
-              </Badge>
-              <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              <p className="text-xs font-medium text-[var(--accent-text)]">
+                Level {levelInfo.level} · {levelInfo.title}
+              </p>
+              <h1 className="mt-1 text-2xl font-bold tracking-[-0.025em] sm:text-3xl">
                 Welcome back, {displayName}
               </h1>
               <p className="mt-2 text-sm text-[var(--text-secondary)]">
@@ -115,7 +114,7 @@ export default function DashboardPage() {
               <span className="text-xs font-medium">Total XP</span>
               <Zap className="h-4 w-4 text-cyan-400" />
             </div>
-            <p className="mt-2 text-2xl font-bold">{progress.xp}</p>
+            <p className="mt-2 tabular-nums text-2xl font-bold">{progress.xp}</p>
             <p className="mt-1 text-[11px] text-[var(--text-muted)]">
               {levelInfo.nextTitle ? `${Math.max(0, levelInfo.maxXp - progress.xp)} XP to ${levelInfo.nextTitle}` : "Master tier"}
             </p>
@@ -125,7 +124,7 @@ export default function DashboardPage() {
               <span className="text-xs font-medium">Current Streak</span>
               <Flame className="h-4 w-4 text-amber-400" />
             </div>
-            <p className="mt-2 text-2xl font-bold">{progress.streak.current} days</p>
+            <p className="mt-2 tabular-nums text-2xl font-bold">{progress.streak.current} days</p>
             <p className="mt-1 text-[11px] text-[var(--text-muted)]">
               Best: {progress.streak.longest} days
             </p>
@@ -135,7 +134,7 @@ export default function DashboardPage() {
               <span className="text-xs font-medium">Core Progress</span>
               <BookOpen className="h-4 w-4 text-violet-400" />
             </div>
-            <p className="mt-2 text-2xl font-bold">{overallPercent}%</p>
+            <p className="mt-2 tabular-nums text-2xl font-bold">{overallPercent}%</p>
             <ProgressBar value={overallPercent} className="mt-2 h-1.5" />
           </div>
           <div className="cv-card p-4 sm:p-5">
@@ -143,7 +142,7 @@ export default function DashboardPage() {
               <span className="text-xs font-medium">Achievements</span>
               <Trophy className="h-4 w-4 text-emerald-400" />
             </div>
-            <p className="mt-2 text-2xl font-bold">
+            <p className="mt-2 tabular-nums text-2xl font-bold">
               {progress.unlockedAchievementIds.length} / {ACHIEVEMENTS.length}
             </p>
             <p className="mt-1 text-[11px] text-[var(--text-muted)]">

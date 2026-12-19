@@ -22,7 +22,7 @@ export default function SettingsPage() {
         </div>
 
         <section className="cv-card space-y-5 p-6">
-          <h2 className="text-sm font-bold tracking-wider text-violet-300 uppercase">Appearance &amp; Learning</h2>
+          <h2 className="text-sm font-bold tracking-wider text-[var(--accent-text)] uppercase">Appearance &amp; Learning</h2>
           <div className="flex items-center justify-between gap-4">
             <div>
               <p className="text-sm font-medium">Theme</p>
