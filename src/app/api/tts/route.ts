@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { MsEdgeTTS, OUTPUT_FORMAT } from "msedge-tts";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { isElevenLabsConfigured, isSarvamConfigured } from "@/lib/supabase/env";
+import { isIndicTTSConfigured } from "@/lib/supabase/env";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
@@ -20,51 +20,12 @@ function speedToRatePercent(speed: number): string {
   return `${delta >= 0 ? "+" : ""}${delta}%`;
 }
 
-async function synthesizeSarvam(text: string, voice: string, speed: number): Promise<Buffer | null> {
-  if (!isSarvamConfigured()) return null;
-  const speaker = voice.toLowerCase().includes("mohan") ? "abhilash" : "anushka";
-  const resp = await fetch("https://api.sarvam.ai/text-to-speech", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "api-subscription-key": process.env.SARVAM_API_KEY!,
-    },
-    body: JSON.stringify({
-      inputs: [text.slice(0, 1500)],
-      target_language_code: "te-IN",
-      speaker,
-      pace: speed,
-      model: "bulbul:v2",
-      enable_preprocessing: true,
-    }),
-  });
-  if (!resp.ok) return null;
-  const data = await resp.json();
-  const base64Audio: string | undefined = data?.audios?.[0];
-  if (!base64Audio) return null;
-  return Buffer.from(base64Audio, "base64");
-}
-
-async function synthesizeElevenLabs(text: string): Promise<Buffer | null> {
-  if (!isElevenLabsConfigured()) return null;
-  const voiceId = process.env.ELEVENLABS_VOICE_ID || "pNInz6obpgDQGcFmaJgB";
-  const resp = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${voiceId}`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "xi-api-key": process.env.ELEVENLABS_API_KEY!,
-    },
-    body: JSON.stringify({
-      text: text.slice(0, 1800),
-      model_id: "eleven_multilingual_v2",
-      voice_settings: { stability: 0.45, similarity_boost: 0.75 },
-    }),
-  });
-  if (!resp.ok) return null;
-  const arr = await resp.arrayBuffer();
-  return Buffer.from(arr);
-}
-
+/**
+ * 100% Open-Source Telugu TTS chain:
+ * 1. Self-hosted AI4Bharat indic-parler-tts / Piper Telugu (`INDIC_TTS_URL`)
+ * 2. MIT-licensed msedge-tts fallback (`te-IN-ShrutiNeural` / `MohanNeural`)
+ * 3. Honest 503 fallback to browser Web Speech / text-only mode
+ */
 export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for") ?? "local";
   const rl = checkRateLimit(`tts:${ip}`, 25, 60_000);
@@ -89,41 +50,39 @@ export async function POST(req: NextRequest) {
 
   const { text, voice, speed } = parsed.data;
 
-  // 1. Prefer Sarvam AI (most natural native Indian Telugu + English code-switching)
-  try {
-    const sarvamBuf = await synthesizeSarvam(text, voice, speed);
-    if (sarvamBuf && sarvamBuf.length > 0) {
-      return new NextResponse(new Uint8Array(sarvamBuf), {
-        status: 200,
-        headers: {
-          "Content-Type": "audio/wav",
-          "Cache-Control": "public, max-age=86400",
-          "X-TTS-Provider": "sarvam",
-        },
+  // 1. Prefer self-hosted open-source Indic TTS (AI4Bharat indic-parler-tts / Piper)
+  if (isIndicTTSConfigured()) {
+    try {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 15000);
+      const resp = await fetch(process.env.INDIC_TTS_URL!, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text, language: "te", voice, speed }),
+        signal: controller.signal,
       });
+      clearTimeout(timer);
+
+      if (resp.ok) {
+        const ct = resp.headers.get("content-type") || "audio/wav";
+        const buf = Buffer.from(await resp.arrayBuffer());
+        if (buf.length > 0) {
+          return new NextResponse(new Uint8Array(buf), {
+            status: 200,
+            headers: {
+              "Content-Type": ct,
+              "Cache-Control": "public, max-age=86400",
+              "X-TTS-Provider": "indic-tts",
+            },
+          });
+        }
+      }
+    } catch {
+      // fall through cleanly
     }
-  } catch {
-    // fall through
   }
 
-  // 2. Fallback to ElevenLabs Multilingual v2
-  try {
-    const elBuf = await synthesizeElevenLabs(text);
-    if (elBuf && elBuf.length > 0) {
-      return new NextResponse(new Uint8Array(elBuf), {
-        status: 200,
-        headers: {
-          "Content-Type": "audio/mpeg",
-          "Cache-Control": "public, max-age=86400",
-          "X-TTS-Provider": "elevenlabs",
-        },
-      });
-    }
-  } catch {
-    // fall through
-  }
-
-  // 3. Free neural fallback: Microsoft Edge TTS (te-IN-ShrutiNeural / te-IN-MohanNeural)
+  // 2. Free zero-key neural fallback via MIT-licensed msedge-tts
   const edgeVoice = ALLOWED_EDGE_VOICES.has(voice) ? voice : "te-IN-ShrutiNeural";
   const rate = speedToRatePercent(speed);
 
@@ -167,7 +126,7 @@ export async function POST(req: NextRequest) {
       {
         configured: false,
         provider: "web-speech-fallback",
-        message: "Cloud TTS unavailable. Set SARVAM_API_KEY for natural native Telugu audio.",
+        message: "TTS unavailable. Set INDIC_TTS_URL (self-hosted AI4Bharat indic-parler-tts / Piper) for native open-source Telugu audio.",
       },
       { status: 503 }
     );

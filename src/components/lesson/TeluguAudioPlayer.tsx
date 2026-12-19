@@ -27,7 +27,7 @@ export function TeluguAudioPlayer({
 }) {
   const { progress, updateSettings, saveAudioPosition } = useCodeVerse();
   const [status, setStatus] = useState<"idle" | "loading" | "playing" | "paused">("idle");
-  const [engineLabel, setEngineLabel] = useState<"sarvam" | "elevenlabs" | "edge-tts" | "web-speech" | "text-only">("edge-tts");
+  const [engineLabel, setEngineLabel] = useState<"indic-tts" | "edge-tts" | "web-speech" | "text-only">("edge-tts");
   const [showTranscript, setShowTranscript] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -162,8 +162,7 @@ export function TeluguAudioPlayer({
       }
 
       if (!playingRef.current) return;
-      if (cached.provider === "sarvam") setEngineLabel("sarvam");
-      else if (cached.provider === "elevenlabs") setEngineLabel("elevenlabs");
+      if (cached.provider === "indic-tts") setEngineLabel("indic-tts");
       else setEngineLabel("edge-tts");
 
       const audio = new Audio(cached.url);
@@ -216,15 +215,13 @@ export function TeluguAudioPlayer({
   };
 
   const badgeText =
-    engineLabel === "sarvam"
-      ? "Sarvam Native TE"
-      : engineLabel === "elevenlabs"
-        ? "ElevenLabs Neural"
-        : engineLabel === "edge-tts"
-          ? "Edge Neural TE"
-          : engineLabel === "web-speech"
-            ? "Browser fallback"
-            : "Text-only";
+    engineLabel === "indic-tts"
+      ? "Indic Open-Source TE"
+      : engineLabel === "edge-tts"
+        ? "Edge Neural TE"
+        : engineLabel === "web-speech"
+          ? "Browser fallback"
+          : "Text-only";
 
   return (
     <div className="cv-card border-[var(--border-strong)] bg-[var(--bg-elevated)] p-4">
@@ -267,7 +264,7 @@ export function TeluguAudioPlayer({
               <span className="text-xs font-bold text-[var(--text-primary)]">
                 Telugu Narration
               </span>
-              <Badge variant={engineLabel === "sarvam" || engineLabel === "elevenlabs" || engineLabel === "edge-tts" ? "emerald" : "amber"}>
+              <Badge variant={engineLabel === "indic-tts" || engineLabel === "edge-tts" ? "emerald" : "amber"}>
                 {badgeText}
               </Badge>
             </div>

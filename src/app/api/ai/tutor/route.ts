@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { isOpenAIConfigured, isOpenRouterConfigured } from "@/lib/supabase/env";
+import { isOllamaConfigured, isOpenRouterConfigured } from "@/lib/supabase/env";
 
 const TutorSchema = z.object({
   message: z.string().min(1).max(2000),
@@ -113,13 +113,32 @@ export async function POST(req: NextRequest) {
 
   const { message, level } = parsed.data;
 
-  // 1. Prefer OpenRouter if configured (supports free & multi-vendor models)
+  // 1. Prefer self-hosted open-source Ollama / vLLM / llama.cpp if configured
+  if (isOllamaConfigured()) {
+    try {
+      const base = process.env.OLLAMA_BASE_URL!.replace(/\/$/, "");
+      const reply = await callCompatibleLLM({
+        url: `${base}/v1/chat/completions`,
+        apiKey: process.env.OLLAMA_API_KEY || "ollama",
+        model: process.env.OLLAMA_MODEL || "llama3.2",
+        message,
+        level,
+      });
+      if (reply) {
+        return NextResponse.json({ reply, provider: "ollama", configured: true });
+      }
+    } catch {
+      // fall through gracefully
+    }
+  }
+
+  // 2. Fallback to OpenRouter open-weight models if configured
   if (isOpenRouterConfigured()) {
     try {
       const reply = await callCompatibleLLM({
         url: "https://openrouter.ai/api/v1/chat/completions",
         apiKey: process.env.OPENROUTER_API_KEY!,
-        model: process.env.OPENROUTER_MODEL || "google/gemini-2.0-flash-exp:free",
+        model: process.env.OPENROUTER_MODEL || "meta-llama/llama-3.3-70b-instruct:free",
         message,
         level,
         extraHeaders: {
@@ -129,24 +148,6 @@ export async function POST(req: NextRequest) {
       });
       if (reply) {
         return NextResponse.json({ reply, provider: "openrouter", configured: true });
-      }
-    } catch {
-      // fall through gracefully
-    }
-  }
-
-  // 2. Fallback to OpenAI if configured
-  if (isOpenAIConfigured()) {
-    try {
-      const reply = await callCompatibleLLM({
-        url: "https://api.openai.com/v1/chat/completions",
-        apiKey: process.env.OPENAI_API_KEY!,
-        model: process.env.OPENAI_MODEL || "gpt-4o-mini",
-        message,
-        level,
-      });
-      if (reply) {
-        return NextResponse.json({ reply, provider: "openai", configured: true });
       }
     } catch {
       // fall through gracefully

@@ -1,6 +1,7 @@
 import type { QuizQuestion } from "@/types/codeverse";
+import { EXTRA_QUIZ_QUESTIONS } from "@/data/quizzes-extra";
 
-export const QUIZ_QUESTIONS: QuizQuestion[] = [
+const CORE_QUIZ_QUESTIONS: QuizQuestion[] = [
   {
     id: "q-fund-1",
     lessonId: "l-fund-1",
@@ -289,6 +290,11 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
       "The Observer pattern establishes a one-to-many dependency so that when a subject changes state, all registered subscribers are notified automatically.",
     xp: 35,
   },
+];
+
+export const QUIZ_QUESTIONS: QuizQuestion[] = [
+  ...CORE_QUIZ_QUESTIONS,
+  ...EXTRA_QUIZ_QUESTIONS,
 ];
 
 export function getQuestionsByIds(ids: string[]): QuizQuestion[] {

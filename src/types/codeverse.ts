@@ -275,5 +275,5 @@ export interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   timestamp: string;
-  provider?: "openrouter" | "openai" | "local-fallback";
+  provider?: "ollama" | "openrouter" | "local-fallback";
 }

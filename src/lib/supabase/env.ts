@@ -10,9 +10,9 @@ export function isSupabaseConfigured(): boolean {
   );
 }
 
-export function isOpenAIConfigured(): boolean {
-  const key = process.env.OPENAI_API_KEY;
-  return Boolean(key && !key.includes("your-openai-api-key") && key.length > 10);
+export function isOllamaConfigured(): boolean {
+  const url = process.env.OLLAMA_BASE_URL;
+  return Boolean(url && !url.includes("your-ollama-server") && url.startsWith("http"));
 }
 
 export function isOpenRouterConfigured(): boolean {
@@ -20,19 +20,9 @@ export function isOpenRouterConfigured(): boolean {
   return Boolean(key && !key.includes("your-openrouter-api-key") && key.length > 10);
 }
 
-export function isTTSConfigured(): boolean {
-  const key = process.env.TTS_API_KEY;
-  return Boolean(key && !key.includes("your-tts-api-key") && key.length > 8);
-}
-
-export function isSarvamConfigured(): boolean {
-  const key = process.env.SARVAM_API_KEY;
-  return Boolean(key && !key.includes("your-sarvam-api-key") && key.length > 8);
-}
-
-export function isElevenLabsConfigured(): boolean {
-  const key = process.env.ELEVENLABS_API_KEY;
-  return Boolean(key && !key.includes("your-elevenlabs-api-key") && key.length > 8);
+export function isIndicTTSConfigured(): boolean {
+  const url = process.env.INDIC_TTS_URL;
+  return Boolean(url && !url.includes("your-indic-tts") && url.startsWith("http"));
 }
 
 export function isCodeExecutionConfigured(): boolean {

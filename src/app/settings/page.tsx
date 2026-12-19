@@ -8,10 +8,9 @@ import { Trash2, Sun, Moon, Activity } from "lucide-react";
 
 interface HealthState {
   supabase: boolean;
+  ollama: boolean;
   openrouter: boolean;
-  openai: boolean;
-  sarvamTts: boolean;
-  elevenLabsTts: boolean;
+  indicTts: boolean;
   edgeTts: boolean;
   externalSandbox: boolean;
 }
@@ -176,13 +175,12 @@ export default function SettingsPage() {
           ) : (
             <div className="grid gap-2.5 sm:grid-cols-2">
               {[
-                { label: "Sarvam AI (Native Telugu TTS)", ok: health.sarvamTts, fallback: "Add SARVAM_API_KEY" },
-                { label: "ElevenLabs Multilingual TTS", ok: health.elevenLabsTts, fallback: "Optional" },
-                { label: "Edge Neural Telugu TTS", ok: health.edgeTts, fallback: "Web Speech" },
-                { label: "OpenRouter AI Tutor", ok: health.openrouter, fallback: "Zero-AI fallback" },
-                { label: "OpenAI API", ok: health.openai, fallback: "Optional" },
-                { label: "Supabase Cloud Auth & DB", ok: health.supabase, fallback: "LocalStorage" },
-                { label: "External Code Sandbox", ok: health.externalSandbox, fallback: "Browser Sandbox" },
+                { label: "Indic-Parler / Piper TTS (OS)", ok: health.indicTts, fallback: "Set INDIC_TTS_URL" },
+                { label: "Edge Neural Telugu TTS (MIT)", ok: health.edgeTts, fallback: "Web Speech" },
+                { label: "Ollama / vLLM (Open-Source)", ok: health.ollama, fallback: "Set OLLAMA_BASE_URL" },
+                { label: "OpenRouter (Open-Weight)", ok: health.openrouter, fallback: "Zero-AI fallback" },
+                { label: "Supabase Auth & DB (Apache-2.0)", ok: health.supabase, fallback: "LocalStorage" },
+                { label: "Judge0 CE / Piston Sandbox", ok: health.externalSandbox, fallback: "Browser Sandbox" },
               ].map((item) => (
                 <div
                   key={item.label}

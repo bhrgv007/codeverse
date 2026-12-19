@@ -1,22 +1,21 @@
 import { NextResponse } from "next/server";
 import {
   isCodeExecutionConfigured,
-  isElevenLabsConfigured,
-  isOpenAIConfigured,
+  isIndicTTSConfigured,
+  isOllamaConfigured,
   isOpenRouterConfigured,
-  isSarvamConfigured,
   isSupabaseConfigured,
 } from "@/lib/supabase/env";
 
 export async function GET() {
   return NextResponse.json({
     status: "ok",
+    licenseModel: "open-source",
     integrations: {
       supabase: isSupabaseConfigured(),
+      ollama: isOllamaConfigured(),
       openrouter: isOpenRouterConfigured(),
-      openai: isOpenAIConfigured(),
-      sarvamTts: isSarvamConfigured(),
-      elevenLabsTts: isElevenLabsConfigured(),
+      indicTts: isIndicTTSConfigured(),
       edgeTts: true,
       externalSandbox: isCodeExecutionConfigured(),
     },

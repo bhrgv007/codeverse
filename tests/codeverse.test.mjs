@@ -1,0 +1,57 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+
+const root = process.cwd();
+
+test("all 20 worlds exist in worlds.ts", () => {
+  const txt = fs.readFileSync(path.join(root, "src/data/worlds.ts"), "utf8");
+  const count = (txt.match(/id:\s*"w-/g) || []).length;
+  assert.equal(count, 20, `Expected 20 worlds, found ${count}`);
+});
+
+test("every world slug has at least one interactive lesson", () => {
+  const worldsTxt = fs.readFileSync(path.join(root, "src/data/worlds.ts"), "utf8");
+  const worldSlugs = [...worldsTxt.matchAll(/slug:\s*"([^"]+)"/g)].map((m) => m[1]);
+  const lessonFiles = fs
+    .readdirSync(path.join(root, "src/data"))
+    .filter((f) => f.startsWith("lessons"));
+  const allLessonsTxt = lessonFiles
+    .map((f) => fs.readFileSync(path.join(root, "src/data", f), "utf8"))
+    .join("\n");
+
+  const missing = worldSlugs.filter((slug) => !allLessonsTxt.includes(`worldSlug: "${slug}"`));
+  assert.deepEqual(missing, [], `Worlds missing lessons: ${missing.join(", ")}`);
+});
+
+test("quiz bank has at least 25 unique questions", () => {
+  const q1 = fs.readFileSync(path.join(root, "src/data/quizzes.ts"), "utf8");
+  const q2 = fs.readFileSync(path.join(root, "src/data/quizzes-extra.ts"), "utf8");
+  const ids = [...(q1 + q2).matchAll(/id:\s*"(q-[^"]+)"/g)].map((m) => m[1]);
+  const unique = new Set(ids);
+  assert.equal(unique.size, ids.length, "Duplicate quiz question IDs found");
+  assert.ok(unique.size >= 25, `Expected >= 25 questions, found ${unique.size}`);
+});
+
+test("revision notes & flashcards cover core and advanced tracks", () => {
+  const r1 = fs.readFileSync(path.join(root, "src/data/revision.ts"), "utf8");
+  const r2 = fs.readFileSync(path.join(root, "src/data/revision-extra.ts"), "utf8");
+  const notes = (r1 + r2).match(/id:\s*"rn-/g) || [];
+  const cards = (r1 + r2).match(/id:\s*"fc-/g) || [];
+  assert.ok(notes.length >= 16, `Expected >= 16 revision notes, found ${notes.length}`);
+  assert.ok(cards.length >= 14, `Expected >= 14 flashcards, found ${cards.length}`);
+});
+
+test("open-source compliance: no proprietary Sarvam/ElevenLabs/OpenAI keys in env.example", () => {
+  const env = fs.readFileSync(path.join(root, ".env.example"), "utf8");
+  assert.ok(!env.includes("SARVAM_API_KEY"), "Remove proprietary SARVAM_API_KEY");
+  assert.ok(!env.includes("ELEVENLABS_API_KEY"), "Remove proprietary ELEVENLABS_API_KEY");
+  assert.ok(!env.includes("OPENAI_API_KEY"), "Remove proprietary OPENAI_API_KEY");
+  assert.ok(env.includes("OLLAMA_BASE_URL"), "Expected OLLAMA_BASE_URL");
+  assert.ok(env.includes("INDIC_TTS_URL"), "Expected INDIC_TTS_URL");
+});
+
+test("middleware.ts exists for server-side /admin route protection", () => {
+  assert.ok(fs.existsSync(path.join(root, "src/middleware.ts")));
+});

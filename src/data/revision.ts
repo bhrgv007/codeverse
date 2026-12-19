@@ -1,6 +1,7 @@
 import type { Flashcard, RevisionNote } from "@/types/codeverse";
+import { EXTRA_FLASHCARDS, EXTRA_REVISION_NOTES } from "@/data/revision-extra";
 
-export const REVISION_NOTES: RevisionNote[] = [
+const CORE_REVISION_NOTES: RevisionNote[] = [
   {
     id: "rn-1",
     lessonId: "l-fund-1",
@@ -156,7 +157,7 @@ export const REVISION_NOTES: RevisionNote[] = [
   },
 ];
 
-export const FLASHCARDS: Flashcard[] = [
+const CORE_FLASHCARDS: Flashcard[] = [
   {
     id: "fc-1",
     worldSlug: "fundamentals",
@@ -223,4 +224,14 @@ export const FLASHCARDS: Flashcard[] = [
     backTelugu: "Text meanings ని numbers (embeddings) గా store చేసి, exact keyword match కాకుండా semantic meaning తో fast search చేయడానికి.",
     backEnglish: "To index dense embeddings and perform fast approximate nearest-neighbor semantic similarity search.",
   },
+];
+
+export const REVISION_NOTES: RevisionNote[] = [
+  ...CORE_REVISION_NOTES,
+  ...EXTRA_REVISION_NOTES,
+];
+
+export const FLASHCARDS: Flashcard[] = [
+  ...CORE_FLASHCARDS,
+  ...EXTRA_FLASHCARDS,
 ];

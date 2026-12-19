@@ -2,20 +2,22 @@
 
 > **"Learn in Telugu. Think in Code. Build in English."**
 
-CodeVerse is a Telugu-first Computer Science, Python, DSA, Software Engineering, and AI/ML learning platform built with **Next.js (App Router)**, **React**, **TypeScript**, **Tailwind CSS**, **Framer Motion**, and **Supabase PostgreSQL**.
+CodeVerse is a **100% open-source**, Telugu-first Computer Science, Python, DSA, System Design, Google ADK, and AI Engineering learning platform built with **Next.js (App Router)**, **React**, **TypeScript**, **Tailwind CSS**, **Framer Motion**, and **Supabase PostgreSQL** (Apache-2.0).
 
-## Core Features
+## Highlights
 
-- **Strict Language Separation**: English UI, navigation, settings, and technical terminology; ~80% natural conversational Telugu explanations paired with interview-ready English definitions.
-- **10 Core Learning Worlds + 8 Optional Advanced Tracks**: CS Fundamentals, Python, OOP, DSA, Databases/SQL, Web & Backend, Software Engineering, Math for AI, AI/ML, and Generative AI & AI Engineering.
-- **Standard 17-Part Lesson Format**: Objectives, Telugu narration & audio sync, English definition, real-life analogy, inline SVG diagrams, step-by-step breakdown, code + output, line-by-line Telugu explanation, common mistakes, memory notes, quick revision, interactive coding challenge, quiz, interview Q&As, practical application, and completion XP.
-- **Telugu Audio Engine**: Play/Pause, Replay, speed selector (0.75x–1.5x), paragraph highlighting, transcript drawer, resume position saving, and honest text-only fallback.
-- **Interactive Python Playground**: Browser-based safe sandbox with line numbers, stdin/stdout/stderr, expected output verification, and a server-side proxy route (`/api/code/execute`) ready for external sandbox providers.
-- **AI Telugu Teacher (`/ai-tutor`)**: Secure server-side `/api/ai/tutor` endpoint with rate limiting and Zod validation, backed by OpenAI when `OPENAI_API_KEY` is configured and an honest bilingual fallback otherwise.
-- **Gamification Engine**: XP, 9-tier Level ladder (`Beginner` → `Master`), streaks, 9 unlockable achievements, timed Boss Battles, and privacy-respecting Leaderboards.
-- **Revision Center & Flashcards**: 2-minute notes, bookmarks, search, spaced-repetition flashcards, and downloadable Markdown revision sheets.
-- **Project-Based Learning**: Guided Beginner, Intermediate, and Advanced projects including a RAG Telugu Chatbot and AI Coding Agent.
-- **Admin CMS (`/admin`)**: Worlds, courses, Markdown lesson editor, question bank, and learner analytics.
+- **Strict Language Separation**: English UI, navigation, settings, code keywords, and interview definitions paired with ~80% natural conversational Telugu explanations.
+- **20 / 20 Worlds Complete**:
+  - Core Worlds 1–10: CS Fundamentals, Python, OOP, DSA, Databases/SQL, Web & Backend, Software Engineering, Math for AI, AI/ML, Generative AI
+  - Advanced Worlds 11–18: OS Internals, Computer Networks, Computer Architecture, Functional Programming, Concurrency/Python GIL, Cloud Architecture, Distributed Systems (CAP/Idempotency), Data Engineering (ELT/Parquet)
+  - Pro Worlds 19–20: **Google ADK Multi-Agent Systems (`google/adk-python`)** & **System Design / Real-Life Production Incidents**
+- **Concept Reels (`/reels`) & 60s Reel Mode**: Vertical bite-sized Telugu explanations with everyday analogy, 3-line code snippet, interview definition, and voiceover.
+- **Interactive Clickable Architecture Diagrams**: Click any block inside a lesson diagram to inspect its Telugu + English explanation live.
+- **Open-Source Voiceover (`/api/tts`)**: Supports self-hosted **AI4Bharat `indic-parler-tts` / Piper Telugu** (`INDIC_TTS_URL`), free zero-key **Microsoft Edge Neural Telugu** (`msedge-tts`, MIT), and Web Speech / text-only fallbacks — with full **Play / Pause / Resume / Stop** and seekable scrubber controls.
+- **Open-Source AI Tutor (`/ai-tutor`)**: Supports self-hosted **Ollama / vLLM / llama.cpp** (`OLLAMA_BASE_URL`), **OpenRouter open-weight models** (`OPENROUTER_API_KEY`), and a **built-in zero-AI bilingual engine** so every feature works with or without an LLM key.
+- **11 Hands-On Projects** including 3 portfolio-grade Capstones (Google ADK Research Team, Scalable URL Shortener, Telugu Voice-First RAG App).
+- **28+ Quiz Questions, 16+ Revision Notes, 14+ Spaced-Repetition Flashcards** covering all 20 Worlds.
+- **Security & PWA**: Server-side `/admin/*` protection (`src/middleware.ts`), Supabase Row Level Security (`supabase/migrations/001_initial_schema.sql`), browser-only Python sandbox (never executes user code on the Next.js server), `/api/health` live integration status, and installable PWA `manifest.ts`.
 
 ## Local Development
 
@@ -25,37 +27,31 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). The app works immediately in local browser mode (with `localStorage` persistence) even before external API keys are configured.
+## Verification & Tests
 
-## Environment Variables
+```bash
+npm run typecheck
+npm test
+npm run build
+```
 
-See `.env.example` for all supported variables:
+GitHub Actions CI (`.github/workflows/ci.yml`) runs `typecheck`, `test`, and `build` automatically on every push to `main`.
 
-| Variable | Scope | Purpose |
-| --- | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Public | Supabase project URL |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public | Supabase anonymous key |
-| `SUPABASE_SERVICE_ROLE_KEY` | Server only | Admin server operations (never expose to client) |
-| `OPENAI_API_KEY` | Server only | Live OpenAI responses for `/api/ai/tutor` |
-| `OPENAI_MODEL` | Server only | Optional model override (default `gpt-4o-mini`) |
-| `TTS_API_KEY` | Server only | Optional cloud Telugu Text-to-Speech provider key |
-| `CODE_EXECUTION_API_URL` | Server only | External isolated sandbox endpoint |
-| `CODE_EXECUTION_API_KEY` | Server only | External sandbox API key |
-| `NEXT_PUBLIC_APP_URL` | Public | Production URL for SEO sitemap/robots |
+## Open-Source Environment Variables
+
+See `.env.example` for full details:
+
+| Variable | Purpose |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Cloud or self-hosted Supabase Auth, PostgreSQL & Storage (Apache-2.0) |
+| `OLLAMA_BASE_URL` / `OLLAMA_MODEL` | Self-hosted open-source LLM (`Ollama`, `vLLM`, `llama.cpp`) |
+| `OPENROUTER_API_KEY` / `OPENROUTER_MODEL` | Optional open-weight models via OpenRouter (`meta-llama/llama-3.3-70b-instruct:free`) |
+| `INDIC_TTS_URL` | Optional self-hosted native Telugu TTS (`AI4Bharat indic-parler-tts` or `Piper Telugu`) |
+| `CODE_EXECUTION_API_URL` / `CODE_EXECUTION_API_KEY` | Optional isolated open-source code sandbox (`Judge0 CE` / `Piston`) |
 
 ## Supabase Setup
 
-1. Create a new project at [supabase.com](https://supabase.com).
-2. Open the **SQL Editor** and run `supabase/migrations/001_initial_schema.sql` to create all 27 tables, indexes, triggers, and Row Level Security policies.
-3. Run `supabase/seed.sql` to populate the 10 Core Worlds and 9 Achievements.
-4. Enable **Email/Password** authentication under **Authentication → Providers**.
-5. Create a private Storage bucket named `lesson-audio` for uploaded Telugu audio narrations.
-6. Copy your Project URL and anon key into `.env.local` (and Vercel project environment variables).
-
-## Deploying to Vercel
-
-1. Push this repository to GitHub.
-2. Import the repository in [Vercel](https://vercel.com/new).
-3. Add the environment variables listed above in **Project Settings → Environment Variables**.
-4. Deploy with the default Next.js preset (`npm run build`).
-5. Update `NEXT_PUBLIC_APP_URL` and Supabase **Redirect URLs** to your production domain.
+1. Create a project at [supabase.com](https://supabase.com) (or self-host Supabase).
+2. Run `supabase/migrations/001_initial_schema.sql` (27 tables, UUID PKs, FKs, indexes, RLS).
+3. Run `supabase/seed.sql` to populate worlds and achievements.
+4. Add your Supabase env vars to `.env.local` and Vercel Project Settings.
