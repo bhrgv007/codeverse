@@ -297,13 +297,13 @@ export default function DashboardPage() {
         {/* Quick Worlds Strip */}
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-bold">Explore Core Worlds</h2>
+            <h2 className="text-base font-bold">All 10 Core Worlds</h2>
             <Link href="/learn" className="text-xs font-semibold text-cyan-300 hover:underline">
               View all {WORLDS.length} worlds
             </Link>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            {WORLDS.slice(0, 5).map((w) => {
+            {WORLDS.slice(0, 10).map((w) => {
               const worldLessons = LESSONS.filter((l) => l.worldSlug === w.slug);
               const done = worldLessons.filter((l) => progress.completedLessonIds.includes(l.id)).length;
               return (

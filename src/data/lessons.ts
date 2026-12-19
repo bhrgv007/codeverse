@@ -1,6 +1,7 @@
 import type { Lesson } from "@/types/codeverse";
+import { EXTRA_LESSONS } from "@/data/lessons-extra";
 
-export const LESSONS: Lesson[] = [
+const CORE_LESSONS: Lesson[] = [
   {
     id: "l-fund-1",
     worldSlug: "fundamentals",
@@ -1220,6 +1221,8 @@ print(build_rag_prompt(doc_chunk, "What is RAM?"))`,
     isPublished: true,
   },
 ];
+
+export const LESSONS: Lesson[] = [...CORE_LESSONS, ...EXTRA_LESSONS];
 
 export function getLessonById(id: string): Lesson | undefined {
   return LESSONS.find((l) => l.id === id);
