@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  --font-inter: "Inter", system-ui, -apple-system, sans-serif;
+  --font-telugu: "Noto Sans Telugu", "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --bg-base: #060913;
+  --bg-elevated: #0b1120;
+  --bg-surface: #0f172a;
+  --bg-surface-hover: #162038;
+  --border-subtle: rgba(148, 163, 184, 0.14);
+  --border-strong: rgba(148, 163, 184, 0.26);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --accent-violet: #8b5cf6;
+  --accent-blue: #3b82f6;
+  --accent-cyan: #22d3ee;
+  --card-glass: rgba(15, 23, 42, 0.72);
+  --code-bg: #070b14;
+}
+
+[data-theme="light"] {
+  --bg-base: #f4f6fb;
+  --bg-elevated: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-surface-hover: #eef2ff;
+  --border-subtle: rgba(15, 23, 42, 0.10);
+  --border-strong: rgba(15, 23, 42, 0.20);
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --accent-violet: #7c3aed;
+  --accent-blue: #2563eb;
+  --accent-cyan: #0891b2;
+  --card-glass: rgba(255, 255, 255, 0.85);
+  --code-bg: #0f172a;
+}
+
+html,
+body {
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--font-inter), var(--font-telugu), system-ui, -apple-system, sans-serif;
+}
+
+.font-telugu {
+  font-family: var(--font-telugu), var(--font-inter), system-ui, sans-serif;
+  line-height: 1.8;
+}
+
+.font-mono-code {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.cv-ambient {
+  background-image:
+    radial-gradient(ellipse 60% 45% at 18% 0%, rgba(139, 92, 246, 0.14), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 85% 5%, rgba(34, 211, 238, 0.10), transparent 70%);
+}
+
+[data-theme="light"] .cv-ambient {
+  background-image:
+    radial-gradient(ellipse 60% 45% at 18% 0%, rgba(124, 58, 237, 0.08), transparent 70%),
+    radial-gradient(ellipse 50% 40% at 85% 5%, rgba(8, 145, 178, 0.06), transparent 70%);
+}
+
+.cv-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+  transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
+}
+
+.cv-card-glass {
+  background-color: var(--card-glass);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-subtle);
+  border-radius: 1rem;
+}
+
+.cv-gradient-text {
+  background: linear-gradient(120deg, #a78bfa 0%, #60a5fa 50%, #22d3ee 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.cv-btn-primary {
+  background: linear-gradient(135deg, #7c3aed 0%, #3b82f6 65%, #06b6d4 100%);
+  color: #ffffff;
+  font-weight: 600;
+  border-radius: 0.75rem;
+  transition: transform 0.15s ease, opacity 0.15s ease, box-shadow 0.2s ease;
+  box-shadow: 0 8px 24px -8px rgba(99, 102, 241, 0.55);
+}
+
+.cv-btn-primary:hover {
+  opacity: 0.94;
+  transform: translateY(-1px);
+  box-shadow: 0 12px 28px -8px rgba(56, 189, 248, 0.5);
+}
+
+.cv-btn-primary:active {
+  transform: translateY(0);
+}
+
+.cv-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.cv-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.cv-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.25);
+  border-radius: 999px;
+}
+
+.cv-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.45);
+}

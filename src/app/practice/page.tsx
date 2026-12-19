@@ -1,0 +1,278 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+import { AppShell } from "@/components/layout/AppShell";
+import { Badge, DifficultyBadge } from "@/components/ui/primitives";
+import { PythonEditor } from "@/components/playground/PythonEditor";
+import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
+import { QUIZ_QUESTIONS } from "@/data/quizzes";
+import type { QuestionDifficulty } from "@/types/codeverse";
+import { Shuffle, RotateCcw, ArrowUp, ArrowDown, CheckCircle2, XCircle } from "lucide-react";
+
+export default function PracticePage() {
+  const { progress, recordQuizAttempt } = useCodeVerse();
+  const [difficulty, setDifficulty] = useState<"all" | QuestionDifficulty>("all");
+  const [seed, setSeed] = useState(0);
+  const [index, setIndex] = useState(0);
+  const [answer, setAnswer] = useState("");
+  const [arranged, setArranged] = useState<string[] | null>(null);
+  const [checked, setChecked] = useState<{ correct: boolean } | null>(null);
+
+  const pool = useMemo(() => {
+    const filtered = QUIZ_QUESTIONS.filter((q) => difficulty === "all" || q.difficulty === difficulty);
+    if (seed === 0) return filtered;
+    const copy = [...filtered];
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = (i * 7 + seed * 13) % (i + 1);
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }, [difficulty, seed]);
+
+  const current = pool[index % Math.max(1, pool.length)];
+
+  if (!current) return null;
+
+  const lines = arranged ?? current.arrangeLines ?? [];
+
+  const resetCurrent = () => {
+    setAnswer("");
+    setArranged(null);
+    setChecked(null);
+  };
+
+  const evaluate = (val?: string) => {
+    let ok = false;
+    if (current.type === "arrange_code" && Array.isArray(current.correctAnswer)) {
+      ok = JSON.stringify(lines) === JSON.stringify(current.correctAnswer);
+    } else if (typeof current.correctAnswer === "string") {
+      const submitted = (val ?? answer).trim().toLowerCase();
+      ok = submitted === current.correctAnswer.trim().toLowerCase();
+    }
+    setChecked({ correct: ok });
+    recordQuizAttempt(current.id, current.topic, ok, current.xp);
+  };
+
+  const moveLine = (i: number, dir: -1 | 1) => {
+    const next = [...lines];
+    const target = i + dir;
+    if (target < 0 || target >= next.length) return;
+    [next[i], next[target]] = [next[target], next[i]];
+    setArranged(next);
+  };
+
+  const totalAttempts = progress.quizAttempts.length;
+  const correctAttempts = progress.quizAttempts.filter((a) => a.correct).length;
+  const accuracy = totalAttempts > 0 ? Math.round((correctAttempts / totalAttempts) * 100) : 0;
+
+  return (
+    <AppShell>
+      <div className="space-y-6">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <Badge variant="violet" className="mb-2">8 Question Formats</Badge>
+            <h1 className="text-2xl font-bold sm:text-3xl">Practice Arena</h1>
+            <p className="mt-1 text-sm text-[var(--text-secondary)]">
+              MCQ, True/False, Fill in the Blank, Output Prediction, Find the Bug, Arrange Code, Write Code, and Scenario questions.
+            </p>
+          </div>
+          <div className="flex items-center gap-2">
+            <select
+              value={difficulty}
+              onChange={(e) => {
+                setDifficulty(e.target.value as "all" | QuestionDifficulty);
+                setIndex(0);
+                resetCurrent();
+              }}
+              aria-label="Filter difficulty"
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium"
+            >
+              <option value="all">All Levels</option>
+              <option value="Easy">Easy</option>
+              <option value="Medium">Medium</option>
+              <option value="Hard">Hard</option>
+            </select>
+            <button
+              onClick={() => {
+                setSeed((s) => s + 1);
+                setIndex(0);
+                resetCurrent();
+              }}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]"
+            >
+              <Shuffle className="h-3.5 w-3.5 text-cyan-300" /> Shuffle
+            </button>
+          </div>
+        </div>
+
+        {/* Stats Strip */}
+        <div className="grid grid-cols-3 gap-3">
+          <div className="cv-card p-4">
+            <p className="text-[11px] text-[var(--text-muted)]">Attempts</p>
+            <p className="mt-1 text-xl font-bold">{totalAttempts}</p>
+          </div>
+          <div className="cv-card p-4">
+            <p className="text-[11px] text-[var(--text-muted)]">Correct</p>
+            <p className="mt-1 text-xl font-bold text-emerald-400">{correctAttempts}</p>
+          </div>
+          <div className="cv-card p-4">
+            <p className="text-[11px] text-[var(--text-muted)]">Accuracy</p>
+            <p className="mt-1 text-xl font-bold text-cyan-300">{accuracy}%</p>
+          </div>
+        </div>
+
+        {/* Active Question Card */}
+        <section className="cv-card p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge variant="cyan">{current.type.replace("_", " ").toUpperCase()}</Badge>
+              <DifficultyBadge level={current.difficulty} />
+              <Badge variant="default">{current.topic}</Badge>
+            </div>
+            <span className="text-xs font-semibold text-violet-300">
+              Question {(index % pool.length) + 1} / {pool.length} · +{current.xp} XP
+            </span>
+          </div>
+
+          <h2 className="mt-4 text-lg font-bold">{current.prompt}</h2>
+
+          {current.codeSnippet && (
+            <pre className="mt-3 overflow-x-auto rounded-xl border border-slate-800 bg-[#070b14] p-4 font-mono-code text-xs leading-6 text-cyan-200">
+              {current.codeSnippet}
+            </pre>
+          )}
+
+          {/* Render based on question type */}
+          <div className="mt-5">
+            {current.type === "write_code" && current.starterCode ? (
+              <PythonEditor
+                key={current.id}
+                initialCode={current.starterCode}
+                expectedOutput={current.expectedOutput}
+                onSuccess={() => {
+                  setChecked({ correct: true });
+                  recordQuizAttempt(current.id, current.topic, true, current.xp);
+                }}
+              />
+            ) : current.type === "arrange_code" ? (
+              <div className="space-y-2">
+                {lines.map((line, i) => (
+                  <div
+                    key={`${line}-${i}`}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 font-mono-code text-xs"
+                  >
+                    <pre className="text-cyan-200">{line}</pre>
+                    <div className="flex gap-1">
+                      <button
+                        onClick={() => moveLine(i, -1)}
+                        className="rounded-lg border border-[var(--border-subtle)] p-1 hover:bg-[var(--bg-surface-hover)]"
+                        aria-label="Move up"
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        onClick={() => moveLine(i, 1)}
+                        className="rounded-lg border border-[var(--border-subtle)] p-1 hover:bg-[var(--bg-surface-hover)]"
+                        aria-label="Move down"
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+                <button onClick={() => evaluate()} className="cv-btn-primary mt-3 px-5 py-2 text-xs">
+                  Check Order
+                </button>
+              </div>
+            ) : current.options ? (
+              <div className="grid gap-2.5 sm:grid-cols-2">
+                {current.options.map((opt) => (
+                  <button
+                    key={opt}
+                    onClick={() => {
+                      setAnswer(opt);
+                      evaluate(opt);
+                    }}
+                    className={`rounded-xl border px-4 py-3 text-left text-sm font-medium transition ${
+                      answer === opt
+                        ? opt === current.correctAnswer
+                          ? "border-emerald-500 bg-emerald-500/15 text-emerald-200"
+                          : "border-rose-500 bg-rose-500/15 text-rose-200"
+                        : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-violet-500/50"
+                    }`}
+                  >
+                    {opt}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                <input
+                  type="text"
+                  value={answer}
+                  onChange={(e) => setAnswer(e.target.value)}
+                  placeholder="Type your answer..."
+                  className="flex-1 min-w-[200px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm focus:border-violet-500/60 focus:outline-none"
+                />
+                <button onClick={() => evaluate()} className="cv-btn-primary px-5 py-2.5 text-sm">
+                  Check Answer
+                </button>
+              </div>
+            )}
+          </div>
+
+          {checked && (
+            <div
+              className={`mt-5 space-y-2 rounded-xl border p-4 text-sm ${
+                checked.correct
+                  ? "border-emerald-500/30 bg-emerald-500/10"
+                  : "border-rose-500/30 bg-rose-500/10"
+              }`}
+            >
+              <div className="flex items-center gap-2 font-bold">
+                {checked.correct ? (
+                  <>
+                    <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                    <span className="text-emerald-300">Correct!</span>
+                  </>
+                ) : (
+                  <>
+                    <XCircle className="h-4 w-4 text-rose-400" />
+                    <span className="text-rose-300">
+                      Not quite — Expected:{" "}
+                      {Array.isArray(current.correctAnswer)
+                        ? current.correctAnswer.join(" | ")
+                        : current.correctAnswer}
+                    </span>
+                  </>
+                )}
+              </div>
+              <p className="font-telugu text-sm text-[var(--text-primary)]">{current.teluguExplanation}</p>
+              <p className="text-xs text-[var(--text-secondary)]">
+                <strong>English:</strong> {current.englishExplanation}
+              </p>
+            </div>
+          )}
+
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-4">
+            <button
+              onClick={resetCurrent}
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            >
+              <RotateCcw className="h-3.5 w-3.5" /> Retry Question
+            </button>
+            <button
+              onClick={() => {
+                setIndex((i) => i + 1);
+                resetCurrent();
+              }}
+              className="cv-btn-primary px-5 py-2 text-xs"
+            >
+              Next Question
+            </button>
+          </div>
+        </section>
+      </div>
+    </AppShell>
+  );
+}
