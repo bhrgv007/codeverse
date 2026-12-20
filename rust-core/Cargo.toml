@@ -1,0 +1,14 @@
+[package]
+name = "codeverse-core"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "Extensible zero-dependency Rust core engines for CodeVerse (SM-2 SRS, Inverted Index Search, Bounded Python-subset Sandbox, Token Bucket Rate Limiter, and Big Tech DSA primitives)."
+
+[lib]
+name = "codeverse_core"
+path = "src/lib.rs"
+
+[[bin]]
+name = "codeverse-core"
+path = "src/main.rs"
