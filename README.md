@@ -10,10 +10,10 @@
 </p>
 
 <p align="center">
-  <a href="https://codeverse-telugu.vercel.app"><strong>🌐 Live Web App</strong></a> ·
+  <a href="https://codeverse-learn.vercel.app"><strong>🌐 Live Web App</strong></a> ·
   <a href="https://codeverse-core-rust.vercel.app/v1/manifest"><strong>🦀 Live Rust Core Manifest</strong></a> ·
-  <a href="https://codeverse-telugu.vercel.app/certifications"><strong>🏆 AI Certifications Hub</strong></a> ·
-  <a href="https://codeverse-telugu.vercel.app/arcade"><strong>🎮 CodeVerse Arcade</strong></a>
+  <a href="https://codeverse-learn.vercel.app/certifications"><strong>🏆 AI Certifications Hub</strong></a> ·
+  <a href="https://codeverse-learn.vercel.app/arcade"><strong>🎮 CodeVerse Arcade</strong></a>
 </p>
 
 ---

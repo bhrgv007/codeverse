@@ -106,7 +106,7 @@ export async function POST(req: NextRequest) {
           text,
           targetLanguage,
           {
-            "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL || "https://codeverse-telugu.vercel.app",
+            "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL || "https://codeverse-learn.vercel.app",
             "X-Title": "CodeVerse",
           }
         );
