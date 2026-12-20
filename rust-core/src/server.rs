@@ -5,6 +5,7 @@ use std::thread;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::algorithms::binary_search_trace;
+use crate::rag::RagStore;
 use crate::rate_limit::TokenBucket;
 use crate::sandbox::evaluate_subset;
 use crate::search::InvertedIndex;
@@ -12,6 +13,7 @@ use crate::srs::{compute_next_srs, SrsRating};
 
 pub struct AppState {
     pub index: InvertedIndex,
+    pub rag: RagStore,
     pub bucket: Mutex<TokenBucket>,
 }
 
@@ -104,6 +106,35 @@ pub fn handle_request(method: &str, path: &str, body: &str, state: &Arc<AppState
         return (
             "200 OK",
             format!(r#"{{"query":"{}","results":[{}]}}"#, json_escape(&q), items.join(",")),
+        );
+    }
+
+    if method == "GET" && route == "/v1/rag" {
+        let q = extract_query_param(path, "q").unwrap_or_default();
+        let k: usize = extract_query_param(path, "k")
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(3)
+            .clamp(1, 10);
+        let hits = state.rag.retrieve(&q, k);
+        let items: Vec<String> = hits
+            .iter()
+            .map(|h| {
+                format!(
+                    r#"{{"id":"{}","title":"{}","score":{:.4},"snippet":"{}"}}"#,
+                    json_escape(&h.id),
+                    json_escape(&h.title),
+                    h.score,
+                    json_escape(&h.snippet)
+                )
+            })
+            .collect();
+        return (
+            "200 OK",
+            format!(
+                r#"{{"query":"{}","topK":{k},"hits":[{}]}}"#,
+                json_escape(&q),
+                items.join(",")
+            ),
         );
     }
 
@@ -213,8 +244,19 @@ pub fn build_default_state() -> Arc<AppState> {
     index.insert("l-fb-1", "Facebook Social Graph BFS Mutual Friends");
     index.insert("l-fb-2", "Facebook News Feed Hybrid Fan-out Push Pull");
     index.insert("l-algo-1", "DSA Binary Search LRU Cache Big Tech");
+
+    let mut rag = RagStore::new();
+    rag.add_doc("l-fund-1", "Computer CPU, RAM & Storage", "CPU executes instructions; RAM holds active apps (volatile); SSD stores files permanently.");
+    rag.add_doc("l-nflx-1", "Netflix CDN & ABR", "Open Connect CDN caches video chunks near ISPs; Adaptive Bitrate switches 360p to 4K smoothly.");
+    rag.add_doc("l-amzn-2", "Amazon Flash Sale Locks", "Atomic SQL updates (WHERE stock > 0) and idempotency keys prevent overselling and double charges.");
+    rag.add_doc("l-fb-1", "Facebook Social Graph BFS", "Social graphs use adjacency lists and BFS queues to find mutual friends and shortest hop distance.");
+    rag.add_doc("l-tok-1", "Token Optimization & Prompt Caching", "Put static system prompts first and dynamic user messages last to maximize prefix KV cache hits.");
+    rag.add_doc("l-vllm-1", "vLLM Serving", "PagedAttention removes KV cache fragmentation while continuous batching maximizes GPU throughput.");
+    rag.add_doc("l-aie-2", "Agent Safety: Propose-Then-Commit", "Persist destructive agent actions as inspectable proposals and commit idempotently after human approval.");
+
     Arc::new(AppState {
         index,
+        rag,
         bucket: Mutex::new(TokenBucket::new(60, 1.0, now_ms())),
     })
 }

@@ -52,19 +52,17 @@ export default function LessonStudioPage() {
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
   const [submittedQuiz, setSubmittedQuiz] = useState<Record<string, boolean>>({});
   const [translatedText, setTranslatedText] = useState<string | null>(null);
+  const [translatedSteps, setTranslatedSteps] = useState<Record<number, string>>({});
   const [translating, setTranslating] = useState(false);
 
   const activeLang = progress.settings.language ?? "en";
   const activeLocaleMeta = TEACHING_LOCALES.find((l) => l.code === activeLang) ?? TEACHING_LOCALES[0];
 
-  useEffect(() => {
-    setTranslatedText(null);
-  }, [activeLang, lesson?.id]);
-
   const handleTranslate = async () => {
     if (!lesson || translating || activeLang === "en" || activeLang === "te") return;
     setTranslating(true);
     try {
+      const cacheKey = `cv_i18n_v1:${activeLang}:${lesson.id}`;
       const res = await fetch("/api/translate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -74,13 +72,61 @@ export default function LessonStudioPage() {
         }),
       });
       const data = await res.json();
-      setTranslatedText(data.translated ?? data.message ?? "Translation unavailable right now.");
+      const hookOut = data.translated ?? data.message ?? "Translation unavailable right now.";
+      setTranslatedText(hookOut);
+
+      // Also translate current step explanation using English source
+      const stepSource = lesson.stepByStep[step]?.telugu
+        ? `${lesson.title} — ${lesson.objectives[step] ?? lesson.englishDefinition}`
+        : lesson.englishDefinition;
+      const res2 = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: stepSource,
+          targetLanguage: activeLocaleMeta.name,
+        }),
+      });
+      const d2 = await res2.json();
+      const stepOut = d2.translated ?? hookOut;
+      setTranslatedSteps((prev) => {
+        const next = { ...prev, [step]: stepOut };
+        try {
+          window.localStorage.setItem(cacheKey, JSON.stringify({ hook: hookOut, steps: next }));
+        } catch {
+          // ignore quota
+        }
+        return next;
+      });
     } catch {
       setTranslatedText("Network error while translating.");
     } finally {
       setTranslating(false);
     }
   };
+
+  // Load cached translations & auto-translate on language switch
+  useEffect(() => {
+    if (!lesson || activeLang === "en" || activeLang === "te") {
+      setTranslatedText(null);
+      setTranslatedSteps({});
+      return;
+    }
+    const cacheKey = `cv_i18n_v1:${activeLang}:${lesson.id}`;
+    try {
+      const raw = window.localStorage.getItem(cacheKey);
+      if (raw) {
+        const parsed = JSON.parse(raw) as { hook?: string; steps?: Record<number, string> };
+        setTranslatedText(parsed.hook ?? null);
+        setTranslatedSteps(parsed.steps ?? {});
+        if (parsed.hook && parsed.steps?.[step]) return;
+      }
+    } catch {
+      // ignore parse errors
+    }
+    void handleTranslate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeLang, lesson?.id, step]);
 
   // Build concise MLCrunch-style step cards from the lesson's Telugu explanations & analogy
   const steps = useMemo(() => {
@@ -422,21 +468,42 @@ export default function LessonStudioPage() {
             {/* Right Pane: Explanation + Audio + Takeaway + Interview + Checklist */}
             <aside className="flex min-w-0 flex-col gap-4 xl:col-span-5">
               <TeluguAudioPlayer
-                lessonId={lesson.id}
-                paragraphs={steps.map((s) => s.telugu)}
+                lessonId={`${lesson.id}-${activeLang}`}
+                voiceOverride={activeLocaleMeta.edgeVoiceFemale}
+                langCode={activeLocaleMeta.ttsLocale}
+                paragraphs={steps.map((s, idx) =>
+                  activeLang === "te"
+                    ? s.telugu
+                    : activeLang === "en"
+                      ? `${s.title}. ${lesson.objectives[idx] ?? s.interview}`
+                      : translatedSteps[idx] ?? translatedText ?? s.interview
+                )}
                 activeIndex={step}
                 onActiveIndexChange={(i) => setStep(Math.min(steps.length - 1, i))}
               />
 
               {currentStep && (
-                <div className="cv-card space-y-4 p-5">
+                <div className="cv-card cv-spring-in space-y-4 p-5">
                   <div>
-                    <p className="font-mono-code text-[11px] font-semibold text-[var(--accent-text)] uppercase">
-                      {currentStep.title}
-                    </p>
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="font-mono-code text-[11px] font-semibold text-[var(--accent-text)] uppercase">
+                        {currentStep.title}
+                      </p>
+                      <span className="font-mono-code text-[10px] text-[var(--text-muted)] uppercase">
+                        {activeLocaleMeta.nativeName}
+                      </span>
+                    </div>
                     <GlossaryText
-                      text={currentStep.telugu}
-                      className="font-telugu mt-2 text-[15px] leading-relaxed text-[var(--text-primary)]"
+                      text={
+                        activeLang === "te"
+                          ? currentStep.telugu
+                          : activeLang === "en"
+                            ? `${lesson.objectives[step] ?? lesson.englishDefinition} ${lesson.realLifeAnalogy.mapping[step] ? `Analogy: ${lesson.realLifeAnalogy.mapping[step].realWorld} maps to ${lesson.realLifeAnalogy.mapping[step].programming}.` : ""}`
+                            : translatedSteps[step] ?? translatedText ?? (translating ? `Translating into ${activeLocaleMeta.nativeName}...` : lesson.englishDefinition)
+                      }
+                      className={`mt-2 text-[15px] leading-relaxed text-[var(--text-primary)] ${
+                        activeLang === "te" ? "font-telugu" : ""
+                      }`}
                     />
                   </div>
 
@@ -444,8 +511,12 @@ export default function LessonStudioPage() {
                     <p className="font-mono-code text-[10px] font-bold text-[var(--text-primary)] uppercase">
                       Takeaway
                     </p>
-                    <p className="font-telugu mt-1 text-xs leading-relaxed text-[var(--text-primary)]">
-                      {currentStep.takeaway}
+                    <p className={`mt-1 text-xs leading-relaxed text-[var(--text-primary)] ${activeLang === "te" ? "font-telugu" : ""}`}>
+                      {activeLang === "te"
+                        ? currentStep.takeaway
+                        : activeLang === "en"
+                          ? lesson.quickRevision[step] ?? lesson.englishDefinition
+                          : translatedText ?? lesson.quickRevision[step] ?? lesson.englishDefinition}
                     </p>
                   </div>
 

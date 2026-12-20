@@ -7,7 +7,20 @@ import { isIndicTTSConfigured } from "@/lib/supabase/env";
 export const runtime = "nodejs";
 export const maxDuration = 30;
 
-const ALLOWED_EDGE_VOICES = new Set(["te-IN-ShrutiNeural", "te-IN-MohanNeural"]);
+const ALLOWED_EDGE_VOICES = new Set([
+  "en-IN-NeerjaNeural",
+  "en-IN-PrabhatNeural",
+  "te-IN-ShrutiNeural",
+  "te-IN-MohanNeural",
+  "hi-IN-SwaraNeural",
+  "hi-IN-MadhurNeural",
+  "ta-IN-PallaviNeural",
+  "ta-IN-ValluvarNeural",
+  "kn-IN-SapnaNeural",
+  "kn-IN-GaganNeural",
+  "ml-IN-SobhanaNeural",
+  "ml-IN-MidhunNeural",
+]);
 
 const TTSSchema = z.object({
   text: z.string().min(1).max(2000),

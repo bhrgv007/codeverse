@@ -5,13 +5,47 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/primitives";
 import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
 import { QUIZ_QUESTIONS } from "@/data/quizzes";
-import { Gamepad2, Play, RotateCcw, Sparkles, Trophy } from "lucide-react";
+import { ChefHat, Gamepad2, Play, RotateCcw, Server, ShieldCheck, Sparkles, Trophy } from "lucide-react";
 
 const BUG_LABELS = ["SyntaxError", "NaN Loss", "Race Bug", "OOM", "429 Burst"];
 
+type TrafficItem = {
+  id: string;
+  label: string;
+  kind: "hot" | "cold" | "bot";
+  hint: string;
+};
+
+const TRAFFIC_QUEUE: TrafficItem[] = [
+  { id: "t1", label: "GET /feed/trending (18k RPS)", kind: "hot", hint: "Same payload for everyone" },
+  { id: "t2", label: "POST /login × 400 from 1 IP", kind: "bot", hint: "Abusive burst traffic" },
+  { id: "t3", label: "GET /orders/ORD-98214", kind: "cold", hint: "Unique user record, must be fresh" },
+  { id: "t4", label: "GET /config/flags (global)", kind: "hot", hint: "Read-heavy config key" },
+  { id: "t5", label: "GET /search?q=a9x7z2k1", kind: "cold", hint: "One-off uncached query" },
+  { id: "t6", label: "SCRAPE /api/users (no key)", kind: "bot", hint: "Rate-limit violation" },
+];
+
+type PromptIngredient = {
+  id: string;
+  label: string;
+  note: string;
+  qualityDelta: number;
+  riskDelta: number;
+  cacheSafe: boolean;
+};
+
+const PROMPT_INGREDIENTS: PromptIngredient[] = [
+  { id: "role", label: "Role: Senior Python Tutor", note: "Sets tone & depth", qualityDelta: 20, riskDelta: -15, cacheSafe: true },
+  { id: "context", label: "Grounded RAG Context", note: "Prevents guessing facts", qualityDelta: 28, riskDelta: -30, cacheSafe: true },
+  { id: "fewshot", label: "2 Few-Shot Examples", note: "Anchors format & style", qualityDelta: 22, riskDelta: -18, cacheSafe: true },
+  { id: "schema", label: "Strict JSON Schema", note: "Reliable parsing for tools", qualityDelta: 20, riskDelta: -15, cacheSafe: true },
+  { id: "timestamp", label: "Bad: Timestamp on line 1", note: "Breaks KV prefix caching!", qualityDelta: -18, riskDelta: 12, cacheSafe: false },
+  { id: "vague", label: "Bad: \"Be super smart\"", note: "No actionable constraint", qualityDelta: -12, riskDelta: 22, cacheSafe: true },
+];
+
 export default function ArcadePage() {
   const { pushToast, recordQuizAttempt } = useCodeVerse();
-  const [gameTab, setGameTab] = useState<"runner" | "binary">("runner");
+  const [gameTab, setGameTab] = useState<"runner" | "binary" | "cache" | "prompt">("runner");
 
   // --- Game 1: ByteRunner (Mario-style jump & collect) ---
   const [running, setRunning] = useState(false);
@@ -174,6 +208,58 @@ export default function ArcadePage() {
     }
   };
 
+  // --- Game 3: CacheGuard (System Design Request Router) ---
+  const [trafficIdx, setTrafficIdx] = useState(0);
+  const [cacheScore, setCacheScore] = useState(0);
+  const [totalLatency, setTotalLatency] = useState(0);
+  const [uptime, setUptime] = useState(100);
+  const [cacheFeedback, setCacheFeedback] = useState("Route each incoming request: Hot → Redis (~2ms), Cold → Postgres (~40ms), Bot → 429 Block.");
+
+  const currentTraffic = TRAFFIC_QUEUE[trafficIdx % TRAFFIC_QUEUE.length];
+  const cacheDone = trafficIdx >= TRAFFIC_QUEUE.length;
+
+  const routeTraffic = (choice: "redis" | "postgres" | "block") => {
+    if (cacheDone) return;
+    const expected = currentTraffic.kind === "hot" ? "redis" : currentTraffic.kind === "cold" ? "postgres" : "block";
+    if (choice === expected) {
+      const lat = choice === "redis" ? 2 : choice === "postgres" ? 40 : 1;
+      setCacheScore((s) => s + 20);
+      setTotalLatency((l) => l + lat);
+      setCacheFeedback(`Correct! ${currentTraffic.label} → ${choice.toUpperCase()} (${lat}ms). ${currentTraffic.hint}.`);
+      if (trafficIdx + 1 >= TRAFFIC_QUEUE.length) {
+        pushToast("CacheGuard Cleared!", `Final uptime ${uptime}% · score ${cacheScore + 20}`, "success");
+      }
+    } else {
+      const penaltyLat = choice === "postgres" ? 240 : 120;
+      setTotalLatency((l) => l + penaltyLat);
+      setUptime((u) => Math.max(40, u - 15));
+      setCacheFeedback(`Misrouted! ${currentTraffic.label} belongs to ${expected.toUpperCase()} (${currentTraffic.hint}).`);
+    }
+    setTrafficIdx((i) => i + 1);
+  };
+
+  const resetCacheGuard = () => {
+    setTrafficIdx(0);
+    setCacheScore(0);
+    setTotalLatency(0);
+    setUptime(100);
+    setCacheFeedback("Route each incoming request: Hot → Redis (~2ms), Cold → Postgres (~40ms), Bot → 429 Block.");
+  };
+
+  // --- Game 4: PromptChef (AI / Prompt Engineering Builder) ---
+  const [selectedIngredients, setSelectedIngredients] = useState<string[]>(["role"]);
+
+  const toggleIngredient = (id: string) => {
+    setSelectedIngredients((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const activeItems = PROMPT_INGREDIENTS.filter((item) => selectedIngredients.includes(item.id));
+  const qualityScore = Math.max(0, Math.min(100, 10 + activeItems.reduce((sum, i) => sum + i.qualityDelta, 0)));
+  const hallucinationRisk = Math.max(4, Math.min(98, 82 + activeItems.reduce((sum, i) => sum + i.riskDelta, 0)));
+  const prefixCacheIntact = !selectedIngredients.includes("timestamp");
+
   return (
     <AppShell showRightPanel={false}>
       <div className="min-w-0 space-y-6 cv-spring-in">
@@ -184,14 +270,14 @@ export default function ArcadePage() {
             </Badge>
             <h1 className="text-2xl font-bold sm:text-3xl">CodeVerse Arcade</h1>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Learn CS, debugging &amp; algorithms by playing retro Warm Paper mini-games—jump over bugs, collect XP coins, and revive by answering real quiz questions.
+              Learn CS, DSA, System Design &amp; Prompt Engineering by playing retro Warm Paper mini-games.
             </p>
           </div>
-          <div className="inline-flex rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 text-xs font-semibold">
+          <div className="flex flex-wrap gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 text-xs font-semibold">
             <button
               type="button"
               onClick={() => setGameTab("runner")}
-              className={`cv-press inline-flex items-center gap-1.5 rounded-lg px-4 py-1.5 ${
+              className={`cv-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 ${
                 gameTab === "runner" ? "bg-[var(--accent)] text-white" : "text-[var(--text-secondary)]"
               }`}
             >
@@ -200,11 +286,29 @@ export default function ArcadePage() {
             <button
               type="button"
               onClick={() => setGameTab("binary")}
-              className={`cv-press inline-flex items-center gap-1.5 rounded-lg px-4 py-1.5 ${
+              className={`cv-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 ${
                 gameTab === "binary" ? "bg-[var(--accent)] text-white" : "text-[var(--text-secondary)]"
               }`}
             >
-              <Sparkles className="h-3.5 w-3.5" /> AlgoDash (Binary Search)
+              <Sparkles className="h-3.5 w-3.5" /> AlgoDash
+            </button>
+            <button
+              type="button"
+              onClick={() => setGameTab("cache")}
+              className={`cv-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 ${
+                gameTab === "cache" ? "bg-[var(--accent)] text-white" : "text-[var(--text-secondary)]"
+              }`}
+            >
+              <Server className="h-3.5 w-3.5" /> CacheGuard
+            </button>
+            <button
+              type="button"
+              onClick={() => setGameTab("prompt")}
+              className={`cv-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 ${
+                gameTab === "prompt" ? "bg-[var(--accent)] text-white" : "text-[var(--text-secondary)]"
+              }`}
+            >
+              <ChefHat className="h-3.5 w-3.5" /> PromptChef
             </button>
           </div>
         </div>
@@ -408,6 +512,158 @@ export default function ArcadePage() {
             <p className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-3 font-mono-code text-xs text-[var(--text-primary)]">
               {algoMsg}
             </p>
+          </div>
+        )}
+
+        {gameTab === "cache" && (
+          <div className="cv-card space-y-5 p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-lg font-bold">CacheGuard: System Design Router</h2>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Protect Postgres under load! Send Hot keys to <strong>Redis (~2ms)</strong>, Cold keys to <strong>Postgres (~40ms)</strong>, and Bot bursts to <strong>429 Block</strong>.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 font-mono-code text-[11px]">
+                <span className="rounded-lg border border-[var(--text-primary)] bg-[var(--sage)] px-2.5 py-1 font-bold text-[var(--sage-ink)]">
+                  Score: {cacheScore}
+                </span>
+                <span className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 font-semibold">
+                  Latency: {totalLatency}ms
+                </span>
+                <span className="rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-2.5 py-1 font-semibold">
+                  Uptime: {uptime}%
+                </span>
+              </div>
+            </div>
+
+            {!cacheDone ? (
+              <div className="space-y-4">
+                <div className="rounded-2xl border-2 border-[var(--text-primary)] bg-[var(--bg-elevated)] p-4">
+                  <div className="font-mono-code text-[10px] font-bold uppercase text-[var(--text-muted)]">
+                    Incoming Request {trafficIdx + 1} / {TRAFFIC_QUEUE.length}
+                  </div>
+                  <p className="mt-1 font-mono-code text-sm font-bold text-[var(--text-primary)] sm:text-base">
+                    {currentTraffic.label}
+                  </p>
+                </div>
+
+                <div className="grid gap-2 sm:grid-cols-3">
+                  <button
+                    type="button"
+                    onClick={() => routeTraffic("redis")}
+                    className="cv-press flex flex-col items-start gap-1 rounded-xl border-2 border-[var(--text-primary)] bg-[var(--sage)] p-3.5 text-left text-[var(--sage-ink)]"
+                  >
+                    <span className="text-xs font-bold">Redis Cache</span>
+                    <span className="font-mono-code text-[10px]">~2ms · Hot read-heavy keys</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => routeTraffic("postgres")}
+                    className="cv-press flex flex-col items-start gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3.5 text-left hover:border-[var(--accent)]"
+                  >
+                    <span className="text-xs font-bold">Postgres DB</span>
+                    <span className="font-mono-code text-[10px] text-[var(--text-muted)]">~40ms · Cold unique queries</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => routeTraffic("block")}
+                    className="cv-press flex flex-col items-start gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-3.5 text-left hover:border-[var(--status-err)]"
+                  >
+                    <span className="text-xs font-bold">429 Rate Limit</span>
+                    <span className="font-mono-code text-[10px] text-[var(--text-muted)]">~1ms · Bot / scrape bursts</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-3 rounded-2xl border-2 border-[var(--text-primary)] bg-[var(--bg-elevated)] p-5 text-center">
+                <ShieldCheck className="mx-auto h-7 w-7 text-[var(--status-ok)]" />
+                <p className="text-sm font-bold">
+                  Shift complete! Score {cacheScore}/120 · Total Latency {totalLatency}ms · Uptime {uptime}%
+                </p>
+                <button
+                  type="button"
+                  onClick={resetCacheGuard}
+                  className="cv-btn-primary cv-press inline-flex items-center gap-1.5 px-4 py-2 text-xs"
+                >
+                  <RotateCcw className="h-3.5 w-3.5" /> Replay Shift
+                </button>
+              </div>
+            )}
+
+            <p className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-3 font-mono-code text-xs text-[var(--text-primary)]">
+              {cacheFeedback}
+            </p>
+          </div>
+        )}
+
+        {gameTab === "prompt" && (
+          <div className="cv-card space-y-5 p-5 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="text-lg font-bold">PromptChef: Context &amp; Token Kitchen</h2>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  Toggle prompt ingredients to maximize answer quality, shrink hallucination risk, and keep KV prefix caching intact.
+                </p>
+              </div>
+              <span
+                className={`cv-stamp rounded px-2.5 py-1 text-[10px] ${
+                  prefixCacheIntact ? "bg-[var(--sage)] text-[var(--sage-ink)]" : "bg-[var(--bg-elevated)] text-[var(--status-err)]"
+                }`}
+              >
+                Prefix Cache: {prefixCacheIntact ? "HIT (Fast)" : "BUSTED"}
+              </span>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-3.5">
+                <div className="flex justify-between font-mono-code text-[11px] font-semibold">
+                  <span>Prompt Quality</span>
+                  <span>{qualityScore}/100</span>
+                </div>
+                <div className="h-3 w-full overflow-hidden rounded-full border border-[var(--text-primary)] bg-[var(--bg-base)]">
+                  <div
+                    className="h-full bg-[var(--sage)] transition-all duration-300"
+                    style={{ width: `${qualityScore}%` }}
+                  />
+                </div>
+              </div>
+              <div className="space-y-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-3.5">
+                <div className="flex justify-between font-mono-code text-[11px] font-semibold">
+                  <span>Hallucination Risk</span>
+                  <span>{hallucinationRisk}%</span>
+                </div>
+                <div className="h-3 w-full overflow-hidden rounded-full border border-[var(--text-primary)] bg-[var(--bg-base)]">
+                  <div
+                    className="h-full bg-[var(--accent)] transition-all duration-300"
+                    style={{ width: `${hallucinationRisk}%` }}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+              {PROMPT_INGREDIENTS.map((item) => {
+                const active = selectedIngredients.includes(item.id);
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => toggleIngredient(item.id)}
+                    className={`cv-press flex flex-col items-start gap-1 rounded-xl border p-3 text-left transition-colors ${
+                      active
+                        ? item.cacheSafe && item.qualityDelta > 0
+                          ? "border-2 border-[var(--text-primary)] bg-[var(--sage)] text-[var(--sage-ink)]"
+                          : "border-2 border-[var(--status-err)] bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+                        : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent)]"
+                    }`}
+                  >
+                    <span className="text-xs font-bold">{item.label}</span>
+                    <span className="font-mono-code text-[10px] opacity-80">{item.note}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         )}
       </div>

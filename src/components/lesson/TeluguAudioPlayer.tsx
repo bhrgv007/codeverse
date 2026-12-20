@@ -19,11 +19,15 @@ export function TeluguAudioPlayer({
   paragraphs,
   activeIndex,
   onActiveIndexChange,
+  voiceOverride,
+  langCode = "te-IN",
 }: {
   lessonId: string;
   paragraphs: string[];
   activeIndex: number;
   onActiveIndexChange: (idx: number) => void;
+  voiceOverride?: string;
+  langCode?: string;
 }) {
   const { progress, updateSettings, saveAudioPosition } = useCodeVerse();
   const [status, setStatus] = useState<"idle" | "loading" | "playing" | "paused">("idle");
@@ -101,7 +105,7 @@ export function TeluguAudioPlayer({
     }
     setEngineLabel("web-speech");
     const u = new SpeechSynthesisUtterance(paragraphs[index]);
-    u.lang = "te-IN";
+    u.lang = langCode;
     u.rate = progress.settings.playbackSpeed;
     const voices = window.speechSynthesis.getVoices();
     const teVoice = voices.find((v) => v.lang.toLowerCase().startsWith("te"));
@@ -137,7 +141,9 @@ export function TeluguAudioPlayer({
       return;
     }
 
-    const voice = voicePref.startsWith("te-IN-") ? voicePref : "te-IN-ShrutiNeural";
+    const voice =
+      voiceOverride ||
+      (voicePref.startsWith("te-IN-") ? voicePref : "te-IN-ShrutiNeural");
     const speed = progress.settings.playbackSpeed;
     const cacheKey = `${lessonId}-${index}-${voice}-${speed}`;
 
