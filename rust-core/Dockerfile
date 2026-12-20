@@ -6,5 +6,5 @@ RUN cargo build --release
 
 FROM alpine:3.21
 COPY --from=builder /app/target/release/codeverse-core /usr/local/bin/codeverse-core
-EXPOSE 8080
-ENTRYPOINT ["codeverse-core", "serve", "8080"]
+EXPOSE 80
+ENTRYPOINT ["codeverse-core", "serve"]

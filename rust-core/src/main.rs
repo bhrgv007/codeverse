@@ -9,7 +9,11 @@ fn main() {
     let cmd = args.get(1).map(String::as_str).unwrap_or("all");
 
     if cmd == "serve" {
-        let port = args.get(2).map(String::as_str).unwrap_or("8080");
+        let port = args
+            .get(2)
+            .cloned()
+            .or_else(|| std::env::var("PORT").ok())
+            .unwrap_or_else(|| "8080".to_string());
         let addr = format!("0.0.0.0:{port}");
         if let Err(err) = codeverse_core::server::serve(&addr) {
             eprintln!("Failed to start server on {addr}: {err}");
