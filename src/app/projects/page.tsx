@@ -185,7 +185,7 @@ export default function ProjectsPage() {
               </div>
 
               {/* Setup Commands & Folder Tree */}
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid min-w-0 gap-3 md:grid-cols-2">
                 <div className="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3.5">
                   <div className="mb-2 flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 font-mono-code text-[10px] font-bold uppercase text-[var(--accent-text)]">

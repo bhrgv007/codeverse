@@ -112,7 +112,7 @@ export default function CareerPathsPage() {
         {/* Active Path Deep View */}
         <div
           ref={detailRef}
-          className="cv-card min-w-0 scroll-mt-20 space-y-6 p-5 sm:p-6"
+          className="cv-card min-w-0 scroll-mt-20 space-y-6 overflow-hidden p-4 sm:p-6"
         >
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
@@ -144,8 +144,8 @@ export default function CareerPathsPage() {
           </div>
 
           {/* What You Own + Portfolio Proof */}
-          <div className="grid gap-4 md:grid-cols-2">
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+          <div className="grid min-w-0 gap-4 md:grid-cols-2">
+            <div className="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
               <h3 className="font-mono-code text-[11px] font-bold uppercase text-[var(--accent-text)]">
                 What You Own Every Week
               </h3>
@@ -153,13 +153,13 @@ export default function CareerPathsPage() {
                 {active.weeklyWork.map((w) => (
                   <li key={w} className="flex items-start gap-2">
                     <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--accent)]" />
-                    <span>{w}</span>
+                    <span className="min-w-0 break-words">{w}</span>
                   </li>
                 ))}
               </ul>
             </div>
 
-            <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+            <div className="min-w-0 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
               <h3 className="font-mono-code text-[11px] font-bold uppercase text-[var(--status-ok)]">
                 Portfolio Proof to Ship
               </h3>
@@ -167,7 +167,7 @@ export default function CareerPathsPage() {
                 {active.portfolioProof.map((proof) => (
                   <li key={proof} className="flex items-start gap-2">
                     <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--accent-text)]" />
-                    <span>{proof}</span>
+                    <span className="min-w-0 break-words">{proof}</span>
                   </li>
                 ))}
               </ul>
@@ -197,30 +197,30 @@ export default function CareerPathsPage() {
           </div>
 
           {/* Interactive Lesson Checklist */}
-          <div>
+          <div className="min-w-0">
             <h3 className="font-mono-code text-[11px] font-bold uppercase text-[var(--accent-text)]">
               Interactive Lesson Sequence ({activeStats.completed}/{activeStats.lessons.length} done)
             </h3>
-            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <div className="mt-2 grid min-w-0 gap-2 sm:grid-cols-2">
               {activeStats.lessons.map((lesson, idx) => {
                 const done = progress.completedLessonIds.includes(lesson.id);
                 return (
                   <Link
                     key={lesson.id}
                     href={`/lesson/${lesson.id}`}
-                    className={`flex items-center justify-between gap-2 rounded-xl border p-3 text-xs transition ${
+                    className={`flex w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-xl border p-3 text-xs transition ${
                       done
                         ? "border-[var(--text-primary)]/40 bg-[var(--sage)]/45 text-[var(--text-primary)]"
                         : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:border-[var(--accent)]"
                     }`}
                   >
-                    <div className="flex min-w-0 items-center gap-2.5">
+                    <div className="flex min-w-0 flex-1 items-center gap-2.5">
                       {done ? (
                         <CheckCircle2 className="h-4 w-4 shrink-0 text-[var(--status-ok)]" />
                       ) : (
                         <Circle className="h-4 w-4 shrink-0 text-[var(--border-strong)]" />
                       )}
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className="font-mono-code text-[10px] text-[var(--text-muted)]">
                           Step {idx + 1} · {lesson.durationMinutes} min
                         </p>
@@ -235,9 +235,9 @@ export default function CareerPathsPage() {
           </div>
 
           {/* Capstone Projects + Free Resources */}
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className="grid min-w-0 gap-4 md:grid-cols-2">
             {linkedProjects.length > 0 && (
-              <div className="space-y-2">
+              <div className="min-w-0 space-y-2">
                 <h3 className="font-mono-code text-[11px] font-bold uppercase text-[var(--text-muted)]">
                   Recommended Projects
                 </h3>
@@ -245,11 +245,11 @@ export default function CareerPathsPage() {
                   <Link
                     key={p.id}
                     href="/projects"
-                    className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-xs hover:border-[var(--accent)]"
+                    className="flex w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-xs hover:border-[var(--accent)]"
                   >
-                    <div className="flex min-w-0 items-center gap-2">
+                    <div className="flex min-w-0 flex-1 items-center gap-2">
                       <FolderGit2 className="h-4 w-4 shrink-0 text-[var(--accent-text)]" />
-                      <span className="truncate font-semibold text-[var(--text-primary)]">{p.title}</span>
+                      <span className="min-w-0 truncate font-semibold text-[var(--text-primary)]">{p.title}</span>
                     </div>
                     <span className="shrink-0 font-mono-code text-[10px] text-[var(--text-muted)]">
                       {p.estimatedHours}h
@@ -259,7 +259,7 @@ export default function CareerPathsPage() {
               </div>
             )}
 
-            <div className="space-y-2">
+            <div className="min-w-0 space-y-2">
               <h3 className="font-mono-code text-[11px] font-bold uppercase text-[var(--text-muted)]">
                 Free Open-Source Starters
               </h3>
@@ -269,9 +269,9 @@ export default function CareerPathsPage() {
                   href={res.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-xs hover:border-[var(--accent)]"
+                  className="flex w-full min-w-0 items-center justify-between gap-2 overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-xs hover:border-[var(--accent)]"
                 >
-                  <span className="min-w-0 break-words font-semibold text-[var(--text-primary)]">{res.label}</span>
+                  <span className="min-w-0 flex-1 break-words font-semibold text-[var(--text-primary)]">{res.label}</span>
                   <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
                 </a>
               ))}
