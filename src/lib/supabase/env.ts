@@ -6,7 +6,9 @@ export function isSupabaseConfigured(): boolean {
       anonKey &&
       !url.includes("your-project-id") &&
       !anonKey.includes("your-supabase-anon-key") &&
-      url.startsWith("https://")
+      (url.startsWith("https://") ||
+        url.startsWith("http://localhost") ||
+        url.startsWith("http://127.0.0.1"))
   );
 }
 
@@ -31,6 +33,7 @@ export function isCodeExecutionConfigured(): boolean {
   return Boolean(
     url &&
       key &&
+      (url.startsWith("https://") || url.startsWith("http://")) &&
       !url.includes("your-sandbox-provider") &&
       !key.includes("your-code-execution-api-key")
   );

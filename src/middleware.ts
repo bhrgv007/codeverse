@@ -38,11 +38,19 @@ export async function middleware(request: NextRequest) {
 
   const pathname = request.nextUrl.pathname;
 
+  const redirectWithCookies = (target: URL) => {
+    const redirectRes = NextResponse.redirect(target);
+    response.cookies.getAll().forEach((c) => {
+      redirectRes.cookies.set(c);
+    });
+    return redirectRes;
+  };
+
   if (pathname.startsWith("/admin")) {
     if (!user) {
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("next", pathname);
-      return NextResponse.redirect(loginUrl);
+      return redirectWithCookies(loginUrl);
     }
 
     const { data: profile } = await supabase
@@ -52,7 +60,7 @@ export async function middleware(request: NextRequest) {
       .maybeSingle();
 
     if (profile?.role !== "admin") {
-      return NextResponse.redirect(new URL("/dashboard", request.url));
+      return redirectWithCookies(new URL("/dashboard", request.url));
     }
   }
 

@@ -176,7 +176,7 @@ export default function SettingsPage() {
             <div className="grid gap-2.5 sm:grid-cols-2">
               {[
                 { label: "Indic-Parler / Piper TTS (OS)", ok: health.indicTts, fallback: "Set INDIC_TTS_URL" },
-                { label: "Edge Neural Telugu TTS (MIT)", ok: health.edgeTts, fallback: "Web Speech" },
+                { label: "Edge Neural Telugu TTS (MIT)", ok: health.edgeTts, fallback: "Bundled (best-effort)" },
                 { label: "Ollama / vLLM (Open-Source)", ok: health.ollama, fallback: "Set OLLAMA_BASE_URL" },
                 { label: "OpenRouter (Open-Weight)", ok: health.openrouter, fallback: "Zero-AI fallback" },
                 { label: "Supabase Auth & DB (Apache-2.0)", ok: health.supabase, fallback: "LocalStorage" },
@@ -187,8 +187,8 @@ export default function SettingsPage() {
                   className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-xs"
                 >
                   <span className="font-medium text-[var(--text-primary)]">{item.label}</span>
-                  <Badge variant={item.ok ? "emerald" : "default"}>
-                    {item.ok ? "Connected" : item.fallback}
+                  <Badge variant={item.ok ? (item.label.includes("Edge") ? "blue" : "emerald") : "default"}>
+                    {item.ok ? (item.label.includes("Edge") ? "Bundled (best-effort)" : "Connected") : item.fallback}
                   </Badge>
                 </div>
               ))}
