@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/primitives";
@@ -11,12 +11,14 @@ import {
   type RealWorldExample,
 } from "@/data/realworld-examples";
 import { LESSONS } from "@/data/lessons";
-import { ArrowRight, Compass, Loader2, Search, Shuffle, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Compass, Copy, Loader2, Search, Shuffle, Sparkles } from "lucide-react";
 
 export default function RealWorldExamplesPage() {
   const [category, setCategory] = useState<"All" | ExampleCategory>("All");
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string>(REALWORLD_EXAMPLES[0].id);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const detailRef = useRef<HTMLDivElement>(null);
 
   // Dynamic AI / Local generator
   const [customTopic, setCustomTopic] = useState("");
@@ -43,10 +45,29 @@ export default function RealWorldExamplesPage() {
   const active: RealWorldExample | null =
     filtered.find((ex) => ex.id === selectedId) ?? filtered[0] ?? null;
 
+  const handleSelectExample = (id: string) => {
+    setSelectedId(id);
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      requestAnimationFrame(() => {
+        detailRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  };
+
+  const handleCopyCode = async (ex: RealWorldExample) => {
+    try {
+      await navigator.clipboard.writeText(ex.pythonSnippet);
+      setCopiedId(ex.id);
+      setTimeout(() => setCopiedId((prev) => (prev === ex.id ? null : prev)), 1500);
+    } catch {
+      // Clipboard unavailable
+    }
+  };
+
   const handleShuffle = () => {
     const pool = filtered.length > 0 ? filtered : REALWORLD_EXAMPLES;
     const pick = pool[Math.floor(Math.random() * pool.length)];
-    if (pick) setSelectedId(pick.id);
+    if (pick) handleSelectExample(pick.id);
   };
 
   const handleGenerate = async (e: React.FormEvent) => {
@@ -186,7 +207,7 @@ export default function RealWorldExamplesPage() {
                   <button
                     key={ex.id}
                     type="button"
-                    onClick={() => setSelectedId(ex.id)}
+                    onClick={() => handleSelectExample(ex.id)}
                     className={`cv-card block w-full min-w-0 p-3.5 text-left transition ${
                       isSel
                         ? "border-[var(--accent)] bg-[var(--accent-soft)] ring-1 ring-[var(--accent)]/30"
@@ -214,7 +235,10 @@ export default function RealWorldExamplesPage() {
           </div>
 
           {active && (
-            <div className="cv-card min-w-0 space-y-5 overflow-hidden p-4 sm:p-6 lg:col-span-7">
+            <div
+              ref={detailRef}
+              className="cv-card min-w-0 scroll-mt-20 space-y-5 overflow-hidden p-4 sm:p-6 lg:col-span-7"
+            >
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -286,9 +310,26 @@ export default function RealWorldExamplesPage() {
 
               {/* Python Snippet */}
               <div className="min-w-0">
-                <h3 className="font-mono-code text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                  Mini Python Simulation
-                </h3>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-mono-code text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                    Mini Python Simulation
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => handleCopyCode(active)}
+                    className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1 font-mono-code text-[10px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  >
+                    {copiedId === active.id ? (
+                      <>
+                        <Check className="h-3 w-3 text-emerald-600" /> Copied
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3 w-3" /> Copy
+                      </>
+                    )}
+                  </button>
+                </div>
                 <pre className="mt-2 max-w-full overflow-x-auto rounded-xl border border-[#2a2723] bg-[#1d1b18] p-3.5 font-mono-code text-[11px] leading-6 text-[#f4ebe0] sm:p-4 sm:text-xs">
                   <code>{active.pythonSnippet}</code>
                 </pre>
