@@ -133,7 +133,7 @@ export async function POST(req: NextRequest) {
       const q = await callOpenSourceJson(
         "https://openrouter.ai/api/v1/chat/completions",
         process.env.OPENROUTER_API_KEY!,
-        process.env.OPENROUTER_MODEL || "meta-llama/llama-3.3-70b-instruct:free",
+        process.env.OPENROUTER_MODEL || "google/gemma-4-31b-it:free",
         topic,
         difficulty,
         {

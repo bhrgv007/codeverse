@@ -84,21 +84,36 @@ export async function POST(req: NextRequest) {
   }
 
   if (isOpenRouterConfigured()) {
-    try {
-      const out = await callOpenSourceTranslate(
-        "https://openrouter.ai/api/v1/chat/completions",
-        process.env.OPENROUTER_API_KEY!,
-        process.env.OPENROUTER_MODEL || "meta-llama/llama-3.3-70b-instruct:free",
-        text,
-        targetLanguage,
-        {
-          "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL || "https://codeverse-telugu.vercel.app",
-          "X-Title": "CodeVerse",
+    const candidateModels = [
+      process.env.OPENROUTER_MODEL,
+      "google/gemma-4-31b-it:free",
+      "google/gemma-4-26b-a4b-it:free",
+    ].filter((m): m is string => Boolean(m));
+
+    for (const model of candidateModels) {
+      try {
+        const out = await callOpenSourceTranslate(
+          "https://openrouter.ai/api/v1/chat/completions",
+          process.env.OPENROUTER_API_KEY!,
+          model,
+          text,
+          targetLanguage,
+          {
+            "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL || "https://codeverse-telugu.vercel.app",
+            "X-Title": "CodeVerse",
+          }
+        );
+        if (out) {
+          return NextResponse.json({
+            translated: out,
+            provider: "openrouter",
+            model,
+            configured: true,
+          });
         }
-      );
-      if (out) return NextResponse.json({ translated: out, provider: "openrouter", configured: true });
-    } catch {
-      // fall through
+      } catch {
+        // try next free open-weight model
+      }
     }
   }
 

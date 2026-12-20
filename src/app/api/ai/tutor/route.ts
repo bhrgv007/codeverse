@@ -143,7 +143,7 @@ export async function POST(req: NextRequest) {
       const reply = await callCompatibleLLM({
         url: "https://openrouter.ai/api/v1/chat/completions",
         apiKey: process.env.OPENROUTER_API_KEY!,
-        model: process.env.OPENROUTER_MODEL || "meta-llama/llama-3.3-70b-instruct:free",
+        model: process.env.OPENROUTER_MODEL || "google/gemma-4-31b-it:free",
         message,
         level,
         extraHeaders: {
