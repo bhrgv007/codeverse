@@ -45,7 +45,7 @@
 
 ## 🛠️ Tech Stack (100% Open-Source)
 
-- **Web App:** Next.js 16, React 19, TypeScript, Tailwind CSS v4, Framer Motion
+- **Web App:** Next.js 15, React 19, TypeScript, Tailwind CSS v4, Framer Motion
 - **Core Engine:** Rust (`std` only, zero crates, Alpine Docker container)
 - **Database &amp; Auth:** Supabase (PostgreSQL + RLS + Auth)
 - **AI &amp; Voice:** OpenRouter (`google/gemma-4-31b-it:free` fallback), self-hosted Ollama, `msedge-tts` / AI4Bharat `indic-parler-tts`

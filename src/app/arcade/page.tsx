@@ -85,7 +85,8 @@ export default function ArcadePage() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [gameTab, running, reviveQuiz]);
 
   useEffect(() => {
     if (!running || reviveQuiz) return;
@@ -167,7 +168,10 @@ export default function ArcadePage() {
   };
 
   // --- Game 2: AlgoDash (Binary Search 1–100 in ≤ 7 steps) ---
-  const [target, setTarget] = useState<number>(() => Math.floor(Math.random() * 100) + 1);
+  const [target, setTarget] = useState<number>(64);
+  useEffect(() => {
+    setTarget(Math.floor(Math.random() * 100) + 1);
+  }, []);
   const [low, setLow] = useState(1);
   const [high, setHigh] = useState(100);
   const [guess, setGuess] = useState("");
@@ -313,7 +317,7 @@ export default function ArcadePage() {
           </div>
         </div>
 
-        {gameTab === "runner" ? (
+        {gameTab === "runner" && (
           <div className="cv-card space-y-4 overflow-hidden p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 font-mono-code text-xs">
               <div className="flex items-center gap-3">
@@ -331,20 +335,14 @@ export default function ArcadePage() {
 
             {/* Retro Warm Paper SVG Platformer Stage (Larger & Mobile-Responsive) */}
             <div
-              onClick={jump}
-              onTouchStart={(e) => {
-                if (running && !reviveQuiz) {
-                  e.preventDefault();
-                  jump();
-                }
-              }}
+              onClick={() => (!running && !reviveQuiz ? startRunner() : jump())}
               className="relative w-full cursor-pointer overflow-hidden rounded-[22px] border-[2.5px] border-[#1d1b18] bg-[#fdf9f3] select-none touch-manipulation"
               style={{ boxShadow: "4px 5px 0 #1d1b18" }}
             >
               <svg
                 viewBox="0 0 560 250"
-                className="block h-auto min-h-[240px] w-full sm:min-h-[320px] lg:min-h-[360px]"
-                preserveAspectRatio="xMidYMax slice"
+                className="block h-auto min-h-[210px] w-full sm:min-h-[300px] lg:min-h-[340px]"
+                preserveAspectRatio="xMidYMid meet"
                 role="img"
                 aria-label="ByteRunner Mario-style coding game"
               >
@@ -468,7 +466,9 @@ export default function ArcadePage() {
               </button>
             </div>
           </div>
-        ) : (
+        )}
+
+        {gameTab === "binary" && (
           <div className="cv-card space-y-5 p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>

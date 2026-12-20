@@ -74,13 +74,20 @@ export default function LessonStudioPage() {
         }),
       });
       const data = await res.json();
-      const hookOut = data.translated ?? data.message ?? "Translation unavailable right now.";
+      if (!res.ok || !data.translated) {
+        // Do NOT cache failed/unconfigured responses as lesson content
+        setTranslatedText(null);
+        return;
+      }
+      const hookOut = String(data.translated);
       setTranslatedText(hookOut);
 
-      // Also translate current step explanation using English source
-      const stepSource = lesson.stepByStep[step]?.telugu
-        ? `${lesson.title} — ${lesson.objectives[step] ?? lesson.englishDefinition}`
-        : lesson.englishDefinition;
+      const stepSource = `${lesson.title}: ${lesson.objectives[step] ?? lesson.englishDefinition} ${
+        lesson.realLifeAnalogy.mapping[step]
+          ? `Think of it like ${lesson.realLifeAnalogy.mapping[step].realWorld} matching ${lesson.realLifeAnalogy.mapping[step].programming}.`
+          : ""
+      }`.trim();
+
       const res2 = await fetch("/api/translate", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -90,18 +97,20 @@ export default function LessonStudioPage() {
         }),
       });
       const d2 = await res2.json();
-      const stepOut = d2.translated ?? hookOut;
-      setTranslatedSteps((prev) => {
-        const next = { ...prev, [step]: stepOut };
-        try {
-          window.localStorage.setItem(cacheKey, JSON.stringify({ hook: hookOut, steps: next }));
-        } catch {
-          // ignore quota
-        }
-        return next;
-      });
+      if (res2.ok && d2.translated) {
+        const stepOut = String(d2.translated);
+        setTranslatedSteps((prev) => {
+          const next = { ...prev, [step]: stepOut };
+          try {
+            window.localStorage.setItem(cacheKey, JSON.stringify({ hook: hookOut, steps: next }));
+          } catch {
+            // ignore quota
+          }
+          return next;
+        });
+      }
     } catch {
-      setTranslatedText("Network error while translating.");
+      setTranslatedText(null);
     } finally {
       setTranslating(false);
     }
@@ -289,7 +298,7 @@ export default function LessonStudioPage() {
               updateSettings({ language: e.target.value as SupportedTeachingLocale })
             }
             aria-label="Lesson explanation language"
-            className="max-w-[78px] truncate rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-1.5 font-mono-code text-[11px] font-semibold text-[var(--text-primary)] sm:max-w-none sm:px-2"
+            className="max-w-[116px] truncate rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1.5 font-mono-code text-[11px] font-semibold text-[var(--text-primary)] sm:max-w-none sm:px-2"
           >
             {TEACHING_LOCALES.map((loc) => (
               <option key={loc.code} value={loc.code}>

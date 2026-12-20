@@ -4,6 +4,14 @@ interface Bucket {
 }
 
 const memoryBuckets = new Map<string, Bucket>();
+let cachedRedis: { url: string; client: import("ioredis").default } | null = null;
+
+function pruneMemoryBuckets(now: number) {
+  if (memoryBuckets.size < 1000) return;
+  for (const [k, v] of memoryBuckets.entries()) {
+    if (now > v.resetAt) memoryBuckets.delete(k);
+  }
+}
 
 export interface RateLimitResult {
   allowed: boolean;
@@ -39,33 +47,29 @@ async function redisCheck(
   const url = getRedisUrl();
   if (!url) return null;
 
-  // Dynamic import so ioredis is optional; environments without REDIS_URL never load it.
-  let Redis: typeof import("ioredis").default;
   try {
-    // eslint-disable-next-line @typescript-eslint/no-var-requires
-    Redis = (await import("ioredis")).default;
-  } catch {
-    return null;
-  }
+    let redis: import("ioredis").default;
+    if (cachedRedis && cachedRedis.url === url) {
+      redis = cachedRedis.client;
+    } else {
+      const Redis = (await import("ioredis")).default;
+      redis = new Redis(url, {
+        maxRetriesPerRequest: 1,
+        connectTimeout: 1500,
+        lazyConnect: true,
+        commandTimeout: 1500,
+      });
+      await redis.connect();
+      cachedRedis = { url, client: redis };
+    }
 
-  const redis = new Redis(url, {
-    maxRetriesPerRequest: 1,
-    connectTimeout: 1500,
-    lazyConnect: true,
-    commandTimeout: 1500,
-  });
-
-  try {
-    await redis.connect();
     const windowKey = `ratelimit:${key}`;
     const ttlSeconds = Math.ceil(windowMs / 1000);
 
-    const multi = redis.multi();
-    multi.incr(windowKey);
-    multi.expire(windowKey, ttlSeconds);
-    const results = await multi.exec();
-
-    const count = Number(results?.[0]?.[1] ?? 1);
+    const count = Number(await redis.incr(windowKey));
+    if (count === 1) {
+      await redis.expire(windowKey, ttlSeconds);
+    }
     const remaining = Math.max(0, limit - count);
 
     let resetInSeconds = ttlSeconds;
@@ -83,12 +87,6 @@ async function redisCheck(
     };
   } catch {
     return null;
-  } finally {
-    try {
-      redis.disconnect();
-    } catch {
-      // ignore
-    }
   }
 }
 
@@ -99,6 +97,7 @@ function memoryCheck(
   windowMs: number
 ): RateLimitResult {
   const now = Date.now();
+  pruneMemoryBuckets(now);
   const existing = memoryBuckets.get(key);
 
   if (!existing || now > existing.resetAt) {

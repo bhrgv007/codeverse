@@ -1,8 +1,9 @@
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use crate::algorithms::binary_search_trace;
 use crate::certs::score_exam;
@@ -34,6 +35,7 @@ fn json_escape(s: &str) -> String {
             '\n' => out.push_str("\\n"),
             '\r' => out.push_str("\\r"),
             '\t' => out.push_str("\\t"),
+            c if (c as u32) < 0x20 => out.push_str(&format!("\\u{:04x}", c as u32)),
             c => out.push(c),
         }
     }
@@ -53,25 +55,25 @@ fn extract_query_param<'a>(path: &'a str, key: &str) -> Option<String> {
 }
 
 fn url_decode(s: &str) -> String {
-    let mut out = String::with_capacity(s.len());
+    let mut raw: Vec<u8> = Vec::with_capacity(s.len());
     let mut bytes = s.bytes();
     while let Some(b) = bytes.next() {
         if b == b'+' {
-            out.push(' ');
+            raw.push(b' ');
         } else if b == b'%' {
             let h1 = bytes.next().unwrap_or(b'0');
             let h2 = bytes.next().unwrap_or(b'0');
             let hex = [h1, h2];
             if let Ok(hex_str) = std::str::from_utf8(&hex) {
                 if let Ok(val) = u8::from_str_radix(hex_str, 16) {
-                    out.push(val as char);
+                    raw.push(val);
                 }
             }
         } else {
-            out.push(b as char);
+            raw.push(b);
         }
     }
-    out
+    String::from_utf8_lossy(&raw).into_owned()
 }
 
 fn respond(stream: &mut TcpStream, status: &str, body: &str) {
@@ -100,7 +102,7 @@ pub fn handle_request(method: &str, path: &str, body: &str, state: &Arc<AppState
     if method == "GET" && route == "/v1/manifest" {
         return (
             "200 OK",
-            r#"{"service":"codeverse-core","runtime":"rust-std","mcpReady":true,"rattleCompatible":true,"tools":["/v1/rag","/v1/search","/v1/algo/binary-search","/v1/srs","/v1/rate-limit","/v1/sandbox","/v1/certs/score"]}"#.to_string(),
+            r#"{"service":"codeverse-core","runtime":"rust-std","protocol":"rest-json","mcpReady":false,"note":"REST companion service; wrap via MCP adapter for Rattle/Claude Code","tools":["/v1/rag","/v1/search","/v1/algo/binary-search","/v1/srs","/v1/rate-limit","/v1/sandbox","/v1/certs/score"]}"#.to_string(),
         );
     }
 
@@ -288,25 +290,37 @@ pub fn build_default_state() -> Arc<AppState> {
 
 pub fn serve(addr: &str) -> std::io::Result<()> {
     let state = build_default_state();
+    let active = Arc::new(AtomicUsize::new(0));
+    const MAX_CONCURRENT: usize = 64;
     let listener = TcpListener::bind(addr)?;
     println!("codeverse-core HTTP server listening on http://{addr}");
 
     for incoming in listener.incoming() {
         let Ok(mut stream) = incoming else { continue };
+        if active.load(Ordering::Relaxed) >= MAX_CONCURRENT {
+            respond(&mut stream, "503 Service Unavailable", r#"{"error":"Server busy"}"#);
+            continue;
+        }
+        let _ = stream.set_read_timeout(Some(Duration::from_secs(5)));
+        let _ = stream.set_write_timeout(Some(Duration::from_secs(5)));
         let st = Arc::clone(&state);
+        let counter = Arc::clone(&active);
+        counter.fetch_add(1, Ordering::Relaxed);
         thread::spawn(move || {
-            let mut buf = [0u8; 8192];
-            let Ok(n) = stream.read(&mut buf) else { return };
-            if n == 0 {
-                return;
+            let mut buf = [0u8; 16384];
+            let res = stream.read(&mut buf);
+            if let Ok(n) = res {
+                if n > 0 {
+                    let raw = String::from_utf8_lossy(&buf[..n]);
+                    let (head, body) = raw.split_once("\r\n\r\n").unwrap_or((&raw, ""));
+                    let mut first = head.lines().next().unwrap_or("").split_whitespace();
+                    let method = first.next().unwrap_or("GET");
+                    let path = first.next().unwrap_or("/");
+                    let (status, resp_body) = handle_request(method, path, body, &st);
+                    respond(&mut stream, status, &resp_body);
+                }
             }
-            let raw = String::from_utf8_lossy(&buf[..n]);
-            let (head, body) = raw.split_once("\r\n\r\n").unwrap_or((&raw, ""));
-            let mut first = head.lines().next().unwrap_or("").split_whitespace();
-            let method = first.next().unwrap_or("GET");
-            let path = first.next().unwrap_or("/");
-            let (status, resp_body) = handle_request(method, path, body, &st);
-            respond(&mut stream, status, &resp_body);
+            counter.fetch_sub(1, Ordering::Relaxed);
         });
     }
     Ok(())

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { UserProfile, UserProgressState, UserSettings } from "@/types/codeverse";
 import { ACHIEVEMENTS } from "@/data/gamification";
 import { LESSONS } from "@/data/lessons";
@@ -70,6 +70,7 @@ interface CodeVerseContextValue {
   searchOpen: boolean;
   setSearchOpen: (open: boolean) => void;
   loginDemo: (role?: "student" | "admin", name?: string, email?: string) => void;
+  loginSupabase: (id: string, name: string, email: string, role?: "student" | "admin") => void;
   logout: () => void;
   completeLesson: (lessonId: string, xpReward: number, title: string) => void;
   toggleBookmarkLesson: (lessonId: string) => void;
@@ -496,37 +497,87 @@ export function CodeVerseProvider({ children }: { children: React.ReactNode }) {
     [pushToast]
   );
 
+  const loginSupabase = useCallback(
+    (id: string, name: string, email: string, role: "student" | "admin" = "student") => {
+      const displayName = name.trim() || email.split("@")[0] || "Learner";
+      const initials = displayName
+        .split(" ")
+        .map((p) => p[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2);
+      setUser({
+        id,
+        name: displayName,
+        email: email.trim(),
+        role,
+        avatarInitials: initials || "CV",
+        authMode: "supabase",
+        joinedAt: new Date().toISOString(),
+      });
+      pushToast(`Welcome back, ${displayName}!`, "Cloud sync enabled via Supabase.", "success");
+    },
+    [pushToast]
+  );
+
   const logout = useCallback(() => {
     setUser(null);
     pushToast("Signed out", "Your learning progress remains safely stored.", "info");
   }, [pushToast]);
 
+  const contextValue = useMemo(
+    () => ({
+      user,
+      progress,
+      hydrated,
+      searchOpen,
+      setSearchOpen,
+      loginDemo,
+      loginSupabase,
+      logout,
+      completeLesson,
+      toggleBookmarkLesson,
+      toggleBookmarkNote,
+      toggleUnderstoodNote,
+      recordQuizAttempt,
+      markChallengeSolved,
+      completeProject,
+      completeBossBattle,
+      reviewFlashcard,
+      saveAudioPosition,
+      updateSettings,
+      resetProgress,
+      pushToast,
+      awardXp,
+    }),
+    [
+      user,
+      progress,
+      hydrated,
+      searchOpen,
+      setSearchOpen,
+      loginDemo,
+      loginSupabase,
+      logout,
+      completeLesson,
+      toggleBookmarkLesson,
+      toggleBookmarkNote,
+      toggleUnderstoodNote,
+      recordQuizAttempt,
+      markChallengeSolved,
+      completeProject,
+      completeBossBattle,
+      reviewFlashcard,
+      saveAudioPosition,
+      updateSettings,
+      resetProgress,
+      pushToast,
+      awardXp,
+    ]
+  );
+
   return (
-    <CodeVerseContext.Provider
-      value={{
-        user,
-        progress,
-        hydrated,
-        searchOpen,
-        setSearchOpen,
-        loginDemo,
-        logout,
-        completeLesson,
-        toggleBookmarkLesson,
-        toggleBookmarkNote,
-        toggleUnderstoodNote,
-        recordQuizAttempt,
-        markChallengeSolved,
-        completeProject,
-        completeBossBattle,
-        reviewFlashcard,
-        saveAudioPosition,
-        updateSettings,
-        resetProgress,
-        pushToast,
-        awardXp,
-      }}
-    >
+    <CodeVerseContext.Provider value={contextValue}>
       {children}
       {/* Toast Notifications */}
       <div

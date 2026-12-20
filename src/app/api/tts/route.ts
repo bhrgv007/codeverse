@@ -177,7 +177,7 @@ export async function POST(req: NextRequest) {
       status: 200,
       headers: {
         "Content-Type": "audio/mpeg",
-        "Cache-Control": "public, max-age=86400",
+        "Cache-Control": "no-store",
         "X-TTS-Provider": "edge-tts",
         "X-TTS-Voice": edgeVoice,
       },

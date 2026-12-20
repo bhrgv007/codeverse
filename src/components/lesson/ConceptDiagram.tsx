@@ -36,7 +36,13 @@ export function ConceptDiagram({
   const activeNode = nodes[clampedStep];
   const t = getUIStrings(language);
 
-  // Deterministic pseudo-vector for the "INSIDE THE BLOCK" inspector card
+  const showVectorPreview =
+    type === "rag-flow" ||
+    type === "transformer" ||
+    type === "neural-net" ||
+    type === "netflix-stream";
+
+  // Deterministic illustration vector shown only on ML/embedding/ranking diagrams
   const seed = (clampedStep + 1) * 0.17 + type.length * 0.03;
   const vecA = [0.8, 0.7, 0.2].map((v, i) => Number(Math.min(0.99, Math.max(0.12, v - ((seed + i * 0.11) % 0.25))).toFixed(2)));
   const vecB = [0.9, 0.6, 0.1].map((v, i) => Number(Math.min(0.98, Math.max(0.1, v + ((seed + i * 0.07) % 0.18) - 0.08)).toFixed(2)));
@@ -251,7 +257,8 @@ export function ConceptDiagram({
             </span>
           </div>
 
-          {/* Numeric Signal / Vector Bar Strip */}
+          {/* Numeric Signal / Vector Bar Strip (ML, RAG, Transformer & Ranking diagrams only) */}
+          {showVectorPreview && (
           <div className="mt-2.5 space-y-1.5 font-mono-code text-[11px]">
             <div className="grid grid-cols-[54px_repeat(3,1fr)] items-center gap-1.5">
               <span className="font-bold text-[#1d1b18]">input</span>
@@ -290,6 +297,7 @@ export function ConceptDiagram({
               </span>
             </div>
           </div>
+          )}
 
           <p className={`mt-2.5 text-xs leading-relaxed text-[#1d1b18] ${language === "te" ? "font-telugu" : ""}`}>
             {language === "te"

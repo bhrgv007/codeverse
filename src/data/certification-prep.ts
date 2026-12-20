@@ -215,48 +215,6 @@ def score(run_fn):
   },
 };
 
-export function getPrepForCert(certId: string): CertificationPrepPack {
-  if (CERTIFICATION_PREP[certId]) return CERTIFICATION_PREP[certId];
-  return {
-    certId,
-    passingScore: "~70–75% exam benchmark",
-    format: "Official theory + hands-on scenario assessment",
-    modules: [
-      {
-        title: "1. Core Architecture & Production Trade-offs",
-        objective: "Master the foundational blueprint, evaluation metrics, and real-world constraints.",
-        theoryPoints: [
-          "Design for groundedness (RAG), strict tool contracts, and measurable latency/cost budgets.",
-          "Prefer open, reproducible eval harnesses and automated CI checks over ad-hoc manual testing.",
-          "Enforce security, least privilege, and rate limits deterministically at the API boundary.",
-        ],
-        codeTitle: "eval_baseline.py",
-        code: `def check_grounded(answer: str, cited_doc_ids: list[str]) -> bool:
-    return bool(answer.strip()) and len(cited_doc_ids) >= 1
-
-print("Grounded:", check_grounded("Uses Redis TTL caching.", ["doc-12"]))`,
-      },
-    ],
-    practiceQuestions: [
-      {
-        id: `${certId}-q1`,
-        domain: "Production AI",
-        scenario: "Your AI assistant frequently invents outdated internal policy details. What is the single highest-impact fix?",
-        options: [
-          "Increase temperature to 1.2 for creativity",
-          "Add grounded RAG retrieval with mandatory source citations and eval checks",
-          "Remove the system prompt completely",
-          "Switch to a longer greeting message",
-        ],
-        correctIndex: 1,
-        explanation: "Grounding answers in retrieved authoritative documents (RAG) with citation checks drastically reduces hallucination compared to prompt tweaking alone.",
-      },
-    ],
-    checklist: [
-      "Reviewed all mapped interactive CodeVerse micro-lessons",
-      "Practiced architecture diagram trade-offs & latency math",
-      "Ran hands-on code lab and verified output",
-      "Scored 100% on the practice scenario questions",
-    ],
-  };
+export function getPrepForCert(certId: string): CertificationPrepPack | null {
+  return CERTIFICATION_PREP[certId] ?? null;
 }

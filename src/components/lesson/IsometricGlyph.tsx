@@ -248,8 +248,8 @@ export function IsometricGlyph({
           ))}
           <rect x="-18" y="-18" width="36" height="36" rx="6" fill={c.dark} stroke={ink} strokeWidth={sw} />
           <rect x="-11" y="-11" width="22" height="22" rx="3" fill={c.light} stroke={ink} strokeWidth="1.3" />
-          <text x="0" y="3.5" textAnchor="middle" fontSize="8" fontWeight="900" fill={ink} fontFamily="monospace">
-            CPU
+          <text x="0" y="3.5" textAnchor="middle" fontSize="7.5" fontWeight="900" fill={ink} fontFamily="monospace">
+            CHIP
           </text>
         </g>
       );

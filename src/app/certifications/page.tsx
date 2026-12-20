@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/primitives";
 import { CERTIFICATIONS, CERT_VENDORS } from "@/data/certifications";
+import { getPrepForCert } from "@/data/certification-prep";
 import { getLessonById } from "@/data/lessons";
 import { Award, CheckCircle2, ExternalLink, ArrowRight } from "lucide-react";
 
@@ -120,13 +121,19 @@ export default function CertificationsPage() {
               </div>
 
               <div className="space-y-2.5 border-t border-[var(--border-subtle)] pt-3">
-                <Link
-                  href={`/certifications/${cert.id}`}
-                  className="cv-press inline-flex w-full items-center justify-between gap-2 rounded-xl border-2 border-[#1d1b18] bg-[#cfe3b2] px-3.5 py-2 font-mono-code text-xs font-extrabold text-[#1d1b18] shadow-[2px_2px_0_#1d1b18]"
-                >
-                  <span>Start Exam Prep Lab &amp; Mock Quiz</span>
-                  <ArrowRight className="h-3.5 w-3.5 shrink-0" />
-                </Link>
+                {getPrepForCert(cert.id) ? (
+                  <Link
+                    href={`/certifications/${cert.id}`}
+                    className="cv-press inline-flex w-full items-center justify-between gap-2 rounded-xl border-2 border-[#1d1b18] bg-[#cfe3b2] px-3.5 py-2 font-mono-code text-xs font-extrabold text-[#1d1b18] shadow-[2px_2px_0_#1d1b18]"
+                  >
+                    <span>Start Exam Prep Lab &amp; Mock Quiz</span>
+                    <ArrowRight className="h-3.5 w-3.5 shrink-0" />
+                  </Link>
+                ) : (
+                  <div className="inline-flex w-full items-center justify-between gap-2 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-elevated)] px-3.5 py-2 font-mono-code text-[11px] font-semibold text-[var(--text-secondary)]">
+                    <span>Syllabus Preview · Mapped Lessons Ready</span>
+                  </div>
+                )}
                 <p className="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                   Mapped Interactive Lessons
                 </p>

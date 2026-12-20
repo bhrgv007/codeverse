@@ -10,7 +10,7 @@ import { ArrowRight, ShieldCheck, User } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { loginDemo } = useCodeVerse();
+  const { loginDemo, loginSupabase } = useCodeVerse();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -43,7 +43,11 @@ export default function LoginPage() {
       const displayName =
         (data.user?.user_metadata?.full_name as string | undefined) ||
         email.split("@")[0].replace(/[._-]/g, " ");
-      loginDemo("student", displayName, email);
+      if (data.user?.id) {
+        loginSupabase(data.user.id, displayName, email, "student");
+      } else {
+        loginDemo("student", displayName, email);
+      }
       router.push("/dashboard");
       return;
     }

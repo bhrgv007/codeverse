@@ -18,29 +18,36 @@ async function callOpenSourceTranslate(
   targetLanguage: string,
   extraHeaders?: Record<string, string>
 ): Promise<string | null> {
-  const resp = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-      ...(extraHeaders ?? {}),
-    },
-    body: JSON.stringify({
-      model,
-      temperature: 0.48,
-      max_tokens: 500,
-      messages: [
-        {
-          role: "system",
-          content: `You are a popular, warm, energetic Indian tech creator recording a 45-second Instagram Reel in spoken ${targetLanguage}. NEVER translate literally or use stiff textbook newsreader grammar. Re-explain the concept naturally the way a native ${targetLanguage} speaker actually talks to a friend — using short punchy spoken sentences, everyday relatable analogies, natural rhythm, and pauses suitable for voice-over audio. Keep exact English CS/AI terms (e.g., cache, API, vector, loop, latency, token) untouched inside natural ${targetLanguage} speech (~80% spoken ${targetLanguage}, ~20% English tech terms). Output ONLY the spoken explanation — no quotes, no headings, no markdown.`,
-        },
-        { role: "user", content: text },
-      ],
-    }),
-  });
-  if (!resp.ok) return null;
-  const data = await resp.json();
-  return data?.choices?.[0]?.message?.content?.trim() ?? null;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const resp = await fetch(url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+        ...(extraHeaders ?? {}),
+      },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model,
+        temperature: 0.48,
+        max_tokens: 500,
+        messages: [
+          {
+            role: "system",
+            content: `You are a popular, warm, energetic Indian tech creator recording a 45-second Instagram Reel in spoken ${targetLanguage}. NEVER translate literally or use stiff textbook newsreader grammar. Re-explain the concept naturally the way a native ${targetLanguage} speaker actually talks to a friend — using short punchy spoken sentences, everyday relatable analogies, natural rhythm, and pauses suitable for voice-over audio. Keep exact English CS/AI terms (e.g., cache, API, vector, loop, latency, token) untouched inside natural ${targetLanguage} speech (~80% spoken ${targetLanguage}, ~20% English tech terms). Output ONLY the spoken explanation — no quotes, no headings, no markdown.`,
+          },
+          { role: "user", content: text },
+        ],
+      }),
+    });
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    return data?.choices?.[0]?.message?.content?.trim() ?? null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -117,13 +124,16 @@ export async function POST(req: NextRequest) {
     }
   }
 
+  const configured = isOllamaConfigured() || isOpenRouterConfigured();
   return NextResponse.json(
     {
       translated: null,
-      provider: "unconfigured",
-      configured: false,
-      message: `Live ${targetLanguage} translation requires OLLAMA_BASE_URL or OPENROUTER_API_KEY. Showing English core explanation.`,
+      provider: configured ? "upstream-error" : "unconfigured",
+      configured,
+      message: configured
+        ? `Live ${targetLanguage} provider is temporarily unavailable or rate-limited. Showing English core explanation.`
+        : `Live ${targetLanguage} translation requires OLLAMA_BASE_URL or OPENROUTER_API_KEY. Showing English core explanation.`,
     },
-    { status: 503 }
+    { status: configured ? 502 : 503 }
   );
 }

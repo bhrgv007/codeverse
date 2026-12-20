@@ -17,6 +17,7 @@ export default function CertificationPrepPage() {
   const { pushToast, awardXp } = useCodeVerse();
 
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [awardedQIds, setAwardedQIds] = useState<Record<string, boolean>>({});
   const [checked, setChecked] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -24,18 +25,26 @@ export default function CertificationPrepPage() {
     try {
       const raw = window.localStorage.getItem(`cv_cert_check:${cert.id}`);
       if (raw) setChecked(JSON.parse(raw));
+      const rawXp = window.localStorage.getItem(`cv_cert_xp:${cert.id}`);
+      if (rawXp) setAwardedQIds(JSON.parse(rawXp));
     } catch {
       // ignore storage errors
     }
   }, [cert]);
 
-  if (!cert) {
+  const prep = cert ? getPrepForCert(cert.id) : null;
+
+  if (!cert || !prep) {
     return (
       <AppShell showRightPanel={false}>
         <EmptyState
           icon={<Award className="h-6 w-6" />}
-          title="Certification track not found"
-          description="Browse all Anthropic, Google, Microsoft, NVIDIA, and Meta certification tracks."
+          title={cert ? `${cert.title} — Syllabus Preview` : "Certification track not found"}
+          description={
+            cert
+              ? "Bespoke mock exam questions for this track are still being authored. Use the mapped interactive lessons and official portal link in the Certifications Hub."
+              : "Browse all Anthropic, Google, Microsoft, NVIDIA, and Meta certification tracks."
+          }
           action={
             <Link href="/certifications" className="cv-btn-primary px-5 py-2.5 text-sm">
               Back to Certifications
@@ -46,7 +55,6 @@ export default function CertificationPrepPage() {
     );
   }
 
-  const prep = getPrepForCert(cert.id);
   const doneCount = prep.checklist.filter((item) => checked[item]).length;
   const pct = Math.round((doneCount / Math.max(1, prep.checklist.length)) * 100);
 
@@ -65,7 +73,16 @@ export default function CertificationPrepPage() {
   const handleAnswer = (qId: string, idx: number, correctIndex: number) => {
     if (answers[qId] !== undefined) return;
     setAnswers((prev) => ({ ...prev, [qId]: idx }));
-    if (idx === correctIndex) {
+    if (idx === correctIndex && !awardedQIds[qId]) {
+      setAwardedQIds((prev) => {
+        const next = { ...prev, [qId]: true };
+        try {
+          window.localStorage.setItem(`cv_cert_xp:${cert.id}`, JSON.stringify(next));
+        } catch {
+          // ignore quota
+        }
+        return next;
+      });
       awardXp(20, `${cert.code} Mock Exam`);
       pushToast("Correct! +20 XP", "Strong exam judgment.", "success");
     }
