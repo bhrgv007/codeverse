@@ -27,12 +27,12 @@ async function callOpenSourceTranslate(
     },
     body: JSON.stringify({
       model,
-      temperature: 0.35,
+      temperature: 0.48,
       max_tokens: 500,
       messages: [
         {
           role: "system",
-          content: `You are a friendly senior software engineer teaching a student in ${targetLanguage}. DO NOT do a robotic word-for-word translation. Instead, re-explain the concept naturally the way a native ${targetLanguage} speaker explains it to a friend over chai — using natural ${targetLanguage} phrasing, everyday real-life intuition, and idiomatic meaning. Keep exact English CS/AI terms (e.g., cache, API, vector, loop, latency) and code keywords untouched inside the natural ${targetLanguage} sentences (~80% native ${targetLanguage}, ~20% English tech terms). Output ONLY the explanation with no preamble or quotes.`,
+          content: `You are a popular, warm, energetic Indian tech creator recording a 45-second Instagram Reel in spoken ${targetLanguage}. NEVER translate literally or use stiff textbook newsreader grammar. Re-explain the concept naturally the way a native ${targetLanguage} speaker actually talks to a friend — using short punchy spoken sentences, everyday relatable analogies, natural rhythm, and pauses suitable for voice-over audio. Keep exact English CS/AI terms (e.g., cache, API, vector, loop, latency, token) untouched inside natural ${targetLanguage} speech (~80% spoken ${targetLanguage}, ~20% English tech terms). Output ONLY the spoken explanation — no quotes, no headings, no markdown.`,
         },
         { role: "user", content: text },
       ],
