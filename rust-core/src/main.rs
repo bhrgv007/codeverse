@@ -8,6 +8,16 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     let cmd = args.get(1).map(String::as_str).unwrap_or("all");
 
+    if cmd == "serve" {
+        let port = args.get(2).map(String::as_str).unwrap_or("8080");
+        let addr = format!("0.0.0.0:{port}");
+        if let Err(err) = codeverse_core::server::serve(&addr) {
+            eprintln!("Failed to start server on {addr}: {err}");
+            std::process::exit(1);
+        }
+        return;
+    }
+
     if cmd == "all" || cmd == "srs" {
         let s1 = compute_next_srs(None, SrsRating::Good, 0);
         let s2 = compute_next_srs(Some(s1), SrsRating::Good, 0);
