@@ -6,6 +6,7 @@ import { isOllamaConfigured, isOpenRouterConfigured } from "@/lib/supabase/env";
 const TutorSchema = z.object({
   message: z.string().min(1).max(2000),
   level: z.enum(["Beginner", "Intermediate", "Advanced"]).optional().default("Beginner"),
+  lessonTitle: z.string().max(200).optional(),
 });
 
 function buildBilingualFallback(message: string, level: string): string {

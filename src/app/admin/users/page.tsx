@@ -16,7 +16,7 @@ export default function AdminUsersPage() {
         </Link>
         <h1 className="text-2xl font-bold">Learners &amp; Progress</h1>
         <div className="cv-card overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full min-w-[540px] text-left text-xs">
             <thead className="border-b border-[var(--border-subtle)] text-[var(--text-muted)] uppercase">
               <tr>
                 <th className="px-4 py-3">Learner</th>
@@ -33,7 +33,7 @@ export default function AdminUsersPage() {
                   <td className="px-4 py-3 text-[var(--text-secondary)]">{u.levelTitle}</td>
                   <td className="px-4 py-3 font-mono-code text-[var(--accent-text)]">{u.monthlyXp}</td>
                   <td className="px-4 py-3">
-                    <span className="inline-flex items-center gap-1 text-amber-300">
+                    <span className="inline-flex items-center gap-1 text-[var(--status-warn)]">
                       <Flame className="h-3 w-3" /> {u.streak}d
                     </span>
                   </td>

@@ -144,7 +144,7 @@ export default function ReelsFeedPage() {
             </p>
 
             <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.07] p-4">
-              <p className="flex items-center gap-1.5 text-xs font-semibold text-amber-300">
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-[var(--status-warn)]">
                 <Lightbulb className="h-3.5 w-3.5" /> {lesson.realLifeAnalogy.title}
               </p>
               <p className="font-telugu mt-1.5 text-xs leading-relaxed text-[var(--text-primary)] sm:text-sm">
@@ -156,7 +156,7 @@ export default function ReelsFeedPage() {
               <pre className="overflow-x-auto p-4 font-mono-code text-xs leading-5 text-slate-200">
                 {lesson.codeExample.code}
               </pre>
-              <div className="border-t border-white/5 px-4 py-2 font-mono-code text-[11px] text-emerald-400">
+              <div className="border-t border-white/5 px-4 py-2 font-mono-code text-[11px] text-[var(--status-ok)]">
                 &gt; {lesson.codeExample.output.split("\n")[0]}
               </div>
             </div>

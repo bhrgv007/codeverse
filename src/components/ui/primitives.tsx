@@ -115,16 +115,29 @@ export function CardSkeleton() {
 export function BrandLogo({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
-      <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--text-primary)] bg-[var(--sage)] text-[var(--sage-ink)]">
-        <span className="font-mono-code text-xs font-bold">&lt;/&gt;</span>
-      </div>
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 64 64"
+        className="h-9 w-9 shrink-0"
+        fill="none"
+        role="img"
+        aria-label="CodeVerse logo"
+      >
+        <rect x="6" y="7" width="52" height="52" rx="14" fill="#1D1B18" />
+        <rect x="3" y="4" width="52" height="52" rx="14" fill="#F9F2E8" stroke="#1D1B18" strokeWidth="2.6" />
+        <path d="M17 5.3H12C7.8 5.3 4.3 8.7 4.3 13V47C4.3 51.3 7.8 54.7 12 54.7H17V5.3Z" fill="#CFE3B2" stroke="#1D1B18" strokeWidth="2.2" />
+        <path d="M27.5 23L21.5 30L27.5 37" stroke="#1D1B18" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M41.5 23L47.5 30L41.5 37" stroke="#1D1B18" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M36.5 20.5L32.5 39.5" stroke="#D0683A" strokeWidth="3.2" strokeLinecap="round" />
+        <circle cx="47.5" cy="13.5" r="4" fill="#D0683A" stroke="#1D1B18" strokeWidth="1.8" />
+      </svg>
       {!compact && (
         <div className="flex flex-col leading-none">
           <span className="font-mono-code text-base font-bold tracking-tight text-[var(--text-primary)]">
             Code<span className="text-[var(--accent-text)]">Verse</span>
           </span>
           <span className="text-[10px] font-medium tracking-wider text-[var(--text-muted)] uppercase">
-            Telugu-First CS & AI
+            Telugu-First CS &amp; AI
           </span>
         </div>
       )}

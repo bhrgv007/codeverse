@@ -85,7 +85,7 @@ export default function ChallengesPage() {
                       <span className="flex items-center gap-1">
                         <Timer className="h-3.5 w-3.5" /> {Math.round(b.durationSeconds / 60)} min
                       </span>
-                      <span className="font-semibold text-amber-300">+{b.xpReward} XP</span>
+                      <span className="font-semibold text-[var(--status-warn)]">+{b.xpReward} XP</span>
                     </div>
                   </div>
                   <button
@@ -106,7 +106,7 @@ export default function ChallengesPage() {
                 <p className="text-xs text-[var(--text-muted)]">Pass 60% or higher to defeat this boss.</p>
               </div>
               <div className="flex items-center gap-3">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 font-mono-code text-xs font-bold text-amber-300">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/40 bg-amber-500/15 px-3 py-1 font-mono-code text-xs font-bold text-[var(--status-warn)]">
                   <Timer className="h-3.5 w-3.5" /> {formatTime(timeLeft)}
                 </span>
                 <button

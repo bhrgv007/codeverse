@@ -105,7 +105,7 @@ export default function LoginPage() {
               />
             </div>
             {error && (
-              <p className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+              <p className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-[var(--status-err)]">
                 {error}
               </p>
             )}

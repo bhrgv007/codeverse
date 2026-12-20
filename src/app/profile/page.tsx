@@ -81,7 +81,7 @@ export default function ProfilePage() {
               <Download className="h-3.5 w-3.5 text-[var(--accent-text)]" /> Export Progress JSON
             </button>
             <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]">
-              <Upload className="h-3.5 w-3.5 text-emerald-400" /> Import Backup
+              <Upload className="h-3.5 w-3.5 text-[var(--status-ok)]" /> Import Backup
               <input type="file" accept="application/json" onChange={importData} className="hidden" />
             </label>
           </div>
@@ -104,7 +104,7 @@ export default function ProfilePage() {
             <p className="text-xs text-[var(--text-muted)]">Lessons Completed</p>
           </div>
           <div className="cv-card p-5">
-            <Award className="h-4 w-4 text-emerald-400" />
+            <Award className="h-4 w-4 text-[var(--status-ok)]" />
             <p className="mt-2 text-2xl font-bold">{progress.unlockedAchievementIds.length}</p>
             <p className="text-xs text-[var(--text-muted)]">Badges Earned</p>
           </div>

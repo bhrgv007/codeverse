@@ -30,6 +30,10 @@
 
   --card-glass: rgba(249, 242, 232, 0.92);
   --code-bg: #1d1b18;
+
+  --status-ok: #1f6f3e;
+  --status-warn: #9a5308;
+  --status-err: #a12622;
 }
 
 [data-theme="dark"] {
@@ -61,6 +65,10 @@
 
   --card-glass: rgba(30, 27, 24, 0.92);
   --code-bg: #12100e;
+
+  --status-ok: #86efac;
+  --status-warn: #fcd34d;
+  --status-err: #fda4af;
 }
 
 html,

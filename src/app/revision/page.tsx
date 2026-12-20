@@ -166,7 +166,7 @@ export default function RevisionPage() {
                         <pre className="mt-3 max-w-full overflow-x-auto rounded-lg border border-[var(--border-subtle)] bg-[#07090e] p-3 font-mono-code text-[11px] leading-5 text-slate-200">
                           {n.syntaxExample}
                         </pre>
-                        <p className="font-telugu mt-2.5 text-[11px] text-amber-300">
+                        <p className="font-telugu mt-2.5 text-[11px] text-[var(--status-warn)]">
                           Memory trick: {n.memoryTrick}
                         </p>
                         <p className="mt-2 text-[11px] text-[var(--text-muted)]">
@@ -182,7 +182,7 @@ export default function RevisionPage() {
                           onClick={() => toggleUnderstoodNote(n.id)}
                           className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-[11px] font-semibold transition ${
                             understood
-                              ? "bg-emerald-500/15 text-emerald-300"
+                              ? "bg-emerald-500/15 text-[var(--status-ok)]"
                               : "bg-[var(--bg-elevated)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                           }`}
                         >

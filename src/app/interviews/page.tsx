@@ -215,13 +215,13 @@ export default function InterviewsPage() {
           {revealed && (
             <div className="space-y-4 border-t border-[var(--border-subtle)] pt-5">
               <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/[0.07] p-4">
-                <p className="text-xs font-semibold text-emerald-300">Model English Answer</p>
+                <p className="text-xs font-semibold text-[var(--status-ok)]">Model English Answer</p>
                 <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-primary)]">
                   {current.modelAnswer}
                 </p>
               </div>
               <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.07] p-4">
-                <p className="text-xs font-semibold text-amber-300">Telugu Coach Tip</p>
+                <p className="text-xs font-semibold text-[var(--status-warn)]">Telugu Coach Tip</p>
                 <p className="font-telugu mt-1.5 text-sm leading-relaxed text-[var(--text-primary)]">
                   {current.teluguTip}
                 </p>

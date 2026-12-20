@@ -124,7 +124,7 @@ export default function LeaderboardPage() {
                   </div>
                 </div>
                 <div className="flex items-center gap-4 text-right">
-                  <span className="hidden items-center gap-1 text-xs text-amber-300 sm:flex">
+                  <span className="hidden items-center gap-1 text-xs text-[var(--status-warn)] sm:flex">
                     <Flame className="h-3.5 w-3.5" /> {entry.streak}d
                   </span>
                   <span className="inline-flex items-center gap-1 font-mono-code text-sm font-bold text-[var(--accent-text)]">

@@ -20,11 +20,11 @@ export default function ForgotPasswordPage() {
         <div className="cv-card p-6 sm:p-8">
           <h1 className="text-xl font-bold">Reset password</h1>
           {sent ? (
-            <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-emerald-200">
+            <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-sm text-[var(--status-ok)]">
               <div className="flex items-center gap-2 font-semibold">
                 <CheckCircle2 className="h-4 w-4" /> Reset request recorded
               </div>
-              <p className="mt-1.5 text-xs text-emerald-200/80">
+              <p className="mt-1.5 text-xs text-[var(--status-ok)]/80">
                 When Supabase Auth email delivery is configured with your project URL, a password reset link will be sent to {email}.
               </p>
             </div>

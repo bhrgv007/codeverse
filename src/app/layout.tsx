@@ -7,6 +7,11 @@ export const metadata: Metadata = {
     default: "CodeVerse — Learn in Telugu. Think in Code. Build in English.",
     template: "%s | CodeVerse",
   },
+  icons: {
+    icon: "/icon.svg",
+    shortcut: "/icon.svg",
+    apple: "/icon.svg",
+  },
   description:
     "The complete Telugu-first Programming, Computer Science, Python, DSA, Software Engineering, and AI/ML learning platform. Gamified lessons, interactive Python playground, Telugu audio explanations, and AI tutor.",
   keywords: [

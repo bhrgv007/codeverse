@@ -106,7 +106,7 @@ export default function WorldDetailPage() {
                       <div
                         className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${
                           done
-                            ? "bg-emerald-500/20 text-emerald-300"
+                            ? "bg-emerald-500/20 text-[var(--status-ok)]"
                             : "bg-[var(--accent-soft)] text-[var(--accent-text)]"
                         }`}
                       >
@@ -146,11 +146,11 @@ export default function WorldDetailPage() {
           <section className="cv-card border-amber-500/30 bg-gradient-to-r from-amber-500/10 via-violet-500/10 to-transparent p-6">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
               <div className="flex items-start gap-3">
-                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-amber-300">
+                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500/20 text-[var(--status-warn)]">
                   <Swords className="h-5 w-5" />
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-amber-300 uppercase">World Boss Battle</p>
+                  <p className="text-xs font-semibold text-[var(--status-warn)] uppercase">World Boss Battle</p>
                   <h3 className="text-base font-bold">{boss.title}</h3>
                   <p className="mt-1 text-xs text-[var(--text-secondary)]">{boss.description}</p>
                 </div>

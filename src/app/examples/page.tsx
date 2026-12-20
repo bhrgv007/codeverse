@@ -194,14 +194,14 @@ export default function RealWorldExamplesPage() {
         </div>
 
         {/* Master–Detail Grid */}
+        {filtered.length === 0 ? (
+          <div className="cv-card p-8 text-center text-sm text-[var(--text-muted)]">
+            No matching blueprints for &quot;{query}&quot;. Try another keyword or generate it dynamically above!
+          </div>
+        ) : (
         <div className="grid min-w-0 gap-5 lg:grid-cols-12">
           <div className="grid min-w-0 max-h-[680px] gap-2.5 overflow-y-auto pr-1 lg:col-span-5">
-            {filtered.length === 0 ? (
-              <div className="cv-card p-6 text-center text-sm text-[var(--text-muted)]">
-                No matching blueprints. Try another keyword or generate it above!
-              </div>
-            ) : (
-              filtered.map((ex) => {
+            {filtered.map((ex) => {
                 const isSel = active?.id === ex.id;
                 return (
                   <button
@@ -230,8 +230,7 @@ export default function RealWorldExamplesPage() {
                     </p>
                   </button>
                 );
-              })
-            )}
+              })}
           </div>
 
           {active && (
@@ -337,6 +336,7 @@ export default function RealWorldExamplesPage() {
             </div>
           )}
         </div>
+        )}
       </div>
     </AppShell>
   );

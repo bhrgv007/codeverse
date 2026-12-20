@@ -162,7 +162,7 @@ export function AppShell({
               </div>
               <button
                 onClick={logout}
-                className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-rose-400"
+                className="rounded-lg p-1.5 text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--status-err)]"
                 title="Sign out"
                 aria-label="Sign out"
               >
@@ -213,7 +213,7 @@ export function AppShell({
 
           <div className="flex items-center gap-2 sm:gap-3">
             <div
-              className="flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-amber-300"
+              className="flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-[var(--status-warn)]"
               title="Current learning streak"
             >
               <Flame className="h-3.5 w-3.5" />

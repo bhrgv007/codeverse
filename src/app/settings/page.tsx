@@ -53,7 +53,7 @@ export default function SettingsPage() {
               onClick={() => updateSettings({ theme: s.theme === "dark" ? "light" : "dark" })}
               className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-semibold"
             >
-              {s.theme === "dark" ? <Sun className="h-4 w-4 text-amber-300" /> : <Moon className="h-4 w-4 text-[var(--accent-text)]" />}
+              {s.theme === "dark" ? <Sun className="h-4 w-4 text-[var(--status-warn)]" /> : <Moon className="h-4 w-4 text-[var(--accent-text)]" />}
               {s.theme === "dark" ? "Dark Mode" : "Light Mode"}
             </button>
           </div>
@@ -122,7 +122,7 @@ export default function SettingsPage() {
         </section>
 
         <section className="cv-card space-y-5 p-6">
-          <h2 className="text-sm font-bold tracking-wider text-amber-300 uppercase">Notifications &amp; Privacy</h2>
+          <h2 className="text-sm font-bold tracking-wider text-[var(--status-warn)] uppercase">Notifications &amp; Privacy</h2>
           <label className="flex items-center justify-between gap-4 text-sm">
             <div>
               <p className="font-medium">Learning Reminders</p>
@@ -197,7 +197,7 @@ export default function SettingsPage() {
         </section>
 
         <section className="cv-card border-rose-500/30 p-6">
-          <h2 className="text-sm font-bold text-rose-400">Danger Zone</h2>
+          <h2 className="text-sm font-bold text-[var(--status-err)]">Danger Zone</h2>
           <p className="mt-1 text-xs text-[var(--text-secondary)]">
             Clear locally stored XP, streaks, completed lessons, and bookmarks.
           </p>
@@ -207,7 +207,7 @@ export default function SettingsPage() {
                 resetProgress();
               }
             }}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-2 text-xs font-semibold text-rose-300 hover:bg-rose-500/25"
+            className="mt-4 inline-flex items-center gap-2 rounded-xl border border-rose-500/40 bg-rose-500/15 px-4 py-2 text-xs font-semibold text-[var(--status-err)] hover:bg-rose-500/25"
           >
             <Trash2 className="h-3.5 w-3.5" /> Reset Local Progress
           </button>

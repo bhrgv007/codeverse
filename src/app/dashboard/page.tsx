@@ -148,7 +148,7 @@ export default function DashboardPage() {
           <div className="cv-card p-4 sm:p-5">
             <div className="flex items-center justify-between text-[var(--text-muted)]">
               <span className="text-xs font-medium">Achievements</span>
-              <Trophy className="h-4 w-4 text-emerald-400" />
+              <Trophy className="h-4 w-4 text-[var(--status-ok)]" />
             </div>
             <p className="mt-2 tabular-nums text-2xl font-bold">
               {progress.unlockedAchievementIds.length} / {ACHIEVEMENTS.length}
@@ -175,7 +175,7 @@ export default function DashboardPage() {
                 return (
                   <div key={item.day} className="flex flex-1 flex-col items-center gap-2">
                     <span className="text-[10px] font-medium text-[var(--text-muted)]">{item.xp}</span>
-                    <div className="flex h-32 w-full max-w-[44px] items-end rounded-lg bg-slate-800/50 p-1">
+                    <div className="flex h-32 w-full max-w-[44px] items-end rounded-lg bg-[var(--bg-surface)] p-1">
                       <div
                         className="w-full rounded-md bg-[var(--accent)] transition-all duration-500"
                         style={{ height: `${heightPct}%` }}
@@ -198,7 +198,7 @@ export default function DashboardPage() {
                 <div className="flex items-center gap-2.5 rounded-xl bg-[var(--bg-elevated)] p-3">
                   <CheckCircle2
                     className={`h-4 w-4 shrink-0 ${
-                      progress.completedLessonIds.length > 0 ? "text-emerald-400" : "text-slate-600"
+                      progress.completedLessonIds.length > 0 ? "text-[var(--status-ok)]" : "text-slate-600"
                     }`}
                   />
                   <span className="text-xs">Complete 1 Telugu lesson</span>
@@ -206,7 +206,7 @@ export default function DashboardPage() {
                 <div className="flex items-center gap-2.5 rounded-xl bg-[var(--bg-elevated)] p-3">
                   <CheckCircle2
                     className={`h-4 w-4 shrink-0 ${
-                      progress.quizAttempts.some((q) => q.correct) ? "text-emerald-400" : "text-slate-600"
+                      progress.quizAttempts.some((q) => q.correct) ? "text-[var(--status-ok)]" : "text-slate-600"
                     }`}
                   />
                   <span className="text-xs">Pass 1 Practice quiz question</span>
@@ -214,7 +214,7 @@ export default function DashboardPage() {
                 <div className="flex items-center gap-2.5 rounded-xl bg-[var(--bg-elevated)] p-3">
                   <CheckCircle2
                     className={`h-4 w-4 shrink-0 ${
-                      progress.solvedChallengeIds.length > 0 ? "text-emerald-400" : "text-slate-600"
+                      progress.solvedChallengeIds.length > 0 ? "text-[var(--status-ok)]" : "text-slate-600"
                     }`}
                   />
                   <span className="text-xs">Run a coding challenge</span>

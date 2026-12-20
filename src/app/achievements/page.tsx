@@ -69,8 +69,8 @@ export default function AchievementsPage() {
                   <div
                     className={`flex h-10 w-10 items-center justify-center rounded-xl ${
                       unlocked
-                        ? "bg-emerald-500/20 text-emerald-300"
-                        : "bg-slate-800 text-slate-500"
+                        ? "bg-emerald-500/20 text-[var(--status-ok)]"
+                        : "bg-[var(--bg-surface)] text-[var(--text-muted)]"
                     }`}
                   >
                     {unlocked ? <Award className="h-5 w-5" /> : <Lock className="h-4 w-4" />}

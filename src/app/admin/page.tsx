@@ -39,7 +39,7 @@ export default function AdminOverviewPage() {
         </div>
 
         {!isAdmin && (
-          <div className="cv-card border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-200">
+          <div className="cv-card border-amber-500/30 bg-amber-500/10 p-4 text-xs text-[var(--status-warn)]">
             <strong>Security Notice:</strong> Production admin access is enforced via Supabase Row Level Security (`public.is_admin()`). In local preview mode, click &ldquo;Switch to Demo Admin Role&rdquo; to inspect the CMS workflows.
           </div>
         )}
@@ -61,7 +61,7 @@ export default function AdminOverviewPage() {
             <p className="text-xs text-[var(--text-muted)]">Question Bank</p>
           </div>
           <div className="cv-card p-5">
-            <Users className="h-4 w-4 text-emerald-400" />
+            <Users className="h-4 w-4 text-[var(--status-ok)]" />
             <p className="mt-2 text-2xl font-bold">{PROJECTS.length}</p>
             <p className="text-xs text-[var(--text-muted)]">Guided Projects</p>
           </div>

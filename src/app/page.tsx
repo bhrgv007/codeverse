@@ -103,10 +103,10 @@ export default function HomePage() {
                 <Check className="h-3.5 w-3.5 text-emerald-700" /> 10 Core Worlds + 13 Advanced &amp; Teardowns
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="h-3.5 w-3.5 text-emerald-400" /> Neural Telugu Voiceover
+                <Check className="h-3.5 w-3.5 text-[var(--status-ok)]" /> Neural Telugu Voiceover
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="h-3.5 w-3.5 text-emerald-400" /> Safe Browser Python Sandbox
+                <Check className="h-3.5 w-3.5 text-[var(--status-ok)]" /> Safe Browser Python Sandbox
               </span>
             </div>
           </div>
@@ -126,7 +126,7 @@ export default function HomePage() {
                   {speaking ? (
                     <Loader2 className="h-3 w-3 animate-spin" />
                   ) : (
-                    <Volume2 className="h-3 w-3 text-emerald-400" />
+                    <Volume2 className="h-3 w-3 text-[var(--status-ok)]" />
                   )}
                   {speaking ? "Playing..." : "Listen (Telugu)"}
                 </button>
@@ -154,7 +154,7 @@ export default function HomePage() {
 xp = 150
 print(f"{student_name} earned {xp} XP")`}</code>
                   </pre>
-                  <div className="flex items-center justify-between border-t border-white/5 px-4 py-2 font-mono-code text-[11px] text-emerald-400">
+                  <div className="flex items-center justify-between border-t border-white/5 px-4 py-2 font-mono-code text-[11px] text-[var(--status-ok)]">
                     <span>&gt; Ananya earned 150 XP</span>
                     <Link
                       href="/lesson/l-fund-4"

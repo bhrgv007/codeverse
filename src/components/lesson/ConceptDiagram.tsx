@@ -431,7 +431,20 @@ export function ConceptDiagram({
               ].map((p) => {
                 const isSel = selectedPerson === p.name;
                 return (
-                  <g key={p.name} className="cursor-pointer" onClick={() => setSelectedPerson(p.name)}>
+                  <g
+                    key={p.name}
+                    role="button"
+                    tabIndex={0}
+                    aria-label={`${p.name} (hop ${p.hop})`}
+                    className="cursor-pointer focus:outline-none"
+                    onClick={() => setSelectedPerson(p.name)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setSelectedPerson(p.name);
+                      }
+                    }}
+                  >
                     <circle
                       cx={p.x}
                       cy={p.y}

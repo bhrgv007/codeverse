@@ -231,7 +231,7 @@ export default function PracticePage() {
           </div>
           <div className="cv-card p-4">
             <p className="text-[11px] text-[var(--text-muted)]">Correct</p>
-            <p className="mt-1 text-xl font-bold text-emerald-400">{correctAttempts}</p>
+            <p className="mt-1 text-xl font-bold text-[var(--status-ok)]">{correctAttempts}</p>
           </div>
           <div className="cv-card p-4">
             <p className="text-[11px] text-[var(--text-muted)]">Accuracy</p>
