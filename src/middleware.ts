@@ -9,6 +9,11 @@ import { isSupabaseConfigured } from "@/lib/supabase/env";
  */
 export async function middleware(request: NextRequest) {
   if (!isSupabaseConfigured()) {
+    // In production, /admin/* must fail closed unless an explicit demo mode is opted into.
+    // This prevents a public deployment without Supabase env vars from leaving admin routes open.
+    if (process.env.NODE_ENV === "production" && process.env.CODEVERSE_ADMIN_DEMO_MODE !== "true") {
+      return new NextResponse("Admin area disabled: Supabase not configured.", { status: 403 });
+    }
     return NextResponse.next();
   }
 

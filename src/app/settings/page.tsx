@@ -4,7 +4,9 @@ import React, { useEffect, useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/primitives";
 import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
-import { Trash2, Sun, Moon, Activity } from "lucide-react";
+import { mergeLocalProgressToSupabase } from "@/lib/supabase/sync";
+import { isSupabaseConfigured } from "@/lib/supabase/env";
+import { Trash2, Sun, Moon, Activity, Cloud, Upload } from "lucide-react";
 
 interface HealthState {
   supabase: boolean;
@@ -16,9 +18,11 @@ interface HealthState {
 }
 
 export default function SettingsPage() {
-  const { progress, updateSettings, resetProgress, pushToast } = useCodeVerse();
+  const { user, progress, updateSettings, resetProgress, pushToast } = useCodeVerse();
   const s = progress.settings;
   const [health, setHealth] = useState<HealthState | null>(null);
+  const [syncing, setSyncing] = useState(false);
+  const [syncResult, setSyncResult] = useState<{ synced: number; skipped: number } | null>(null);
 
   useEffect(() => {
     fetch("/api/health")
@@ -193,6 +197,73 @@ export default function SettingsPage() {
                 </div>
               ))}
             </div>
+          )}
+        </section>
+
+        <section className="cv-card border-amber-500/30 p-6">
+          <div className="flex items-center gap-2">
+            <Cloud className="h-4 w-4 text-[var(--accent-text)]" />
+            <h2 className="text-sm font-bold tracking-wider text-[var(--accent-text)] uppercase">
+              Cloud Sync (Supabase)
+            </h2>
+          </div>
+          {!isSupabaseConfigured() ? (
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
+              Supabase is not configured. Progress stays in browser localStorage. Set
+              NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to enable cloud sync.
+            </p>
+          ) : !user ? (
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
+              Sign in to Supabase to import your local learning progress into the cloud.
+            </p>
+          ) : (
+            <>
+              <p className="mt-1 text-xs text-[var(--text-muted)]">
+                Import your locally saved lessons, bookmarks, and XP into Supabase so your
+                progress follows you across devices. Runs once per account.
+              </p>
+              <button
+                onClick={async () => {
+                  setSyncing(true);
+                  setSyncResult(null);
+                  try {
+                    const result = await mergeLocalProgressToSupabase(user.id);
+                    setSyncResult(result);
+                    pushToast(
+                      "Progress synced to cloud",
+                      `${result.synced} lesson(s) imported${result.skipped > 0 ? `, ${result.skipped} unmatched` : ""}`,
+                      "success"
+                    );
+                  } catch {
+                    setSyncResult(null);
+                    pushToast("Sync failed", "Could not import local progress to Supabase.", "warning");
+                  } finally {
+                    setSyncing(false);
+                  }
+                }}
+                disabled={syncing}
+                className="mt-4 inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-semibold hover:bg-[var(--bg-surface-hover)] disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {syncing ? (
+                  <>
+                    <svg className="animate-spin h-3.5 w-3.5 text-[var(--accent-text)]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Syncing…
+                  </>
+                ) : (
+                  <>
+                    <Upload className="h-3.5 w-3.5" /> Import Local Progress to Cloud
+                  </>
+                )}
+              </button>
+              {syncResult && (
+                <p className="mt-2 text-xs text-[var(--text-secondary)]">
+                  {syncResult.synced} lesson(s) imported{syncResult.skipped > 0 ? `, ${syncResult.skipped} not found in cloud catalog` : ""}.
+                </p>
+              )}
+            </>
           )}
         </section>
 

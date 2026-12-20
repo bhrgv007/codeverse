@@ -76,7 +76,7 @@ async function callOpenSourceJson(url: string, apiKey: string, model: string, to
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for") ?? "local";
-  const rl = checkRateLimit(`quiz-gen:${ip}`, 10, 60_000);
+  const rl = await checkRateLimit(`quiz-gen:${ip}`, 10, 60_000);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: `Rate limit reached. Retry in ${rl.resetInSeconds}s.` },

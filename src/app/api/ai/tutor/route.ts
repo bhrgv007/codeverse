@@ -96,7 +96,7 @@ async function callCompatibleLLM(params: {
 
 export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for") ?? "local";
-  const rl = checkRateLimit(`ai-tutor:${ip}`, 15, 60_000);
+  const rl = await checkRateLimit(`ai-tutor:${ip}`, 15, 60_000);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: `Rate limit reached. Please retry in ${rl.resetInSeconds}s.` },

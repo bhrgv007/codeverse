@@ -15,7 +15,7 @@ const ExecuteSchema = z.object({
  */
 export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for") ?? "local";
-  const rl = checkRateLimit(`exec:${ip}`, 10, 60_000);
+  const rl = await checkRateLimit(`exec:${ip}`, 10, 60_000);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: `Execution rate limit reached. Try again in ${rl.resetInSeconds}s.` },

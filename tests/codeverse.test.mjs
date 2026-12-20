@@ -11,10 +11,12 @@ test("all 23 worlds exist in worlds.ts", () => {
   assert.equal(count, 23, `Expected 23 worlds, found ${count}`);
 });
 
-test("real-world system teardown diagrams exist in ConceptDiagram", () => {
-  const txt = fs.readFileSync(path.join(root, "src/components/lesson/ConceptDiagram.tsx"), "utf8");
+test("real-world system teardown diagrams exist in DiagramSimulators & diagram-nodes", () => {
+  const sims = fs.readFileSync(path.join(root, "src/components/lesson/DiagramSimulators.tsx"), "utf8");
+  const nodes = fs.readFileSync(path.join(root, "src/data/diagram-nodes.ts"), "utf8");
   for (const key of ["netflix-stream", "amazon-scale", "facebook-graph", "algorithm-visual"]) {
-    assert.ok(txt.includes(`"${key}"`), `Missing diagram type ${key}`);
+    assert.ok(sims.includes(`"${key}"`), `Missing simulator ${key}`);
+    assert.ok(nodes.includes(`"${key}"`), `Missing diagram nodes ${key}`);
   }
 });
 

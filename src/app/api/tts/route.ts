@@ -28,7 +28,7 @@ function speedToRatePercent(speed: number): string {
  */
 export async function POST(req: NextRequest) {
   const ip = req.headers.get("x-forwarded-for") ?? "local";
-  const rl = checkRateLimit(`tts:${ip}`, 25, 60_000);
+  const rl = await checkRateLimit(`tts:${ip}`, 25, 60_000);
   if (!rl.allowed) {
     return NextResponse.json(
       { error: `TTS rate limit reached. Retry in ${rl.resetInSeconds}s.` },
