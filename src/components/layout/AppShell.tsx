@@ -37,6 +37,7 @@ import { BrandLogo, ProgressBar } from "@/components/ui/primitives";
 import { SearchModal } from "@/components/layout/SearchModal";
 import { cn, getLevelInfo } from "@/lib/utils";
 import { LESSONS } from "@/data/lessons";
+import { TEACHING_LOCALES, type SupportedTeachingLocale } from "@/lib/locales";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
@@ -213,8 +214,24 @@ export function AppShell({
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
+            <select
+              value={progress.settings.language ?? "en"}
+              onChange={(e) =>
+                updateSettings({ language: e.target.value as SupportedTeachingLocale })
+              }
+              aria-label="Content language"
+              title="Switch explanation language (UI stays English)"
+              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1.5 font-mono-code text-[11px] font-semibold text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+            >
+              {TEACHING_LOCALES.map((loc) => (
+                <option key={loc.code} value={loc.code}>
+                  {loc.code.toUpperCase()} · {loc.nativeName}
+                  {loc.status === "planned" ? " (EN+)" : ""}
+                </option>
+              ))}
+            </select>
             <div
-              className="flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-[var(--status-warn)]"
+              className="hidden items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-[var(--status-warn)] sm:flex"
               title="Current learning streak"
             >
               <Flame className="h-3.5 w-3.5" />

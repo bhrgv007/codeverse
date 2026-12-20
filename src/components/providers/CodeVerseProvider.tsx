@@ -18,6 +18,7 @@ interface ToastItem {
 
 const DEFAULT_SETTINGS: UserSettings = {
   theme: "light",
+  language: "en",
   preferredTeluguVoice: "te-IN-ShrutiNeural",
   playbackSpeed: 1,
   dailyGoalXp: 100,

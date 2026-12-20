@@ -28,6 +28,7 @@ import { getLessonById, LESSONS } from "@/data/lessons";
 import { WORLDS } from "@/data/worlds";
 import { getQuestionsByIds } from "@/data/quizzes";
 import { REALWORLD_EXAMPLES } from "@/data/realworld-examples";
+import { TEACHING_LOCALES, type SupportedTeachingLocale } from "@/lib/locales";
 
 type DeepTab = "practice" | "quiz" | "lines" | "mistakes" | "interview";
 
@@ -204,6 +205,20 @@ export default function LessonStudioPage() {
         </div>
 
         <div className="flex shrink-0 items-center gap-2">
+          <select
+            value={progress.settings.language ?? "en"}
+            onChange={(e) =>
+              updateSettings({ language: e.target.value as SupportedTeachingLocale })
+            }
+            aria-label="Lesson explanation language"
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1.5 font-mono-code text-[11px] font-semibold text-[var(--text-primary)]"
+          >
+            {TEACHING_LOCALES.map((loc) => (
+              <option key={loc.code} value={loc.code}>
+                {loc.code.toUpperCase()} · {loc.nativeName}
+              </option>
+            ))}
+          </select>
           <button
             onClick={() => setReelOpen(true)}
             className="hidden items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono-code text-[11px] font-medium hover:bg-[var(--bg-surface-hover)] sm:inline-flex"
@@ -265,14 +280,26 @@ export default function LessonStudioPage() {
                 </span>
               </div>
 
-              {/* 5-Min Intuitive Hook (No overwhelming math — analogy + 1-line intuition first) */}
+              {/* 5-Min Intuitive Hook (English default, switches to native explanation when selected) */}
               <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--accent-text)]">
                   <span>In 1 Line · {lesson.realLifeAnalogy.title}</span>
-                  <span className="text-[var(--text-muted)]">Intuition first · Zero bloat</span>
+                  <span className="text-[var(--text-muted)]">
+                    {(progress.settings.language ?? "en") === "te"
+                      ? "Telugu + English"
+                      : (progress.settings.language ?? "en") === "en"
+                        ? "English · Switch language above for Telugu"
+                        : "English core (native pack planned)"}
+                  </span>
                 </div>
-                <p className="font-telugu mt-1 text-sm font-medium leading-relaxed text-[var(--text-primary)]">
-                  {lesson.memoryNotes.oneLineTelugu}
+                <p
+                  className={`mt-1 text-sm font-medium leading-relaxed text-[var(--text-primary)] ${
+                    (progress.settings.language ?? "en") === "te" ? "font-telugu" : ""
+                  }`}
+                >
+                  {(progress.settings.language ?? "en") === "te"
+                    ? lesson.memoryNotes.oneLineTelugu
+                    : lesson.englishDefinition}
                 </p>
               </div>
 

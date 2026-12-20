@@ -149,7 +149,7 @@ test("every lesson quizQuestionId resolves to a real question in the quiz bank",
   assert.deepEqual(missing, [], `Broken quizQuestionIds: ${missing.join(", ")}`);
 });
 
-test("career paths cover all 6 engineering roles and link to real lessons", () => {
+test("career paths cover all 10 engineering roles and link to real lessons", () => {
   assert.ok(fs.existsSync(path.join(root, "src/app/paths/page.tsx")));
   const txt = fs.readFileSync(path.join(root, "src/data/career-paths.ts"), "utf8");
   for (const id of [
@@ -159,6 +159,10 @@ test("career paths cover all 6 engineering roles and link to real lessons", () =
     "devops-cloud",
     "full-stack",
     "backend-system-design",
+    "data-engineering",
+    "agentic-ai",
+    "cybersecurity-appsec",
+    "platform-sre",
   ]) {
     assert.ok(txt.includes(`id: "${id}"`), `Missing career path ${id}`);
   }

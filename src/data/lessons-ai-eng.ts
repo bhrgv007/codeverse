@@ -300,4 +300,289 @@ print(f"INT4 size: ~{int4_gb} GB (4x smaller!)")`,
     hasAudioScript: true,
     isPublished: true,
   },
+  {
+    id: "l-sec-1",
+    worldSlug: "web-backend",
+    moduleTitle: "Module 2: Application Security",
+    order: 2,
+    title: "OWASP Top 3: SQL Injection, XSS & Broken Auth",
+    slug: "owasp-top-3-essentials",
+    level: "Intermediate",
+    durationMinutes: 5,
+    xpReward: 75,
+    objectives: [
+      "Stop SQL Injection using parameterized queries every single time.",
+      "Prevent XSS by escaping untrusted user input before rendering HTML.",
+      "Enforce server-side auth & ownership checks instead of trusting the frontend.",
+    ],
+    teluguExplanationParagraphs: [
+      "చాలా real-world breaches fancy zero-day hacks వల్ల కాదు — **SQL Injection, XSS, మరియు Broken Auth** లాంటి basic mistakes వల్లే జరుగుతాయి!",
+      "**SQL Injection:** String concatenation (`'SELECT ... ' + user`) వాడితే attacker `OR 1=1` inject చేసి మొత్తం database చదివేస్తాడు. Always use **parameterized queries (`$1` / `?`)**!",
+      "**Broken Auth:** Button ని frontend లో hide చేయడం security కాదు — ప్రతి API endpoint server లో user session + row ownership verify చేయాలి (like Postgres RLS).",
+    ],
+    englishDefinition:
+      "Prevent the most common web vulnerabilities by using parameterized SQL queries against injection, escaping/sanitizing untrusted markup against XSS, and enforcing strict server-side authentication and row-level authorization on every API request.",
+    realLifeAnalogy: {
+      title: "Bank Teller vs Lobby Sign",
+      teluguStory:
+        "Bank vault మీద 'Staff Only' board పెట్టడం frontend hiding లాంటిది. Real security అంటే ప్రతి door దగ్గర ID card & fingerprint verify చేసే server-side guard!",
+      mapping: [
+        { realWorld: "Paper 'Staff Only' sign", programming: "Frontend-only hidden button (unsafe!)" },
+        { realWorld: "ID badge check at every door", programming: "Server-side auth + RLS check" },
+        { realWorld: "Sealed envelope vs mixed note", programming: "Parameterized query vs string concat" },
+      ],
+    },
+    diagramType: "if-else",
+    stepByStep: [
+      { step: 1, title: "Validate Input", telugu: "Zod / Pydantic schema తో request type & length strict గా check చేయండి." },
+      { step: 2, title: "Parameterize SQL", telugu: "User input ని SQL string లో ఎప్పుడూ glue చేయకుండా placeholders (`?` / `$1`) వాడండి." },
+      { step: 3, title: "Escape Output", telugu: "Raw HTML render (`dangerouslySetInnerHTML`) avoid చేసి auto-escaping rely చేయండి." },
+      { step: 4, title: "Verify Ownership", telugu: "Database query లోనే `WHERE user_id = current_user` (RLS) enforce చేయండి." },
+    ],
+    codeExample: {
+      language: "python",
+      code: `# Safe parameterized pattern (conceptual)
+def safe_query(email):
+    sql = "SELECT id, name FROM users WHERE email = ?"
+    params = (email,)
+    return sql, params
+
+print(safe_query("ravi@example.com"))`,
+      output: "('SELECT id, name FROM users WHERE email = ?', ('ravi@example.com',))",
+    },
+    lineByLine: [
+      { line: "3-4", code: "sql = '... WHERE email = ?' / params = (email,)", telugu: "Database engine SQL code & user data ని separate గా treat చేస్తుంది — injection impossible!" },
+    ],
+    commonMistakes: [
+      {
+        title: "Using f-strings for SQL queries",
+        wrongCode: "f\"SELECT * FROM users WHERE email = '{email}'\"",
+        rightCode: "cursor.execute('SELECT * FROM users WHERE email = ?', (email,))",
+        teluguWhy: "f-string లో hacker quotes close చేసి harmful SQL run చేయగలడు.",
+      },
+    ],
+    memoryNotes: {
+      oneLineTelugu: "Never glue user input into SQL or HTML, and never trust frontend-only auth.",
+      keyPoints: ["Parameterized SQL stops SQLi", "Auto-escaping stops XSS", "Server-side auth + RLS stops Broken Auth"],
+      memoryTrick: "Validate → Parameterize → Escape → Verify.",
+    },
+    quickRevision: [
+      "Parameterized queries separate SQL code from untrusted user input.",
+      "Escaping untrusted HTML prevents Cross-Site Scripting (XSS).",
+      "Authorization must always be enforced server-side (e.g., Postgres RLS).",
+    ],
+    codingChallenge: {
+      title: "Spot Safe vs Unsafe SQL",
+      instructions: "Print 'SAFE' if '?' is in query else 'UNSAFE'.",
+      teluguHint: "Check if '?' in query.",
+      starterCode: `query = "SELECT * FROM users WHERE id = ?"\n# Print SAFE or UNSAFE\n`,
+      solutionCode: `query = "SELECT * FROM users WHERE id = ?"\nprint("SAFE" if "?" in query else "UNSAFE")`,
+      expectedOutput: "SAFE",
+    },
+    interviewQuestions: [
+      {
+        question: "Why do parameterized queries prevent SQL Injection?",
+        englishAnswer: "The database parses the SQL statement structure first and binds user values strictly as typed data parameters, so injected quotes or SQL keywords can never alter query logic.",
+        teluguTip: "Code vs Data separation — ఈ single phrase తో crystal clear గా explain చేయండి.",
+      },
+    ],
+    practicalApplication: {
+      title: "Every Production Backend",
+      telugu: "Fintech, SaaS, Supabase RLS & REST APIs అన్నీ ఈ 3 golden security rules మీద run అవుతాయి.",
+      examples: ["Supabase Row Level Security", "FastAPI + Pydantic validation", "OWASP API Security checks"],
+    },
+    quizQuestionIds: ["q-sec-1"],
+    hasAudioScript: true,
+    isPublished: true,
+  },
+  {
+    id: "l-de-elt-1",
+    worldSlug: "data-engineering",
+    moduleTitle: "Module 2: Modern Pipelines",
+    order: 2,
+    title: "Data Pipelines: ETL vs ELT & Streaming with Kafka",
+    slug: "etl-vs-elt-and-kafka",
+    level: "Intermediate",
+    durationMinutes: 5,
+    xpReward: 75,
+    objectives: [
+      "Differentiate ETL (transform before load) vs ELT (load raw, transform in warehouse).",
+      "Understand when to pick batch pipelines vs streaming Kafka topics.",
+      "Design idempotent consumers so replays never duplicate analytics rows.",
+    ],
+    teluguExplanationParagraphs: [
+      "**ETL vs ELT** చాలా simple: **ETL** లో data ని clean చేసి database లో వేస్తారు. Modern cloud warehouses (BigQuery, Snowflake) cheap కాబట్టి **ELT** వాడతారు — ముందు raw data load చేసి, తర్వాత SQL తో transform చేస్తారు!",
+      "Nightly sales report కోసం **Batch** చాలు. కానీ fraud alerts, Swiggy live order tracking లాంటి real-time events కి **Kafka Streaming** వాడతారు.",
+    ],
+    englishDefinition:
+      "ETL transforms data before loading into the target store, while modern ELT loads raw data into scalable cloud warehouses first and transforms via SQL (e.g., dbt). Batch handles periodic reporting; streaming logs like Kafka power low-latency event-driven pipelines.",
+    realLifeAnalogy: {
+      title: "Cooking Before Fridge vs Storing Raw Veggies",
+      teluguStory:
+        "Vegetables cut చేసి cook చేసి fridge లో పెట్టడం **ETL**. Raw veggies safe గా store చేసి, need బట్టి biryani లేదా curry చేయడం **ELT**!",
+      mapping: [
+        { realWorld: "Cook first, then store", programming: "ETL (transform before load)" },
+        { realWorld: "Store raw, transform anytime", programming: "ELT (cloud warehouse + SQL)" },
+        { realWorld: "Conveyor belt moving live orders", programming: "Kafka event streaming topic" },
+      ],
+    },
+    diagramType: "system-design",
+    stepByStep: [
+      { step: 1, title: "Extract Raw Events", telugu: "APIs, apps, లేదా Postgres CDC నుండి raw events capture చేయండి." },
+      { step: 2, title: "Buffer in Kafka / Lake", telugu: "Replayable raw events ని Kafka topic లేదా Parquet data lake లో store చేయండి." },
+      { step: 3, title: "Transform with SQL", telugu: "Clean, deduplicate & aggregate steps SQL/dbt/Spark లో run చేయండి." },
+      { step: 4, title: "Serve Dashboards & ML", telugu: "Final trusted tables BI dashboards & ML feature stores కి feed చేయండి." },
+    ],
+    codeExample: {
+      language: "python",
+      code: `# Mini idempotent ETL/ELT deduplication
+raw_events = [{"id": 1, "amt": 200}, {"id": 1, "amt": 200}, {"id": 2, "amt": 500}]
+seen, total = set(), 0
+for e in raw_events:
+    if e["id"] not in seen:
+        seen.add(e["id"])
+        total += e["amt"]
+print("Unique revenue:", total)`,
+      output: "Unique revenue: 700",
+    },
+    lineByLine: [
+      { line: "4-7", code: "if e['id'] not in seen: seen.add(e['id'])", telugu: "Kafka at-least-once delivery వల్ల duplicate event వచ్చినా double count జరగదు!" },
+    ],
+    commonMistakes: [
+      {
+        title: "Throwing away raw data after ETL",
+        wrongCode: "# Deleting source logs right after first transform",
+        rightCode: "# Keep immutable raw layer so bugs can be replayed cleanly",
+        teluguWhy: "Transform logic లో bug దొరికితే raw data లేకపోతే fix చేయడం impossible!",
+      },
+    ],
+    memoryNotes: {
+      oneLineTelugu: "ELT keeps raw safe first; Kafka streams live; dedup keeps numbers honest.",
+      keyPoints: ["ELT shines with cheap cloud warehouses", "Batch = nightly; Kafka = real-time", "Always make consumers idempotent"],
+      memoryTrick: "Raw → Replay → Dedup.",
+    },
+    quickRevision: [
+      "ELT loads raw data first and transforms in the warehouse with SQL.",
+      "Kafka supports durable, replayable event streams for real-time apps.",
+      "Idempotent consumers prevent duplicate metrics under retries.",
+    ],
+    codingChallenge: {
+      title: "Deduplicate Event IDs",
+      instructions: "Given ids = [1, 2, 2, 3, 3, 3], print the count of unique IDs.",
+      teluguHint: "len(set(ids)) print చేయండి.",
+      starterCode: `ids = [1, 2, 2, 3, 3, 3]\n# Print unique count\n`,
+      solutionCode: `ids = [1, 2, 2, 3, 3, 3]\nprint(len(set(ids)))`,
+      expectedOutput: "3",
+    },
+    interviewQuestions: [
+      {
+        question: "When would you choose ELT over traditional ETL?",
+        englishAnswer: "Choose ELT when landing data in scalable cloud warehouses/lakehouses so raw history is preserved for reprocessing and teams can iterate rapidly on transformations using SQL/dbt.",
+        teluguTip: "Raw history preserved + fast SQL iteration = ELT win!",
+      },
+    ],
+    practicalApplication: {
+      title: "Analytics & AI Data Backbones",
+      telugu: "Swiggy order tracking, Netflix watch logs & RAG document pipelines అన్నీ ELT + streaming patterns వాడతాయి.",
+      examples: ["dbt + BigQuery / Snowflake", "Kafka / Redpanda streams", "Airflow scheduled DAGs"],
+    },
+    quizQuestionIds: ["q-de-elt-1"],
+    hasAudioScript: true,
+    isPublished: true,
+  },
+  {
+    id: "l-eval-1",
+    worldSlug: "agentic-adk",
+    moduleTitle: "Module 4: Reliable AI Shipping",
+    order: 4,
+    title: "How to Evaluate LLMs & Agents (Evals > Vibes)",
+    slug: "llm-and-agent-evals",
+    level: "Advanced",
+    durationMinutes: 5,
+    xpReward: 80,
+    objectives: [
+      "Understand why 'looks good on 2 prompts' breaks in production.",
+      "Build a small golden dataset (20–50 cases) with deterministic + rubric checks.",
+      "Measure faithfulness, tool accuracy, latency, and cost before shipping prompt edits.",
+    ],
+    teluguExplanationParagraphs: [
+      "Prompt tweak చేసి 2 examples చూసి 'super work అవుతోంది!' అని ship చేయడాన్ని **Vibe-Checking** అంటారు — 90% AI regressions ఇక్కడే పుడతాయి!",
+      "Real AI engineers ఒక **Golden Eval Set** (20–50 real questions + expected facts/tools) maintain చేస్తారు.",
+      "ప్రతి prompt లేదా model update చేసినప్పుడు automated evals run చేసి **accuracy, grounded citations, latency & cost** drop కాలేదని prove చేశాకే ship చేస్తారు!",
+    ],
+    englishDefinition:
+      "LLM evaluation replaces ad-hoc 'vibe checks' with repeatable test suites built on golden datasets. Combine deterministic assertions (JSON schema, exact tool choice, citations) with rubric-based scoring to catch regressions on every prompt or model change.",
+    realLifeAnalogy: {
+      title: "Pilot Checklist vs Guessing the Weather",
+      teluguStory:
+        "Pilot ఒక్కసారి window బయట చూసి takeoff చేయడు — ప్రతి flight కి **20-item checklist** run చేస్తాడు. AI evals కూడా మీ agent యొక్క takeoff checklist!",
+      mapping: [
+        { realWorld: "Pre-flight safety checklist", programming: "Golden Eval Suite (20–50 cases)" },
+        { realWorld: "Fuel & engine gauge check", programming: "Latency, token cost & schema checks" },
+        { realWorld: "Preventing mid-air surprises", programming: "Blocking prompt regressions in CI" },
+      ],
+    },
+    diagramType: "adk-agent",
+    stepByStep: [
+      { step: 1, title: "Collect Real Failures", telugu: "Users అడిగిన tough & real-world questions 20–50 save చేయండి." },
+      { step: 2, title: "Deterministic Checks", telugu: "Valid JSON, correct tool called, required keyword/citation present check చేయండి." },
+      { step: 3, title: "Score Faithfulness", telugu: "Answer retrieved context నుండే వచ్చిందో hallucinate చేసిందో grade చేయండి." },
+      { step: 4, title: "Gate Every Deploy", telugu: "Score drop అయితే new prompt / model change ని merge చేయకుండా block చేయండి." },
+    ],
+    codeExample: {
+      language: "python",
+      code: `# Mini deterministic LLM Eval check
+golden = [
+    ("What is RAM?", "volatile", "RAM is volatile working memory."),
+    ("What is SSD?", "persistent", "SSD stores files permanently."),
+]
+passed = sum(1 for _, must_have, reply in golden if must_have in reply.lower())
+print(f"Eval score: {passed}/{len(golden)}")`,
+      output: "Eval score: 1/2",
+    },
+    lineByLine: [
+      { line: "6", code: "sum(1 for _, must_have, reply in golden ...)", telugu: "Row 2 లో 'persistent' missing (wrote 'permanently') — instant regression signal!" },
+    ],
+    commonMistakes: [
+      {
+        title: "Changing prompts directly in production without evals",
+        wrongCode: "# Editing system prompt and hoping older queries still work",
+        rightCode: "# Re-run golden eval suite on every prompt/model change",
+        teluguWhy: "ఒక question fix చేసే క్రమంలో పాత 5 questions quietly break అవ్వొచ్చు!",
+      },
+    ],
+    memoryNotes: {
+      oneLineTelugu: "Evals > Vibes: run a 20-case golden suite before shipping any prompt change.",
+      keyPoints: ["Deterministic checks run free & fast", "Track accuracy + latency + cost together", "Every real user bug becomes a new eval row"],
+      memoryTrick: "Collect → Check → Gate.",
+    },
+    quickRevision: [
+      "Replace manual vibe-checking with repeatable golden eval sets.",
+      "Prefer fast deterministic assertions before LLM-as-a-judge.",
+      "Turn every production failure into a permanent eval test case.",
+    ],
+    codingChallenge: {
+      title: "Compute Eval Pass Rate",
+      instructions: "Given passed = 18 and total = 20, print 90.0.",
+      teluguHint: "print((passed / total) * 100) print చేయండి.",
+      starterCode: `passed = 18\ntotal = 20\n# Print pass percentage\n`,
+      solutionCode: `passed = 18\ntotal = 20\nprint((passed / total) * 100)`,
+      expectedOutput: "90.0",
+    },
+    interviewQuestions: [
+      {
+        question: "How do you prevent regressions when updating a system prompt or swapping LLM models?",
+        englishAnswer: "Run an automated golden eval suite covering representative and edge-case queries, measuring deterministic constraints (schema, tool calls, citations), faithfulness, latency, and cost before promoting the change.",
+        teluguTip: "Golden dataset + deterministic checks + cost/latency gates = strong answer!",
+      },
+    ],
+    practicalApplication: {
+      title: "Reliable Production AI",
+      telugu: "CodeVerse AI tutor, Google ADK `adk eval`, మరియు enterprise RAG bots అన్నీ evals మీద depend అవుతాయి.",
+      examples: ["adk eval automated suites", "CI prompt regression tests", "RAG faithfulness scoring"],
+    },
+    quizQuestionIds: ["q-eval-1"],
+    hasAudioScript: true,
+    isPublished: true,
+  },
 ];

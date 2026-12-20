@@ -227,6 +227,7 @@ export interface UserProfile {
 
 export interface UserSettings {
   theme: "dark" | "light";
+  language?: "en" | "te" | "hi" | "ta" | "kn" | "ml";
   preferredTeluguVoice: string;
   playbackSpeed: 0.75 | 1 | 1.25 | 1.5;
   dailyGoalXp: number;

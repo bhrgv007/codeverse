@@ -3,7 +3,7 @@
  * Strict language separation keeps the UI, navigation, code keywords,
  * and interview definitions in English while swapping only explanation packs.
  */
-export type SupportedTeachingLocale = "te" | "hi" | "ta" | "kn" | "ml";
+export type SupportedTeachingLocale = "en" | "te" | "hi" | "ta" | "kn" | "ml";
 
 export interface TeachingLocaleMeta {
   code: SupportedTeachingLocale;
@@ -16,6 +16,15 @@ export interface TeachingLocaleMeta {
 }
 
 export const TEACHING_LOCALES: TeachingLocaleMeta[] = [
+  {
+    code: "en",
+    name: "English",
+    nativeName: "English",
+    ttsLocale: "en-IN",
+    edgeVoiceFemale: "en-IN-NeerjaNeural",
+    edgeVoiceMale: "en-IN-PrabhatNeural",
+    status: "active",
+  },
   {
     code: "te",
     name: "Telugu",

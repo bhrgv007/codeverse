@@ -470,4 +470,67 @@ export const EXTRA_QUIZ_QUESTIONS: QuizQuestion[] = [
       "At small batch sizes, each decode step performs relatively little compute per byte loaded, so memory bandwidth determines tokens per second.",
     xp: 40,
   },
+  {
+    id: "q-sec-1",
+    lessonId: "l-sec-1",
+    worldSlug: "web-backend",
+    topic: "Application Security",
+    type: "mcq",
+    difficulty: "Easy",
+    prompt: "Which practice reliably prevents SQL Injection in backend APIs?",
+    options: [
+      "Parameterized queries / prepared statements separating SQL code from user data",
+      "Hiding the submit button on the frontend",
+      "Concatenating user strings with f-strings",
+      "Renaming the database table once a month",
+    ],
+    correctAnswer: "Parameterized queries / prepared statements separating SQL code from user data",
+    teluguExplanation:
+      "**Parameterized queries** SQL code & user input ని వేర్వేరుగా treat చేస్తాయి కాబట్టి attacker quotes/keywords inject చేయలేడు!",
+    englishExplanation:
+      "Prepared statements bind untrusted values strictly as data parameters, preventing injected characters from altering SQL syntax.",
+    xp: 30,
+  },
+  {
+    id: "q-de-elt-1",
+    lessonId: "l-de-elt-1",
+    worldSlug: "data-engineering",
+    topic: "Data Pipelines",
+    type: "mcq",
+    difficulty: "Medium",
+    prompt: "What is the main advantage of ELT over traditional ETL in modern cloud data warehouses?",
+    options: [
+      "Raw data is preserved safely for reprocessing while transformations iterate quickly in SQL",
+      "It deletes all historical records automatically",
+      "It eliminates the need for schemas or data quality checks",
+      "It only runs on single-core laptops",
+    ],
+    correctAnswer: "Raw data is preserved safely for reprocessing while transformations iterate quickly in SQL",
+    teluguExplanation:
+      "**ELT** లో raw data safe గా load అవుతుంది కాబట్టి transformation logic లో bug వస్తే మళ్ళీ replay/reprocess చేయొచ్చు!",
+    englishExplanation:
+      "ELT preserves raw data inside scalable cloud storage so teams can transform, iterate, and backfill using SQL/dbt without losing source history.",
+    xp: 35,
+  },
+  {
+    id: "q-eval-1",
+    lessonId: "l-eval-1",
+    worldSlug: "agentic-adk",
+    topic: "LLM Evaluation",
+    type: "mcq",
+    difficulty: "Hard",
+    prompt: "What is the safest way to verify that a prompt edit or model swap did not quietly break your AI app?",
+    options: [
+      "Run an automated golden eval suite with deterministic & faithfulness checks before shipping",
+      "Test 2 prompts manually and ship directly to production",
+      "Increase temperature to 1.5",
+      "Remove source citations to shorten responses",
+    ],
+    correctAnswer: "Run an automated golden eval suite with deterministic & faithfulness checks before shipping",
+    teluguExplanation:
+      "**Evals > Vibes**: 20–50 real cases ఉన్న golden suite ని ప్రతి prompt/model change కి run చేస్తే silent regressions అప్పుడే దొరుకుతాయి!",
+    englishExplanation:
+      "Repeatable golden evaluation suites catch quality, grounding, latency, and cost regressions automatically before changes reach users.",
+    xp: 40,
+  },
 ];
