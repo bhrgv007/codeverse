@@ -21,6 +21,7 @@ export interface UIStrings {
   nav: {
     dashboard: string;
     paths: string;
+    certifications: string;
     learn: string;
     examples: string;
     arcade: string;
@@ -68,6 +69,7 @@ const EN: UIStrings = {
   nav: {
     dashboard: "Dashboard",
     paths: "Career Paths",
+    certifications: "Certifications",
     learn: "Learn Worlds",
     examples: "Real-World Lab",
     arcade: "Code Arcade",
@@ -109,6 +111,7 @@ const TE: UIStrings = {
   nav: {
     dashboard: "డ్యాష్‌బోర్డ్",
     paths: "కెరీర్ మార్గాలు",
+    certifications: "సర్టిఫికేషన్లు",
     learn: "వరల్డ్స్ నేర్చుకోండి",
     examples: "రియల్-వరల్డ్ ల్యాబ్",
     arcade: "కోడ్ ఆర్కేడ్",
@@ -150,6 +153,7 @@ const HI: UIStrings = {
   nav: {
     dashboard: "डैशबोर्ड",
     paths: "करियर पाथ",
+    certifications: "सर्टिफिकेशन",
     learn: "लर्न वर्ल्ड्स",
     examples: "रियल-वर्ल्ड लैब",
     arcade: "कोड आर्केड",
@@ -191,6 +195,7 @@ const TA: UIStrings = {
   nav: {
     dashboard: "டாஷ்போர்டு",
     paths: "பணி பாதைகள்",
+    certifications: "சான்றிதழ்கள்",
     learn: "உலகங்கள்",
     examples: "ரியல்-வேர்ல்டு லேப்",
     arcade: "கோட் ஆர்கேட்",
@@ -232,6 +237,7 @@ const KN: UIStrings = {
   nav: {
     dashboard: "ಡ್ಯಾಶ್‌ಬೋರ್ಡ್",
     paths: "ಕರಿಯರ್ ಪಾತ್‌ಗಳು",
+    certifications: "ಸರ್ಟಿಫಿಕೇಷನ್ಸ್",
     learn: "ಲರ್ನ್ ವರ್ಲ್ಡ್ಸ್",
     examples: "ರಿಯಲ್-ವರ್ಲ್ಡ್ ಲ್ಯಾಬ್",
     arcade: "ಕೋಡ್ ಆರ್ಕೇಡ್",
@@ -273,6 +279,7 @@ const ML: UIStrings = {
   nav: {
     dashboard: "ഡാഷ്‌ബോർഡ്",
     paths: "കരിയർ പാത്തുകൾ",
+    certifications: "സർട്ടിഫിക്കേഷനുകൾ",
     learn: "വേൾഡ്സ് പഠിക്കാം",
     examples: "റിയൽ-വേൾഡ് ലാബ്",
     arcade: "കോഡ് ആർക്കേഡ്",

@@ -44,6 +44,7 @@ import { getUIStrings } from "@/lib/i18n";
 const NAV_ITEMS = [
   { href: "/dashboard", key: "dashboard" as const, icon: LayoutDashboard },
   { href: "/paths", key: "paths" as const, icon: Briefcase },
+  { href: "/certifications", key: "certifications" as const, icon: Award },
   { href: "/learn", key: "learn" as const, icon: Map },
   { href: "/examples", key: "examples" as const, icon: Compass },
   { href: "/arcade", key: "arcade" as const, icon: Gamepad2 },
