@@ -23,7 +23,7 @@ values
   ('function-master', 'Function Master', 'Complete the Functions lesson and pass its challenge.', 'braces', 120, 'mastery'),
   ('oops-explorer', 'OOPS Explorer', 'Complete your first Object-Oriented Programming lesson.', 'boxes', 120, 'mastery'),
   ('dsa-warrior', 'DSA Warrior', 'Solve a Data Structures & Algorithms challenge.', 'swords', 150, 'mastery'),
-  ('debugging-hero', 'Debugging Hero', 'Answer 3 Find-the-Bug or Output Prediction questions correctly.', 'bug', 100, 'mastery'),
+  ('debugging-hero', 'Debugging Hero', 'Answer 2 bug-finding or output-prediction questions correctly.', 'bug', 100, 'mastery'),
   ('ai-explorer', 'AI Explorer', 'Start learning Mathematics for AI, ML, or Generative AI.', 'brain', 150, 'mastery'),
   ('project-builder', 'Project Builder', 'Complete your first practical hands-on project.', 'rocket', 200, 'builder')
 on conflict (slug) do nothing;
