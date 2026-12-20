@@ -36,7 +36,7 @@ export default function CurriculumPage() {
           CodeVerse Curriculum Roadmap
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-[var(--text-secondary)]">
-          10 Core Worlds taking you from Computer Fundamentals to Generative AI Engineering, plus 8 Optional Advanced Worlds for deep systems mastery.
+          10 Core Worlds taking you from Computer Fundamentals to Generative AI Engineering, plus 13 Advanced &amp; Big Tech Teardown Worlds for deep systems mastery.
         </p>
 
         {/* Filters */}
@@ -59,7 +59,7 @@ export default function CurriculumPage() {
           >
             <option value="all">All Worlds ({WORLDS.length})</option>
             <option value="core">Core 10 Worlds</option>
-            <option value="advanced">Optional Advanced (8)</option>
+            <option value="advanced">Optional Advanced (13)</option>
           </select>
           <select
             value={difficulty}

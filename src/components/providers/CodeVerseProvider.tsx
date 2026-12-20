@@ -462,6 +462,13 @@ export function CodeVerseProvider({ children }: { children: React.ReactNode }) {
 
   const resetProgress = useCallback(() => {
     setProgress(DEFAULT_PROGRESS);
+    if (typeof window !== "undefined") {
+      try {
+        window.localStorage.removeItem("codeverse_srs_v1");
+      } catch {
+        // Ignore storage errors
+      }
+    }
     pushToast("Progress reset", "Your local learning progress has been cleared.", "warning");
   }, [pushToast]);
 

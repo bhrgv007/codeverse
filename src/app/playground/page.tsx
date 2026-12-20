@@ -39,6 +39,7 @@ const TEMPLATES = [
 
 export default function PlaygroundPage() {
   const [selected, setSelected] = useState(TEMPLATES[0]);
+  const [liveCode, setLiveCode] = useState(TEMPLATES[0].code);
 
   return (
     <AppShell showRightPanel={false}>
@@ -55,7 +56,10 @@ export default function PlaygroundPage() {
             {TEMPLATES.map((t) => (
               <button
                 key={t.id}
-                onClick={() => setSelected(t)}
+                onClick={() => {
+                  setSelected(t);
+                  setLiveCode(t.code);
+                }}
                 className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                   selected.id === t.id
                     ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]"
@@ -77,10 +81,11 @@ export default function PlaygroundPage() {
           key={selected.id}
           initialCode={selected.code}
           solutionCode={selected.solution}
+          onCodeChange={setLiveCode}
           title={`main.py — ${selected.label}`}
         />
 
-        <VariableTracer code={selected.code} />
+        <VariableTracer code={liveCode} />
       </div>
     </AppShell>
   );

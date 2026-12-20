@@ -42,7 +42,7 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="min-h-screen antialiased selection:bg-[var(--accent-soft)] selection:text-white">
+      <body className="min-h-screen antialiased selection:bg-[var(--accent-soft)] selection:text-[var(--text-primary)]">
         <CodeVerseProvider>{children}</CodeVerseProvider>
       </body>
     </html>

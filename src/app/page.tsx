@@ -100,7 +100,7 @@ export default function HomePage() {
 
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-[var(--border-subtle)] pt-5 text-xs text-[var(--text-muted)]">
               <span className="inline-flex items-center gap-1.5">
-                <Check className="h-3.5 w-3.5 text-emerald-400" /> 10 Core Worlds + 8 Advanced
+                <Check className="h-3.5 w-3.5 text-emerald-700" /> 10 Core Worlds + 13 Advanced &amp; Teardowns
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <Check className="h-3.5 w-3.5 text-emerald-400" /> Neural Telugu Voiceover
@@ -241,7 +241,7 @@ print(f"{student_name} earned {xp} XP")`}</code>
               10 Core Learning Worlds
             </h2>
             <p className="mt-1.5 text-sm text-[var(--text-secondary)]">
-              A clear path from computer basics to production AI Engineering, plus 8 optional advanced tracks.
+              A clear path from computer basics to production AI Engineering, plus 13 advanced &amp; Big Tech teardown worlds.
             </p>
           </div>
           <Link

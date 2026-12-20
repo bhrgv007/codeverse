@@ -106,7 +106,7 @@ export default function FeaturesPage() {
             href="/curriculum"
             className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 py-3 text-sm font-semibold hover:bg-[var(--bg-surface-hover)]"
           >
-            View All 18 Worlds
+            View All 23 Worlds
           </Link>
         </div>
       </main>

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2 } from "lucide-react";
 import { WORLDS } from "@/data/worlds";
 import { LESSONS } from "@/data/lessons";
+import { REALWORLD_EXAMPLES } from "@/data/realworld-examples";
 import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
 
 const TRACKS: { title: string; subtitle: string; slugs: string[] }[] = [
@@ -56,7 +57,7 @@ export function SkillGraph() {
           href="/examples"
           className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 font-mono-code text-[11px] font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]"
         >
-          22 Real-World Blueprints <ArrowRight className="h-3 w-3" />
+          {REALWORLD_EXAMPLES.length} Real-World Blueprints <ArrowRight className="h-3 w-3" />
         </Link>
       </div>
 

@@ -10,6 +10,7 @@ export function PythonEditor({
   sampleInput = "",
   expectedOutput,
   onSuccess,
+  onCodeChange,
   title = "Python Interactive Sandbox",
   solutionCode,
 }: {
@@ -17,6 +18,7 @@ export function PythonEditor({
   sampleInput?: string;
   expectedOutput?: string;
   onSuccess?: () => void;
+  onCodeChange?: (code: string) => void;
   title?: string;
   solutionCode?: string;
 }) {
@@ -53,6 +55,7 @@ export function PythonEditor({
 
   const handleReset = () => {
     setCode(initialCode);
+    onCodeChange?.(initialCode);
     setStdout("");
     setStderr("");
     setExecMs(null);
@@ -71,7 +74,10 @@ export function PythonEditor({
         <div className="flex items-center gap-2">
           {solutionCode && (
             <button
-              onClick={() => setCode(solutionCode)}
+              onClick={() => {
+                setCode(solutionCode);
+                onCodeChange?.(solutionCode);
+              }}
               className="rounded-lg border border-slate-700 px-2.5 py-1 text-[11px] font-medium text-slate-300 hover:bg-slate-800"
             >
               Show Solution
@@ -105,7 +111,10 @@ export function PythonEditor({
         </div>
         <textarea
           value={code}
-          onChange={(e) => setCode(e.target.value)}
+          onChange={(e) => {
+            setCode(e.target.value);
+            onCodeChange?.(e.target.value);
+          }}
           spellCheck={false}
           rows={Math.max(6, Math.min(18, lines.length + 1))}
           aria-label="Python code editor"

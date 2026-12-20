@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge, DifficultyBadge } from "@/components/ui/primitives";
+import { PythonEditor } from "@/components/playground/PythonEditor";
 import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
 import { BOSS_BATTLES } from "@/data/gamification";
 import { getQuestionsByIds } from "@/data/quizzes";
@@ -14,6 +15,7 @@ export default function ChallengesPage() {
   const [active, setActive] = useState<BossBattle | null>(null);
   const [timeLeft, setTimeLeft] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [codePassed, setCodePassed] = useState(false);
   const [finished, setFinished] = useState<{ score: number; total: number } | null>(null);
 
   useEffect(() => {
@@ -31,6 +33,7 @@ export default function ChallengesPage() {
     setActive(battle);
     setTimeLeft(battle.durationSeconds);
     setAnswers({});
+    setCodePassed(false);
     setFinished(null);
   };
 
@@ -43,8 +46,11 @@ export default function ChallengesPage() {
         score += 1;
       }
     });
-    setFinished({ score, total: qs.length });
-    if (score >= Math.ceil(qs.length * 0.6)) {
+    const hasCodeRound = Boolean(battle.challengeCode);
+    const total = qs.length + (hasCodeRound ? 1 : 0);
+    const finalScore = score + (hasCodeRound && codePassed ? 1 : 0);
+    setFinished({ score: finalScore, total });
+    if (finalScore >= Math.ceil(total * 0.6)) {
       completeBossBattle(battle.id, battle.xpReward, battle.title);
     }
   };
@@ -131,8 +137,8 @@ export default function ChallengesPage() {
                         onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: opt }))}
                         className={`rounded-xl border px-3 py-2 text-left text-xs transition ${
                           answers[q.id] === opt
-                            ? "border-violet-500 bg-[var(--accent-soft)] text-white"
-                            : "border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+                            ? "border-[var(--text-primary)] bg-[var(--sage)] font-semibold text-[var(--sage-ink)]"
+                            : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
                         }`}
                       >
                         {opt}
@@ -158,11 +164,32 @@ export default function ChallengesPage() {
               </div>
             ))}
 
+            {active.challengeCode && (
+              <div className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-bold text-[var(--text-primary)]">
+                    Bonus Coding Round: {active.challengeCode.title}
+                  </p>
+                  {codePassed && <Badge variant="emerald">Code Passed</Badge>}
+                </div>
+                <p className="text-xs text-[var(--text-secondary)]">
+                  {active.challengeCode.instructions}
+                </p>
+                <PythonEditor
+                  key={active.id}
+                  initialCode={active.challengeCode.starterCode}
+                  expectedOutput={active.challengeCode.expectedOutput}
+                  onSuccess={() => setCodePassed(true)}
+                  title={`boss_${active.id}.py`}
+                />
+              </div>
+            )}
+
             {finished ? (
-              <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-[var(--text-primary)]/30 bg-[var(--sage)]/60 p-4">
                 <div className="flex items-center gap-3">
                   {finished.score >= Math.ceil(finished.total * 0.6) ? (
-                    <Trophy className="h-6 w-6 text-amber-300" />
+                    <Trophy className="h-6 w-6 text-[var(--accent)]" />
                   ) : (
                     <CheckCircle2 className="h-6 w-6 text-[var(--accent-text)]" />
                   )}

@@ -103,7 +103,7 @@ export default function LessonStudioPage() {
         <EmptyState
           icon={<BookOpen className="h-6 w-6" />}
           title="Lesson not found"
-          description="This lesson could not be located. Browse all 20 worlds instead."
+          description={`This lesson could not be located. Browse all ${WORLDS.length} worlds instead.`}
           action={
             <Link href="/learn" className="cv-btn-primary px-5 py-2.5 text-sm">
               Browse Curriculum

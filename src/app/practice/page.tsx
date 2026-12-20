@@ -279,7 +279,7 @@ export default function PracticePage() {
                     key={`${line}-${i}`}
                     className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 font-mono-code text-xs"
                   >
-                    <pre className="text-cyan-200">{line}</pre>
+                    <pre className="text-[var(--text-primary)]">{line}</pre>
                     <div className="flex gap-1">
                       <button
                         onClick={() => moveLine(i, -1)}
@@ -314,8 +314,8 @@ export default function PracticePage() {
                     className={`rounded-xl border px-4 py-3 text-left text-sm font-medium transition ${
                       answer === opt
                         ? opt === current.correctAnswer
-                          ? "border-emerald-500 bg-emerald-500/15 text-emerald-200"
-                          : "border-rose-500 bg-rose-500/15 text-rose-200"
+                          ? "border-[var(--text-primary)] bg-[var(--sage)] text-[var(--sage-ink)]"
+                          : "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]"
                         : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--accent)]"
                     }`}
                   >
@@ -350,13 +350,13 @@ export default function PracticePage() {
               <div className="flex items-center gap-2 font-bold">
                 {checked.correct ? (
                   <>
-                    <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                    <span className="text-emerald-300">Correct!</span>
+                    <CheckCircle2 className="h-4 w-4 text-emerald-700" />
+                    <span className="text-[var(--text-primary)]">Correct!</span>
                   </>
                 ) : (
                   <>
-                    <XCircle className="h-4 w-4 text-rose-400" />
-                    <span className="text-rose-300">
+                    <XCircle className="h-4 w-4 text-[var(--accent)]" />
+                    <span className="text-[var(--accent-text)]">
                       Not quite — Expected:{" "}
                       {Array.isArray(current.correctAnswer)
                         ? current.correctAnswer.join(" | ")
