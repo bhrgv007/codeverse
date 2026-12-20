@@ -167,3 +167,12 @@ test("career paths cover all 10 engineering roles and link to real lessons", () 
     assert.ok(txt.includes(`id: "${id}"`), `Missing career path ${id}`);
   }
 });
+
+test("isometric icon library provides 35+ unique shapes across all domains", () => {
+  const glyph = fs.readFileSync(path.join(root, "src/components/lesson/IsometricGlyph.tsx"), "utf8");
+  const match = glyph.match(/export const ISO_SHAPES: IsoShape\[\] = \[([\s\S]*?)\];/);
+  assert.ok(match, "ISO_SHAPES array should be exported");
+  const shapes = [...match[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  assert.ok(shapes.length >= 35, `Expected 35+ isometric shapes, got ${shapes.length}`);
+  assert.equal(new Set(shapes).size, shapes.length, "All ISO_SHAPES must be unique");
+});
