@@ -137,7 +137,7 @@ export function BrandLogo({ compact = false }: { compact?: boolean }) {
             Code<span className="text-[var(--accent-text)]">Verse</span>
           </span>
           <span className="text-[10px] font-medium tracking-wider text-[var(--text-muted)] uppercase">
-            Telugu-First CS &amp; AI
+            Multilingual CS &amp; AI
           </span>
         </div>
       )}

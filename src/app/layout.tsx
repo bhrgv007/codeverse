@@ -4,7 +4,7 @@ import { CodeVerseProvider } from "@/components/providers/CodeVerseProvider";
 
 export const metadata: Metadata = {
   title: {
-    default: "CodeVerse — Learn in Telugu. Think in Code. Build in English.",
+    default: "CodeVerse — Learn Visually. Think in Code. Build AI.",
     template: "%s | CodeVerse",
   },
   icons: {
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     apple: "/icon.svg",
   },
   description:
-    "The complete Telugu-first Programming, Computer Science, Python, DSA, Software Engineering, and AI/ML learning platform. Gamified lessons, interactive Python playground, Telugu audio explanations, and AI tutor.",
+    "The interactive multilingual Programming, Computer Science, Python, DSA, System Design, Certifications & AI/ML learning platform. 37 animated isometric icons, 6 native languages, AI tutor, Arcade games, and a zero-dependency Rust core.",
   keywords: [
     "CodeVerse",
     "Learn programming in Telugu",
@@ -23,9 +23,9 @@ export const metadata: Metadata = {
     "Computer Science Telugu",
   ],
   openGraph: {
-    title: "CodeVerse — Learn in Telugu. Think in Code. Build in English.",
+    title: "CodeVerse — Learn Visually. Think in Code. Build AI.",
     description:
-      "Master Computer Science, Python, DSA, Software Engineering & AI in conversational Telugu with English technical definitions.",
+      "Master Computer Science, Python, DSA, System Design, Certifications & AI in English, Telugu, Hindi, Tamil, Kannada & Malayalam.",
     type: "website",
     locale: "en_IN",
     siteName: "CodeVerse",

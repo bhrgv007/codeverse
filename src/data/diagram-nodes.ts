@@ -11,7 +11,7 @@ export interface DiagramNodeInfo {
 export const NODE_DETAILS: Record<string, DiagramNodeInfo[]> = {
   "cpu-ram": [
     { label: "SSD Storage", stat: "512 GB · ~100k ns", telugu: "Power off అయినా files, OS, code permanently ఉండే cupboard.", english: "Non-volatile persistent storage.", example: "Photos, Python files, installed apps" },
-    { label: "RAM Memory", stat: "16 GB · ~100 ns", telugu: "ప్రస్తుతం open చేసిన apps ఉండే fast temporary working desk.", english: "Volatile primary memory for active data.", example: "Chrome tabs, running game state" },
+    { label: "RAM Memory", stat: "16 GB · ~100 ns", telugu: "ప్రస్తుతం open చేసిన apps ఉండే fast temporary working desk.", english: "Like a chef's prep counter right beside the stove — instant reach, cleared at closing.", example: "Chrome tabs, running game state" },
     { label: "CPU Brain", stat: "3.2 GHz · ~1 ns", telugu: "Instructions fetch → decode → execute చేసే core engine.", english: "Executes instructions from L1 cache & registers.", example: "25 + 17 = 42 in nanoseconds" },
   ],
   "memory-box": [
@@ -83,7 +83,7 @@ export const NODE_DETAILS: Record<string, DiagramNodeInfo[]> = {
   ],
   "amazon-scale": [
     { label: "Search Query", stat: "100M+ items", telugu: "User 'wireless earbuds' type చేస్తే full table scan (O(N)) చేయదు!", english: "Incoming multi-word product query.", example: "100M items -> 240 matched" },
-    { label: "Inverted Index", stat: "240 hits · 15ms", telugu: "Book వెనక index లాగా ప్రతి word -> product IDs Hash Map లో ready గా ఉంటుంది.", english: "Token -> posting list intersected in milliseconds.", example: "{'earbuds': [101, 205]}" },
+    { label: "Inverted Index", stat: "240 hits · 15ms", telugu: "Book వెనక index లాగా ప్రతి word -> product IDs Hash Map లో ready గా ఉంటుంది.", english: "Just like a library card catalog — jump straight to the right shelf instead of scanning every book.", example: "{'earbuds': [101, 205]}" },
     { label: "Atomic Stock Lock", stat: "1 lock · 0 bugs", telugu: "Flash sale లో 1 phone కి 10k clicks వచ్చినా `WHERE stock > 0` single winner ని pick చేస్తుంది.", english: "Conditional atomic update prevents race conditions.", example: "stock = 1 -> 1 winner, 9,999 Sold Out" },
     { label: "Idempotent + Queue", stat: "async safe", telugu: "Retry అయినా double charge అవ్వదు; email/shipping background queue లో run అవుతాయి.", english: "Idempotency keys guard payments; queues decouple fulfillment.", example: "SQS -> Warehouse -> SMS" },
   ],
@@ -118,7 +118,7 @@ export const NODE_DETAILS: Record<string, DiagramNodeInfo[]> = {
   ],
   "system-design": [
     { label: "Users", stat: "100k+ req/s", telugu: "Web & mobile traffic incoming.", english: "Global client requests.", example: "Mobile app, Browser" },
-    { label: "Load Balancer", stat: "429 guard", telugu: "Traffic split చేసి abusive bursts block చేస్తుంది.", english: "Routes traffic & enforces rate limits.", example: "Nginx / Cloudflare" },
+    { label: "Load Balancer", stat: "429 guard", telugu: "Traffic split చేసి abusive bursts block చేస్తుంది.", english: "Like cricket stadium turnstiles spreading 80,000 fans evenly across gates and blocking ticketless rushes.", example: "Nginx / Cloudflare" },
     { label: "API Servers", stat: "stateless × N", telugu: "Auto-scale అవుతూ logic execute చేస్తాయి.", english: "Horizontally scalable compute.", example: "Node / FastAPI pods" },
     { label: "Redis Cache", stat: "~2 ms HIT", telugu: "Hot queries ని fast memory లో serve చేస్తుంది.", english: "In-memory cache with TTL expiry.", example: "Top 100 products" },
     { label: "Postgres + Queue", stat: "ACID + async", telugu: "Persistent data + background job queue.", english: "Durable store & decoupled workers.", example: "Orders DB + Kafka/SQS" },
@@ -127,7 +127,7 @@ export const NODE_DETAILS: Record<string, DiagramNodeInfo[]> = {
     { label: "User Query", stat: "raw prompt", telugu: "User అడిగిన Telugu / English question.", english: "Incoming natural-language query.", example: "'Explain RAM in Telugu'" },
     { label: "Embed Vector", stat: "768–1536 dims", telugu: "Question meaning ని numbers array గా మారుస్తుంది.", english: "Dense semantic representation.", example: "[0.12, -0.44, 0.91, ...]" },
     { label: "Vector DB", stat: "top-k = 3", telugu: "Meaning తో similar chunks retrieve చేస్తుంది.", english: "Nearest-neighbor similarity search.", example: "Matches Lesson 1 chunk" },
-    { label: "LLM + Context", stat: "grounded", telugu: "Retrieved chunks తో accurate answer రాస్తుంది.", english: "Minimizes hallucinations with citations.", example: "Cited, accurate reply" },
+    { label: "LLM + Context", stat: "grounded", telugu: "Retrieved chunks తో accurate answer రాస్తుంది.", english: "Like Sherlock Holmes verifying clues before deducing — grounded facts prevent confident guesses.", example: "Cited, accurate reply" },
   ],
 };
 

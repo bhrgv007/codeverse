@@ -148,7 +148,7 @@ export async function POST(req: NextRequest) {
         level,
         extraHeaders: {
           "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL || "https://codeverse-telugu.vercel.app",
-          "X-Title": "CodeVerse Telugu",
+          "X-Title": "CodeVerse",
         },
       });
       if (reply) {

@@ -1,4 +1,5 @@
 pub mod algorithms;
+pub mod certs;
 pub mod rag;
 pub mod rate_limit;
 pub mod sandbox;

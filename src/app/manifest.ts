@@ -2,10 +2,10 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "CodeVerse — Telugu-First CS & AI",
+    name: "CodeVerse — Multilingual CS & AI",
     short_name: "CodeVerse",
     description:
-      "Learn in Telugu. Think in Code. Build in English. 23 Worlds covering Python, DSA, System Design, Netflix/Amazon/Facebook Teardowns, Google ADK, and AI Engineering.",
+      "Learn Visually. Think in Code. Build AI. 23 Worlds, 37 animated isometric icons, AI Certifications Hub, 4 Arcade games, 6 native languages & zero-dependency Rust core.",
     start_url: "/dashboard",
     display: "standalone",
     background_color: "#f4ebe0",

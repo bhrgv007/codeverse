@@ -5,6 +5,7 @@ use std::thread;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use crate::algorithms::binary_search_trace;
+use crate::certs::score_exam;
 use crate::rag::RagStore;
 use crate::rate_limit::TokenBucket;
 use crate::sandbox::evaluate_subset;
@@ -93,6 +94,30 @@ pub fn handle_request(method: &str, path: &str, body: &str, state: &Arc<AppState
         return (
             "200 OK",
             r#"{"ok":true,"service":"codeverse-core","runtime":"rust-std"}"#.to_string(),
+        );
+    }
+
+    if method == "GET" && route == "/v1/manifest" {
+        return (
+            "200 OK",
+            r#"{"service":"codeverse-core","runtime":"rust-std","mcpReady":true,"rattleCompatible":true,"tools":["/v1/rag","/v1/search","/v1/algo/binary-search","/v1/srs","/v1/rate-limit","/v1/sandbox","/v1/certs/score"]}"#.to_string(),
+        );
+    }
+
+    if method == "GET" && route == "/v1/certs/score" {
+        let correct: usize = extract_query_param(path, "correct")
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(0);
+        let total: usize = extract_query_param(path, "total")
+            .and_then(|v| v.parse().ok())
+            .unwrap_or(1);
+        let r = score_exam(correct, total);
+        return (
+            "200 OK",
+            format!(
+                r#"{{"correct":{},"total":{},"accuracyPct":{},"xpAwarded":{},"examReady":{},"band":"{}"}}"#,
+                r.correct, r.total, r.accuracy_pct, r.xp_awarded, r.exam_ready, r.band
+            ),
         );
     }
 

@@ -80,6 +80,47 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+@keyframes cv-iso-float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes cv-iso-dash {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes cv-iso-pulse {
+  0%, 100% { opacity: 0.35; transform: scale(1); }
+  50% { opacity: 0.1; transform: scale(1.22); }
+}
+
+.cv-iso-float {
+  animation: cv-iso-float 2.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.cv-iso-dash {
+  stroke-dasharray: 8 4;
+  animation: cv-iso-dash 1.2s linear infinite;
+}
+
+.cv-iso-pulse {
+  animation: cv-iso-pulse 2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cv-iso-float,
+  .cv-iso-dash,
+  .cv-iso-pulse {
+    animation: none;
+  }
+}
+}
+
 body {
   font-family: var(--font-inter), var(--font-telugu), system-ui, -apple-system, sans-serif;
 }

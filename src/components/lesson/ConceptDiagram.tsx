@@ -107,10 +107,11 @@ export function ConceptDiagram({
                     y1={a.y}
                     x2={b.x}
                     y2={b.y}
-                    stroke="#1d1b18"
-                    strokeWidth={reached ? 2.6 : 2}
+                    stroke={reached ? "#3a8f4d" : "#1d1b18"}
+                    strokeWidth={reached ? 2.8 : 2}
                     strokeDasharray={reached ? undefined : "6 5"}
                     strokeOpacity={reached ? 0.95 : 0.45}
+                    className={reached ? "cv-iso-dash" : undefined}
                   />
                   {/* Moving / resting status dot */}
                   <circle
@@ -154,12 +155,27 @@ export function ConceptDiagram({
                   className="cursor-pointer"
                   style={{ opacity: isReached ? 1 : 0.56 }}
                 >
+                  {/* Subtle pulse ring behind active node */}
+                  {isActive && (
+                    <circle
+                      cx="0"
+                      cy="0"
+                      r="34"
+                      fill="#cfe3b2"
+                      stroke="#3a8f4d"
+                      strokeWidth="1.5"
+                      className="cv-iso-pulse"
+                    />
+                  )}
+
                   {/* Hard offset shadow under isometric icon */}
                   <ellipse cx="2" cy="24" rx="28" ry="9" fill="#1d1b18" fillOpacity={isActive ? 0.22 : 0.1} />
 
-                  {/* Dynamic Isometric Icon */}
-                  <g transform={isActive ? "scale(1.1)" : "scale(1)"}>
-                    <IsometricGlyph shape={shape} colorIndex={i} isActive={isActive} />
+                  {/* Dynamic Isometric Icon (gently floats when active) */}
+                  <g className={isActive ? "cv-iso-float" : undefined}>
+                    <g transform={isActive ? "scale(1.1)" : "scale(1)"}>
+                      <IsometricGlyph shape={shape} colorIndex={i} isActive={isActive} />
+                    </g>
                   </g>
 
                   {/* Tiny step badge circle on top-right corner */}

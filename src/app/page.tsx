@@ -191,12 +191,12 @@ print(f"{student_name} earned {xp} XP")`}</code>
           {[
             {
               icon: Clapperboard,
-              title: "60-Second Telugu Concept Reels",
-              desc: "Scroll through punchy micro-lessons: Hook, everyday Telugu analogy, 3-line code snippet, and interview one-liner.",
+              title: "60-Second Multilingual Concept Reels",
+              desc: "Scroll through punchy micro-lessons in 6 native languages: Hook, famous real-world story analogy, 3-line code snippet, and interview one-liner.",
             },
             {
               icon: Headphones,
-              title: "Neural Telugu Audio Narration",
+              title: "Neural Reel-Style Audio Narration",
               desc: "Powered by Microsoft Edge TTS (`te-IN-ShrutiNeural` & `MohanNeural`) with 0.75x–1.5x speed, live paragraph highlighting, and text-only fallback.",
             },
             {
@@ -206,8 +206,8 @@ print(f"{student_name} earned {xp} XP")`}</code>
             },
             {
               icon: Bot,
-              title: "AI Telugu Teacher",
-              desc: "Ask doubts in plain English or Telugu, get line-by-line code walkthroughs, hints before answers, and mock interview practice.",
+              title: "Multilingual AI Teacher",
+              desc: "Ask doubts in English, Telugu, Hindi, Tamil, Kannada, or Malayalam — get line-by-line code walkthroughs, hints before answers, and mock interview practice.",
             },
             {
               icon: BookMarked,
@@ -297,7 +297,7 @@ print(f"{student_name} earned {xp} XP")`}</code>
         <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 sm:flex-row sm:items-center sm:p-10">
           <div>
             <h2 className="text-xl font-bold tracking-[-0.02em] sm:text-2xl">
-              Start your first Telugu lesson today
+              Start your first interactive lesson today
             </h2>
             <p className="mt-1.5 max-w-lg text-sm text-[var(--text-secondary)]">
               No setup required. Explore the dashboard, watch 60-second Concept Reels, and run Python right in your browser.
