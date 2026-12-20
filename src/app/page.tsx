@@ -68,45 +68,51 @@ export default function HomePage() {
       <section className="mx-auto max-w-6xl px-4 pt-16 pb-20 sm:px-6 sm:pt-24">
         <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-6">
-            <h1 className="text-4xl font-bold leading-[1.08] tracking-[-0.035em] sm:text-5xl lg:text-[3.5rem]">
-              Learn in Telugu.
+            <h1 className="cv-spring-in text-4xl font-bold leading-[1.08] tracking-[-0.035em] sm:text-5xl lg:text-[3.5rem]">
+              English-First UI.
               <br />
-              Think in Code.
+              Native <span className="text-[var(--accent-text)]">Explanations</span>.
               <br />
-              Build in <span className="text-[var(--accent-text)]">English</span>.
+              Built to Ship.
             </h1>
 
             <p className="mt-6 max-w-xl text-base leading-relaxed text-[var(--text-secondary)]">
-              CodeVerse is a structured Computer Science, Python, DSA, and AI Engineering school
-              built for Telugu speakers. Every concept opens with plain conversational Telugu and an
-              everyday analogy — while keeping code, UI, and interview definitions in crisp English.
+              CodeVerse is a visual Computer Science, Python, DSA, System Design, and Agentic AI
+              fieldbook. Switch explanations between English, full conversational Telugu (with audio),
+              and dynamic Indian languages — backed by 23 worlds, 10 career paths, 34 real-world
+              blueprints, interactive simulators, and a retro learning arcade.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
               <Link
                 href="/dashboard"
-                className="cv-btn-primary inline-flex items-center gap-2 px-5 py-3 text-sm"
+                className="cv-btn-primary cv-press inline-flex items-center gap-2 px-5 py-3 text-sm"
               >
                 Start learning free <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
-                href="/reels"
-                className="inline-flex items-center gap-2 rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 py-3 text-sm font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-surface-hover)]"
+                href="/arcade"
+                className="cv-press inline-flex items-center gap-2 rounded-[10px] border border-[var(--text-primary)] bg-[var(--accent-soft)] px-5 py-3 text-sm font-semibold text-[var(--accent-text)] transition hover:brightness-95"
               >
-                <Clapperboard className="h-4 w-4 text-[var(--text-secondary)]" />
-                Watch 60s Reels
+                Play ByteRunner Arcade
+              </Link>
+              <Link
+                href="/paths"
+                className="cv-press inline-flex items-center gap-2 rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 py-3 text-sm font-medium text-[var(--text-primary)] transition hover:bg-[var(--bg-surface-hover)]"
+              >
+                10 Career Paths
               </Link>
             </div>
 
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-[var(--border-subtle)] pt-5 text-xs text-[var(--text-muted)]">
               <span className="inline-flex items-center gap-1.5">
-                <Check className="h-3.5 w-3.5 text-emerald-700" /> 10 Core Worlds + 13 Advanced &amp; Teardowns
+                <Check className="h-3.5 w-3.5 text-[var(--status-ok)]" /> 23 Worlds · 50+ Interactive Lessons
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="h-3.5 w-3.5 text-[var(--status-ok)]" /> Neural Telugu Voiceover
+                <Check className="h-3.5 w-3.5 text-[var(--status-ok)]" /> 10 Career Paths · 34 Blueprints
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="h-3.5 w-3.5 text-[var(--status-ok)]" /> Safe Browser Python Sandbox
+                <Check className="h-3.5 w-3.5 text-[var(--status-ok)]" /> Live Rust Core + Multi-Language
               </span>
             </div>
           </div>

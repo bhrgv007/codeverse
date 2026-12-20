@@ -31,6 +31,7 @@ import {
   Clapperboard,
   Briefcase,
   Compass,
+  Gamepad2,
 } from "lucide-react";
 import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
 import { BrandLogo, ProgressBar } from "@/components/ui/primitives";
@@ -44,6 +45,7 @@ const NAV_ITEMS = [
   { href: "/paths", label: "Career Paths", icon: Briefcase },
   { href: "/learn", label: "Learn Worlds", icon: Map },
   { href: "/examples", label: "Real-World Lab", icon: Compass },
+  { href: "/arcade", label: "Code Arcade", icon: Gamepad2 },
   { href: "/reels", label: "Concept Reels", icon: Clapperboard },
   { href: "/practice", label: "Practice", icon: Target },
   { href: "/interviews", label: "Mock Interviews", icon: Briefcase },

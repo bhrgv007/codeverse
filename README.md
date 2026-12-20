@@ -78,6 +78,10 @@
 - 🎯 **Practice Arena & Weak-Spot Drill (`/practice`):** 8 question formats + one-click **Drill Weak Spots (5 Qs)** + dynamic AI question generator.
 - ⚔️ **Boss Battles (`/challenges`):** Timed assessments including interactive **Bonus Coding Rounds**.
 - 🛠️ **E2E Project Guides (`/projects`):** 11 practical projects (3 capstones) with from-scratch CLI setup, folder trees, 4-phase Telugu build plans, copyable starter code, interactive **Testing & Stretch Checklists**, and **100% free open-source resources**.
+- 💼 **10 Role-Based Career Paths (`/paths`):** AI Engineering, ML Engineering, MLOps & LLM Serving, DevOps & Cloud, Full-Stack, Backend & System Design, Data Engineering, Agentic AI, Cybersecurity & AppSec, and Platform / SRE — each with live progress, *"What You Own Every Week"*, portfolio proof, and free resources.
+- 🕹️ **CodeVerse Arcade (`/arcade`):** Playable Mario-style **ByteRunner** (jump over bugs, collect XP coins, **revive by answering real CS/AI quizzes!**) and **AlgoDash** (Binary Search `O(log n)` speed challenge).
+- 🌐 **English-First + Dynamic Multi-Language Switcher (`/api/translate`):** Clean English UI by default, full native **Telugu (`TE`)** explanations + neural audio narration, and dynamic AI-powered translation into **Hindi (`HI`), Tamil (`TA`), Kannada (`KN`), and Malayalam (`ML`)** via open-source `Ollama → OpenRouter`.
+- 🤖 **Latest AI & Agentic Micro-Lessons (50+ Lessons):** Prompt Engineering Shortcuts, ReAct Tool Calling, Token Optimization & Prompt Caching, Efficient Models (Quantization / LoRA / Distillation), Super Agents / Plugins / Skills / MCP, Build Your Own vLLM, Debugging Neural Networks, HITL Propose-Then-Commit, OWASP Top 3, ETL vs ELT & Kafka, LLM Evals, and Uber H3/Surge Pricing.
 
 ---
 
