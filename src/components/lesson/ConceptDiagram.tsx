@@ -7,14 +7,7 @@ import type { SupportedTeachingLocale } from "@/lib/locales";
 import { getNodesForType } from "@/data/diagram-nodes";
 import { DiagramSimulators } from "@/components/lesson/DiagramSimulators";
 import { getUIStrings } from "@/lib/i18n";
-
-const NODE_COLORS = [
-  { top: "#c5bbea", left: "#9d90d6", right: "#7f72be" }, // lavender
-  { top: "#e5f0d4", left: "#cfe3b2", right: "#adc986" }, // sage
-  { top: "#f0b092", left: "#d0683a", right: "#b05025" }, // terracotta
-  { top: "#d8ece6", left: "#b8dfd4", right: "#94c4b6" }, // mint
-  { top: "#faf4ec", left: "#ebe0d1", right: "#d3c4ae" }, // cream
-];
+import { inferIsoShape, IsometricGlyph } from "@/components/lesson/IsometricGlyph";
 
 // Coordinates on a 560x270 isometric stage for up to 5 nodes
 const ISO_POSITIONS = [
@@ -145,13 +138,13 @@ export function ConceptDiagram({
               );
             })}
 
-            {/* Isometric Nodes */}
+            {/* Isometric Nodes (dynamic shape per concept: user, db, catalog, pipeline, webpage, network, signal, shield...) */}
             {nodes.map((node, i) => {
               const pos = ISO_POSITIONS[i];
-              const col = NODE_COLORS[i % NODE_COLORS.length];
               const isActive = i === clampedStep;
               const isReached = i <= clampedStep;
-              const shortLabel = node.label.length > 15 ? `${node.label.slice(0, 14)}…` : node.label;
+              const shape = inferIsoShape(node.label, node.example);
+              const shortLabel = node.label.length > 16 ? `${node.label.slice(0, 15)}…` : node.label;
 
               return (
                 <g
@@ -159,70 +152,49 @@ export function ConceptDiagram({
                   transform={`translate(${pos.x}, ${pos.y})`}
                   onClick={() => onSelectStep?.(i)}
                   className="cursor-pointer"
-                  style={{ opacity: isReached ? 1 : 0.52 }}
+                  style={{ opacity: isReached ? 1 : 0.56 }}
                 >
-                  {/* Hard offset shadow under isometric cube */}
-                  <ellipse cx="3" cy="22" rx="30" ry="10" fill="#1d1b18" fillOpacity={isActive ? 0.22 : 0.1} />
+                  {/* Hard offset shadow under isometric icon */}
+                  <ellipse cx="2" cy="24" rx="28" ry="9" fill="#1d1b18" fillOpacity={isActive ? 0.22 : 0.1} />
 
-                  {/* Isometric Cube */}
-                  <g transform={isActive ? "scale(1.09)" : "scale(1)"}>
-                    {/* Top face */}
-                    <polygon
-                      points="0,-24 30,-9 0,6 -30,-9"
-                      fill={col.top}
-                      stroke="#1d1b18"
-                      strokeWidth={isActive ? 2.4 : 1.8}
-                      strokeLinejoin="round"
-                    />
-                    {/* Left face */}
-                    <polygon
-                      points="-30,-9 0,6 0,24 -30,9"
-                      fill={col.left}
-                      stroke="#1d1b18"
-                      strokeWidth={isActive ? 2.4 : 1.8}
-                      strokeLinejoin="round"
-                    />
-                    {/* Right face */}
-                    <polygon
-                      points="0,6 30,-9 30,9 0,24"
-                      fill={col.right}
-                      stroke="#1d1b18"
-                      strokeWidth={isActive ? 2.4 : 1.8}
-                      strokeLinejoin="round"
-                    />
-                    {/* Inner grid ticks on top face (like MLCrunch catalog box) */}
-                    <line x1="-15" y1="-16.5" x2="15" y2="-1.5" stroke="#1d1b18" strokeOpacity="0.22" strokeWidth="1.2" />
-                    <line x1="-15" y1="-1.5" x2="15" y2="-16.5" stroke="#1d1b18" strokeOpacity="0.22" strokeWidth="1.2" />
+                  {/* Dynamic Isometric Icon */}
+                  <g transform={isActive ? "scale(1.1)" : "scale(1)"}>
+                    <IsometricGlyph shape={shape} colorIndex={i} isActive={isActive} />
+                  </g>
+
+                  {/* Tiny step badge circle on top-right corner */}
+                  <g transform="translate(24, -22)">
+                    <circle cx="0" cy="0" r="8.5" fill={isActive ? "#cfe3b2" : "#fffdf9"} stroke="#1d1b18" strokeWidth="1.6" />
                     <text
                       x="0"
-                      y="-6"
+                      y="3"
                       textAnchor="middle"
-                      fontSize="9"
+                      fontSize="8"
                       fontWeight="800"
                       fill="#1d1b18"
                       fontFamily="monospace"
                     >
-                      {String(i + 1).padStart(2, "0")}
+                      {i + 1}
                     </text>
                   </g>
 
                   {/* Hard-shadow Pill Label */}
-                  <g transform="translate(0, 38)">
+                  <g transform="translate(0, 40)">
                     <rect
-                      x="-54"
-                      y="-9"
-                      width="108"
-                      height="20"
-                      rx="10"
+                      x="-56"
+                      y="-9.5"
+                      width="112"
+                      height="21"
+                      rx="10.5"
                       fill="#1d1b18"
                       transform="translate(2, 2.5)"
                     />
                     <rect
-                      x="-54"
-                      y="-9"
-                      width="108"
-                      height="20"
-                      rx="10"
+                      x="-56"
+                      y="-9.5"
+                      width="112"
+                      height="21"
+                      rx="10.5"
                       fill={isActive ? "#cfe3b2" : "#ffffff"}
                       stroke="#1d1b18"
                       strokeWidth="1.8"
