@@ -39,37 +39,38 @@ import { SearchModal } from "@/components/layout/SearchModal";
 import { cn, getLevelInfo } from "@/lib/utils";
 import { LESSONS } from "@/data/lessons";
 import { TEACHING_LOCALES, type SupportedTeachingLocale } from "@/lib/locales";
+import { getUIStrings } from "@/lib/i18n";
 
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/paths", label: "Career Paths", icon: Briefcase },
-  { href: "/learn", label: "Learn Worlds", icon: Map },
-  { href: "/examples", label: "Real-World Lab", icon: Compass },
-  { href: "/arcade", label: "Code Arcade", icon: Gamepad2 },
-  { href: "/reels", label: "Concept Reels", icon: Clapperboard },
-  { href: "/practice", label: "Practice", icon: Target },
-  { href: "/interviews", label: "Mock Interviews", icon: Briefcase },
-  { href: "/playground", label: "Playground", icon: Terminal },
-  { href: "/challenges", label: "Boss Battles", icon: Swords },
-  { href: "/revision", label: "Revision", icon: BookMarked },
-  { href: "/ai-tutor", label: "AI Tutor", icon: Bot },
-  { href: "/projects", label: "Projects", icon: FolderGit2 },
-  { href: "/leaderboard", label: "Leaderboard", icon: Trophy },
-  { href: "/achievements", label: "Achievements", icon: Award },
+  { href: "/dashboard", key: "dashboard" as const, icon: LayoutDashboard },
+  { href: "/paths", key: "paths" as const, icon: Briefcase },
+  { href: "/learn", key: "learn" as const, icon: Map },
+  { href: "/examples", key: "examples" as const, icon: Compass },
+  { href: "/arcade", key: "arcade" as const, icon: Gamepad2 },
+  { href: "/reels", key: "reels" as const, icon: Clapperboard },
+  { href: "/practice", key: "practice" as const, icon: Target },
+  { href: "/interviews", key: "interviews" as const, icon: Briefcase },
+  { href: "/playground", key: "playground" as const, icon: Terminal },
+  { href: "/challenges", key: "challenges" as const, icon: Swords },
+  { href: "/revision", key: "revision" as const, icon: BookMarked },
+  { href: "/ai-tutor", key: "aiTutor" as const, icon: Bot },
+  { href: "/projects", key: "projects" as const, icon: FolderGit2 },
+  { href: "/leaderboard", key: "leaderboard" as const, icon: Trophy },
+  { href: "/achievements", key: "achievements" as const, icon: Award },
 ];
 
 const SECONDARY_ITEMS = [
-  { href: "/profile", label: "Profile", icon: User },
-  { href: "/settings", label: "Settings", icon: Settings },
-  { href: "/admin", label: "Admin CMS", icon: ShieldCheck },
+  { href: "/profile", key: "profile" as const, icon: User },
+  { href: "/settings", key: "settings" as const, icon: Settings },
+  { href: "/admin", key: "admin" as const, icon: ShieldCheck },
 ];
 
 const MOBILE_TABS = [
-  { href: "/dashboard", label: "Home", icon: LayoutDashboard },
-  { href: "/learn", label: "Learn", icon: Map },
-  { href: "/reels", label: "Reels", icon: Clapperboard },
-  { href: "/playground", label: "Code", icon: Terminal },
-  { href: "/ai-tutor", label: "Tutor", icon: Bot },
+  { href: "/dashboard", key: "home" as const, icon: LayoutDashboard },
+  { href: "/learn", key: "learn" as const, icon: Map },
+  { href: "/reels", key: "reels" as const, icon: Clapperboard },
+  { href: "/playground", key: "code" as const, icon: Terminal },
+  { href: "/ai-tutor", key: "tutor" as const, icon: Bot },
 ];
 
 export function AppShell({
@@ -82,6 +83,7 @@ export function AppShell({
   const pathname = usePathname();
   const { user, progress, setSearchOpen, updateSettings, logout, loginDemo } = useCodeVerse();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const t = getUIStrings(progress.settings.language);
 
   const levelInfo = getLevelInfo(progress.xp);
   const completedCount = progress.completedLessonIds.length;
@@ -121,7 +123,7 @@ export function AppShell({
                 )}
               >
                 <Icon className={cn("h-4 w-4 shrink-0", active ? "text-[var(--accent-text)]" : "")} />
-                <span className="truncate">{item.label}</span>
+                <span className="truncate">{t.nav[item.key]}</span>
               </Link>
             );
           })}
@@ -142,7 +144,7 @@ export function AppShell({
                   )}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
-                  <span className="truncate">{item.label}</span>
+                  <span className="truncate">{t.nav[item.key]}</span>
                 </Link>
               );
             })}
@@ -411,7 +413,7 @@ export function AppShell({
                     )}
                   >
                     <Icon className="h-4 w-4" />
-                    <span>{item.label}</span>
+                    <span>{t.nav[item.key]}</span>
                   </Link>
                 );
               })}
@@ -438,7 +440,7 @@ export function AppShell({
               )}
             >
               <Icon className="h-4 w-4" />
-              <span>{item.label}</span>
+              <span>{t.mobile[item.key]}</span>
             </Link>
           );
         })}

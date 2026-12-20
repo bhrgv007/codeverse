@@ -329,57 +329,70 @@ export default function ArcadePage() {
               </span>
             </div>
 
-            {/* Retro Warm Paper SVG Platformer Stage */}
+            {/* Retro Warm Paper SVG Platformer Stage (Larger & Mobile-Responsive) */}
             <div
               onClick={jump}
-              className="relative cursor-pointer overflow-hidden rounded-2xl border-2 border-[var(--text-primary)] bg-[#fdf9f3] select-none"
+              onTouchStart={(e) => {
+                if (running && !reviveQuiz) {
+                  e.preventDefault();
+                  jump();
+                }
+              }}
+              className="relative w-full cursor-pointer overflow-hidden rounded-[22px] border-[2.5px] border-[#1d1b18] bg-[#fdf9f3] select-none touch-manipulation"
+              style={{ boxShadow: "4px 5px 0 #1d1b18" }}
             >
-              <svg viewBox="0 0 560 200" className="block w-full" role="img" aria-label="ByteRunner Mario-style coding game">
+              <svg
+                viewBox="0 0 560 250"
+                className="block h-auto min-h-[240px] w-full sm:min-h-[320px] lg:min-h-[360px]"
+                preserveAspectRatio="xMidYMax slice"
+                role="img"
+                aria-label="ByteRunner Mario-style coding game"
+              >
                 {/* Soft paper clouds */}
                 <g fill="#f4ebe0" stroke="#ddd3c5" strokeWidth="1.2">
-                  <rect x="60" y="26" width="66" height="18" rx="9" />
-                  <rect x="260" y="18" width="84" height="20" rx="10" />
-                  <rect x="440" y="34" width="72" height="16" rx="8" />
+                  <rect x="60" y="34" width="76" height="22" rx="11" />
+                  <rect x="255" y="22" width="96" height="24" rx="12" />
+                  <rect x="435" y="42" width="80" height="20" rx="10" />
                 </g>
 
                 {/* Rolling hills */}
-                <path d="M0 158 Q90 112 180 158 T360 158 T560 158 L560 200 L0 200 Z" fill="#efe4d5" />
+                <path d="M0 202 Q90 144 180 202 T360 202 T560 202 L560 250 L0 250 Z" fill="#efe4d5" />
                 {/* Ground */}
-                <rect x="0" y="158" width="560" height="42" fill="#cfe3b2" stroke="#1d1b18" strokeWidth="2" />
-                <line x1="0" y1="168" x2="560" y2="168" stroke="#1d1b18" strokeOpacity="0.2" strokeDasharray="10 8" />
+                <rect x="0" y="202" width="560" height="48" fill="#cfe3b2" stroke="#1d1b18" strokeWidth="2.2" />
+                <line x1="0" y1="214" x2="560" y2="214" stroke="#1d1b18" strokeOpacity="0.2" strokeDasharray="10 8" />
 
                 {/* Floating XP Coin */}
-                <g transform={`translate(${coinX}, 82)`}>
-                  <circle cx="0" cy="0" r="12" fill="#d0683a" stroke="#1d1b18" strokeWidth="2" />
-                  <text x="0" y="4" textAnchor="middle" fontSize="9" fontWeight="800" fill="#fff">
+                <g transform={`translate(${coinX}, 116)`}>
+                  <circle cx="0" cy="0" r="14" fill="#d0683a" stroke="#1d1b18" strokeWidth="2.2" />
+                  <text x="0" y="4" textAnchor="middle" fontSize="10" fontWeight="800" fill="#fff">
                     XP
                   </text>
                 </g>
 
                 {/* Bug Obstacle */}
-                <g transform={`translate(${bugX}, 130)`}>
-                  <rect x="0" y="0" width="38" height="28" rx="7" fill="#1d1b18" />
-                  <circle cx="12" cy="11" r="3" fill="#d0683a" />
-                  <circle cx="26" cy="11" r="3" fill="#d0683a" />
-                  <text x="19" y="23" textAnchor="middle" fontSize="6.5" fontWeight="700" fill="#f4ebe0">
+                <g transform={`translate(${bugX}, 172)`}>
+                  <rect x="0" y="0" width="42" height="30" rx="8" fill="#1d1b18" />
+                  <circle cx="13" cy="12" r="3.2" fill="#d0683a" />
+                  <circle cx="29" cy="12" r="3.2" fill="#d0683a" />
+                  <text x="21" y="25" textAnchor="middle" fontSize="7" fontWeight="700" fill="#f4ebe0">
                     BUG
                   </text>
-                  <text x="19" y="-6" textAnchor="middle" fontSize="8" fontWeight="700" fill="#a54820">
+                  <text x="21" y="-8" textAnchor="middle" fontSize="9.5" fontWeight="800" fill="#a54820">
                     {bugLabel}
                   </text>
                 </g>
 
                 {/* ByteRunner Character (Mario-inspired Fieldbook sprite) */}
-                <g transform={`translate(70, ${122 - playerY})`}>
+                <g transform={`translate(70, ${164 - playerY})`}>
                   {/* Cap */}
-                  <rect x="4" y="0" width="26" height="9" rx="4" fill="#d0683a" stroke="#1d1b18" strokeWidth="1.8" />
+                  <rect x="4" y="0" width="28" height="10" rx="4.5" fill="#d0683a" stroke="#1d1b18" strokeWidth="2" />
                   {/* Head */}
-                  <rect x="6" y="9" width="22" height="12" rx="4" fill="#f9f2e8" stroke="#1d1b18" strokeWidth="1.8" />
+                  <rect x="6" y="10" width="24" height="13" rx="4" fill="#f9f2e8" stroke="#1d1b18" strokeWidth="2" />
                   {/* Eye */}
-                  <circle cx="22" cy="14" r="2" fill="#1d1b18" />
+                  <circle cx="23" cy="15.5" r="2.2" fill="#1d1b18" />
                   {/* Body */}
-                  <rect x="6" y="21" width="22" height="15" rx="4" fill="#1d1b18" />
-                  <text x="17" y="32" textAnchor="middle" fontSize="7" fontWeight="800" fill="#cfe3b2">
+                  <rect x="6" y="23" width="24" height="16" rx="4" fill="#1d1b18" />
+                  <text x="18" y="34" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#cfe3b2">
                     &lt;/&gt;
                   </text>
                 </g>
@@ -433,23 +446,23 @@ export default function ArcadePage() {
                 <button
                   type="button"
                   onClick={startRunner}
-                  className="cv-btn-accent cv-press inline-flex items-center gap-1.5 px-5 py-2.5 text-xs"
+                  className="cv-btn-accent cv-press inline-flex flex-1 items-center justify-center gap-1.5 px-5 py-3 text-sm sm:flex-none"
                 >
-                  <Play className="h-3.5 w-3.5" /> Start Run
+                  <Play className="h-4 w-4" /> Start Run
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={jump}
-                  className="cv-btn-primary cv-press inline-flex items-center gap-1.5 px-6 py-2.5 text-xs"
+                  className="cv-press inline-flex flex-1 items-center justify-center gap-1.5 rounded-2xl border-2 border-[#1d1b18] bg-[#cfe3b2] px-7 py-3.5 text-sm font-extrabold text-[#1d1b18] shadow-[3px_3px_0_#1d1b18] sm:flex-none"
                 >
-                  ↑ Jump!
+                  ↑ TAP TO JUMP
                 </button>
               )}
               <button
                 type="button"
                 onClick={startRunner}
-                className="cv-press inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold"
+                className="cv-press inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-3 text-xs font-semibold"
               >
                 <RotateCcw className="h-3.5 w-3.5" /> Reset
               </button>

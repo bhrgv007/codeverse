@@ -29,6 +29,7 @@ import { WORLDS } from "@/data/worlds";
 import { getQuestionsByIds } from "@/data/quizzes";
 import { REALWORLD_EXAMPLES } from "@/data/realworld-examples";
 import { TEACHING_LOCALES, type SupportedTeachingLocale } from "@/lib/locales";
+import { getUIStrings } from "@/lib/i18n";
 
 type DeepTab = "practice" | "quiz" | "lines" | "mistakes" | "interview";
 
@@ -57,6 +58,7 @@ export default function LessonStudioPage() {
 
   const activeLang = progress.settings.language ?? "en";
   const activeLocaleMeta = TEACHING_LOCALES.find((l) => l.code === activeLang) ?? TEACHING_LOCALES[0];
+  const t = getUIStrings(activeLang);
 
   const handleTranslate = async () => {
     if (!lesson || translating || activeLang === "en" || activeLang === "te") return;
@@ -214,7 +216,7 @@ export default function LessonStudioPage() {
         href="/dashboard"
         className="mb-3 flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
       >
-        <ArrowLeft className="h-3.5 w-3.5" /> Back to Dashboard
+        <ArrowLeft className="h-3.5 w-3.5" /> {t.backToDashboard}
       </Link>
       <div className="space-y-4">
         {WORLDS.map((w) => {
@@ -299,7 +301,7 @@ export default function LessonStudioPage() {
             onClick={() => setReelOpen(true)}
             className="hidden items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono-code text-[11px] font-medium hover:bg-[var(--bg-surface-hover)] sm:inline-flex"
           >
-            <Sparkles className="h-3 w-3 text-[var(--accent-text)]" /> 60s Reel
+            <Sparkles className="h-3 w-3 text-[var(--accent-text)]" /> {t.reelBtn}
           </button>
           <button
             onClick={() => toggleBookmarkLesson(lesson.id)}
@@ -340,16 +342,19 @@ export default function LessonStudioPage() {
           <div className="grid flex-1 gap-5 p-4 sm:p-6 xl:grid-cols-12">
             {/* Center Stage: Diagram + Code + Stepper */}
             <div className="flex min-w-0 flex-col gap-4 xl:col-span-7">
+              {/* MLCrunch-Style Top Pill Badges */}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <DifficultyBadge level={lesson.level} />
-                  <Badge variant="violet">
-                    Step {step + 1} / {steps.length}
-                  </Badge>
-                  <span className="cv-stamp rounded px-2 py-0.5 text-[10px]">
-                    ~{Math.min(lesson.durationMinutes, 6)} Min Intuitive
+                  <span className="rounded-full border-2 border-[#1d1b18] bg-[#fffdf9] px-3 py-1 font-mono-code text-xs font-bold text-[#1d1b18] shadow-[2px_2px_0_#1d1b18]">
+                    {t.minBadge(Math.min(lesson.durationMinutes, 6))}
                   </span>
-                  {completed && <Badge variant="emerald">Completed</Badge>}
+                  <span className="rounded-full border-2 border-[#1d1b18] bg-[#cfe3b2] px-3 py-1 font-mono-code text-xs font-bold text-[#1d1b18] shadow-[2px_2px_0_#1d1b18]">
+                    {lesson.level}
+                  </span>
+                  <span className="rounded-full border-2 border-[#1d1b18] bg-[#d7d0f3] px-3 py-1 font-mono-code text-xs font-bold text-[#1d1b18] shadow-[2px_2px_0_#1d1b18]">
+                    {t.stepsCount(steps.length)}
+                  </span>
+                  {completed && <Badge variant="emerald">{t.completed}</Badge>}
                 </div>
                 <span className="font-mono-code text-[11px] text-[var(--text-muted)]">
                   ← / → step · ↑ / ↓ lesson
@@ -359,7 +364,7 @@ export default function LessonStudioPage() {
               {/* 5-Min Intuitive Hook (English default, native Telugu or live AI-translated language) */}
               <div className="cv-spring-in rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--accent-text)]">
-                  <span>In 1 Line · {lesson.realLifeAnalogy.title}</span>
+                  <span>{t.inOneLine} · {lesson.realLifeAnalogy.title}</span>
                   <span className="text-[var(--text-muted)]">
                     {activeLang === "te"
                       ? "Telugu + English"
@@ -384,16 +389,18 @@ export default function LessonStudioPage() {
                     disabled={translating}
                     className="cv-press mt-2 inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono-code text-[10px] font-semibold text-[var(--accent-text)] hover:bg-[var(--bg-surface-hover)] disabled:opacity-60"
                   >
-                    {translating ? "Translating..." : `Translate to ${activeLocaleMeta.nativeName}`}
+                    {translating ? t.translating : t.reExplainNative(activeLocaleMeta.nativeName)}
                   </button>
                 )}
               </div>
 
-              {/* Progressive Animated Diagram */}
+              {/* MLCrunch Isometric Diamond-Grid Diagram */}
               <ConceptDiagram
                 type={lesson.diagramType}
                 activeStep={step}
                 onSelectStep={(i) => setStep(Math.min(steps.length - 1, i))}
+                language={activeLang}
+                nativeNote={translatedSteps[step] ?? translatedText ?? undefined}
               />
 
               {/* Compact Code & Output Preview */}
@@ -410,57 +417,83 @@ export default function LessonStudioPage() {
                 </div>
               </div>
 
-              {/* Bottom Stepper Bar */}
-              <div className="cv-card flex flex-wrap items-center justify-between gap-3 p-3">
+              {/* MLCrunch-Style Numbered Step Rail */}
+              <div className="rounded-2xl border-2 border-[#c2b4a0] bg-[#f9f2e8] p-3.5 text-[#1d1b18]">
+                <div className="mb-2.5 flex items-center justify-between font-mono-code text-[10px] font-bold tracking-wider text-[#625b52] uppercase">
+                  <span>{t.inThisLesson}</span>
+                  <span>{t.stepOf(step + 1, steps.length)}</span>
+                </div>
+                <div className="flex items-center gap-2 overflow-x-auto pb-1">
+                  {steps.map((s, i) => {
+                    const done = i < step;
+                    const active = i === step;
+                    return (
+                      <button
+                        key={s.title}
+                        type="button"
+                        onClick={() => setStep(i)}
+                        title={s.title}
+                        className={`flex shrink-0 flex-col items-center gap-1 rounded-lg px-1.5 py-0.5 transition`}
+                      >
+                        <span
+                          className={`flex h-7 w-7 items-center justify-center rounded-lg border-2 font-mono-code text-xs font-extrabold ${
+                            active
+                              ? "border-[#1d1b18] bg-[#cfe3b2] text-[#1d1b18] shadow-[2px_2px_0_#1d1b18]"
+                              : done
+                                ? "border-[#1d1b18] bg-[#cfe3b2]/80 text-[#1d1b18]"
+                                : "border-[#b5a795] bg-[#fffdf9] text-[#625b52]"
+                          }`}
+                        >
+                          {done ? "✓" : i + 1}
+                        </span>
+                        <span className="max-w-[68px] truncate text-[9px] font-semibold text-[#625b52]">
+                          {s.title}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Tactile Hard-Shadow Back / Next Bar */}
+              <div className="flex items-center gap-2.5">
                 <button
                   onClick={() => setStep((s) => Math.max(0, s - 1))}
                   disabled={step === 0}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 font-mono-code text-xs font-semibold disabled:opacity-35"
+                  className="cv-press inline-flex items-center justify-center gap-1.5 rounded-2xl border-2 border-[#1d1b18] bg-[#fffdf9] px-5 py-3 font-mono-code text-xs font-bold text-[#1d1b18] shadow-[3px_3px_0_#1d1b18] disabled:opacity-40"
                 >
-                  <ArrowLeft className="h-3.5 w-3.5" /> Back
+                  <ArrowLeft className="h-3.5 w-3.5" /> {t.back}
                 </button>
-
-                <div className="flex flex-wrap items-center gap-1.5" aria-label="In this lesson">
-                  {steps.map((s, i) => (
-                    <button
-                      key={s.title}
-                      onClick={() => setStep(i)}
-                      title={s.title}
-                      className={`h-2.5 rounded-full transition-all ${
-                        i === step
-                          ? "w-7 border border-[var(--text-primary)] bg-[var(--accent)]"
-                          : i < step
-                            ? "w-2.5 bg-[#8eb060]"
-                            : "w-2.5 bg-[var(--border-strong)]"
-                      }`}
-                      aria-label={`Step ${i + 1}: ${s.title}`}
-                    />
-                  ))}
-                </div>
 
                 {!isLastStep ? (
                   <button
                     onClick={() => setStep((s) => Math.min(steps.length - 1, s + 1))}
-                    className="cv-btn-primary inline-flex items-center gap-1.5 px-4 py-2 font-mono-code text-xs"
+                    className="cv-press inline-flex flex-1 items-center justify-between gap-2 rounded-2xl border-2 border-[#1d1b18] bg-[#cfe3b2] px-5 py-3 font-mono-code text-xs font-extrabold text-[#1d1b18] shadow-[3px_4px_0_#1d1b18]"
                   >
-                    Next <ArrowRight className="h-3.5 w-3.5" />
+                    <span className="truncate">
+                      {t.next}: {steps[step + 1]?.title ?? ""}
+                    </span>
+                    <ArrowRight className="h-4 w-4 shrink-0" />
                   </button>
                 ) : !completed ? (
                   <button
                     onClick={() => completeLesson(lesson.id, lesson.xpReward, lesson.title)}
-                    className="cv-btn-accent inline-flex items-center gap-1.5 px-4 py-2 font-mono-code text-xs"
+                    className="cv-press inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border-2 border-[#1d1b18] bg-[#d0683a] px-5 py-3 font-mono-code text-xs font-extrabold text-white shadow-[3px_4px_0_#1d1b18]"
                   >
-                    Complete (+{lesson.xpReward} XP)
+                    {t.complete} (+{lesson.xpReward} XP)
                   </button>
                 ) : nextLesson ? (
                   <Link
                     href={`/lesson/${nextLesson.id}`}
-                    className="cv-btn-primary inline-flex items-center gap-1.5 px-4 py-2 font-mono-code text-xs"
+                    className="cv-press inline-flex flex-1 items-center justify-between gap-2 rounded-2xl border-2 border-[#1d1b18] bg-[#cfe3b2] px-5 py-3 font-mono-code text-xs font-extrabold text-[#1d1b18] shadow-[3px_4px_0_#1d1b18]"
                   >
-                    Next Lesson <ArrowRight className="h-3.5 w-3.5" />
+                    <span>{t.nextLesson}</span>
+                    <ArrowRight className="h-4 w-4 shrink-0" />
                   </Link>
                 ) : (
-                  <Badge variant="emerald">All Done!</Badge>
+                  <span className="inline-flex flex-1 items-center justify-center rounded-2xl border-2 border-[#1d1b18] bg-[#cfe3b2] px-5 py-3 font-mono-code text-xs font-extrabold text-[#1d1b18]">
+                    {t.allDone}
+                  </span>
                 )}
               </div>
             </div>
@@ -509,7 +542,7 @@ export default function LessonStudioPage() {
 
                   <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--sage)]/30 p-3.5">
                     <p className="font-mono-code text-[10px] font-bold text-[var(--text-primary)] uppercase">
-                      Takeaway
+                      {t.takeaway}
                     </p>
                     <p className={`mt-1 text-xs leading-relaxed text-[var(--text-primary)] ${activeLang === "te" ? "font-telugu" : ""}`}>
                       {activeLang === "te"
