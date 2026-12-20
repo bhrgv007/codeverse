@@ -186,7 +186,7 @@ export function AppShell({
       {/* Main Column */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top Navigation */}
-        <header className="sticky top-0 z-40 flex h-16 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)]/85 px-4 backdrop-blur-md sm:px-6">
+        <header className="cv-glass-bar sticky top-0 z-40 flex h-16 items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-3 sm:gap-3 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               onClick={() => setMobileMenuOpen(true)}
@@ -221,7 +221,7 @@ export function AppShell({
               }
               aria-label="Content language"
               title="Switch explanation language (UI stays English)"
-              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1.5 font-mono-code text-[11px] font-semibold text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
+              className="max-w-[82px] truncate rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-1.5 font-mono-code text-[11px] font-semibold text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none sm:max-w-none sm:px-2"
             >
               {TEACHING_LOCALES.map((loc) => (
                 <option key={loc.code} value={loc.code}>

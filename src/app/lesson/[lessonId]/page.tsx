@@ -51,6 +51,36 @@ export default function LessonStudioPage() {
   const [deepTab, setDeepTab] = useState<DeepTab>("practice");
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
   const [submittedQuiz, setSubmittedQuiz] = useState<Record<string, boolean>>({});
+  const [translatedText, setTranslatedText] = useState<string | null>(null);
+  const [translating, setTranslating] = useState(false);
+
+  const activeLang = progress.settings.language ?? "en";
+  const activeLocaleMeta = TEACHING_LOCALES.find((l) => l.code === activeLang) ?? TEACHING_LOCALES[0];
+
+  useEffect(() => {
+    setTranslatedText(null);
+  }, [activeLang, lesson?.id]);
+
+  const handleTranslate = async () => {
+    if (!lesson || translating || activeLang === "en" || activeLang === "te") return;
+    setTranslating(true);
+    try {
+      const res = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: lesson.englishDefinition,
+          targetLanguage: activeLocaleMeta.name,
+        }),
+      });
+      const data = await res.json();
+      setTranslatedText(data.translated ?? data.message ?? "Translation unavailable right now.");
+    } catch {
+      setTranslatedText("Network error while translating.");
+    } finally {
+      setTranslating(false);
+    }
+  };
 
   // Build concise MLCrunch-style step cards from the lesson's Telugu explanations & analogy
   const steps = useMemo(() => {
@@ -184,7 +214,7 @@ export default function LessonStudioPage() {
   return (
     <div className="flex min-h-screen flex-col bg-[var(--bg-base)] text-[var(--text-primary)]">
       {/* Compact Studio Header */}
-      <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 sm:px-5">
+      <header className="cv-glass-bar sticky top-0 z-40 flex h-14 items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-3 sm:gap-3 sm:px-5">
         <div className="flex min-w-0 items-center gap-2.5">
           <button
             onClick={() => setTreeOpen(true)}
@@ -211,7 +241,7 @@ export default function LessonStudioPage() {
               updateSettings({ language: e.target.value as SupportedTeachingLocale })
             }
             aria-label="Lesson explanation language"
-            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-1.5 font-mono-code text-[11px] font-semibold text-[var(--text-primary)]"
+            className="max-w-[78px] truncate rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-1.5 font-mono-code text-[11px] font-semibold text-[var(--text-primary)] sm:max-w-none sm:px-2"
           >
             {TEACHING_LOCALES.map((loc) => (
               <option key={loc.code} value={loc.code}>
@@ -280,27 +310,37 @@ export default function LessonStudioPage() {
                 </span>
               </div>
 
-              {/* 5-Min Intuitive Hook (English default, switches to native explanation when selected) */}
-              <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-3">
+              {/* 5-Min Intuitive Hook (English default, native Telugu or live AI-translated language) */}
+              <div className="cv-spring-in rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-3">
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--accent-text)]">
                   <span>In 1 Line · {lesson.realLifeAnalogy.title}</span>
                   <span className="text-[var(--text-muted)]">
-                    {(progress.settings.language ?? "en") === "te"
+                    {activeLang === "te"
                       ? "Telugu + English"
-                      : (progress.settings.language ?? "en") === "en"
-                        ? "English · Switch language above for Telugu"
-                        : "English core (native pack planned)"}
+                      : activeLang === "en"
+                        ? "English · Switch language above for native"
+                        : `${activeLocaleMeta.name} (Dynamic AI)`}
                   </span>
                 </div>
                 <p
                   className={`mt-1 text-sm font-medium leading-relaxed text-[var(--text-primary)] ${
-                    (progress.settings.language ?? "en") === "te" ? "font-telugu" : ""
+                    activeLang === "te" ? "font-telugu" : ""
                   }`}
                 >
-                  {(progress.settings.language ?? "en") === "te"
+                  {activeLang === "te"
                     ? lesson.memoryNotes.oneLineTelugu
-                    : lesson.englishDefinition}
+                    : translatedText ?? lesson.englishDefinition}
                 </p>
+                {activeLang !== "en" && activeLang !== "te" && (
+                  <button
+                    type="button"
+                    onClick={handleTranslate}
+                    disabled={translating}
+                    className="cv-press mt-2 inline-flex items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono-code text-[10px] font-semibold text-[var(--accent-text)] hover:bg-[var(--bg-surface-hover)] disabled:opacity-60"
+                  >
+                    {translating ? "Translating..." : `Translate to ${activeLocaleMeta.nativeName}`}
+                  </button>
+                )}
               </div>
 
               {/* Progressive Animated Diagram */}

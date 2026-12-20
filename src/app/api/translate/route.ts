@@ -1,0 +1,114 @@
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { isOllamaConfigured, isOpenRouterConfigured } from "@/lib/supabase/env";
+
+export const runtime = "nodejs";
+
+const TranslateSchema = z.object({
+  text: z.string().min(1).max(2000),
+  targetLanguage: z.enum(["Hindi", "Tamil", "Kannada", "Malayalam", "Telugu"]),
+});
+
+async function callOpenSourceTranslate(
+  url: string,
+  apiKey: string,
+  model: string,
+  text: string,
+  targetLanguage: string,
+  extraHeaders?: Record<string, string>
+): Promise<string | null> {
+  const resp = await fetch(url, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${apiKey}`,
+      ...(extraHeaders ?? {}),
+    },
+    body: JSON.stringify({
+      model,
+      temperature: 0.2,
+      max_tokens: 450,
+      messages: [
+        {
+          role: "system",
+          content: `Translate this concise technical explanation into natural conversational ${targetLanguage} (~80% ${targetLanguage}, ~20% exact English CS/AI technical terms). Keep it short, intuitive, and easy to read. Never translate code keywords.`,
+        },
+        { role: "user", content: text },
+      ],
+    }),
+  });
+  if (!resp.ok) return null;
+  const data = await resp.json();
+  return data?.choices?.[0]?.message?.content?.trim() ?? null;
+}
+
+export async function POST(req: NextRequest) {
+  const ip = req.headers.get("x-forwarded-for") ?? "local";
+  const rl = await checkRateLimit(`translate:${ip}`, 20, 60_000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: `Rate limit reached. Retry in ${rl.resetInSeconds}s.` },
+      { status: 429 }
+    );
+  }
+
+  let body: unknown;
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: "Invalid JSON body." }, { status: 400 });
+  }
+
+  const parsed = TranslateSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid translation payload." }, { status: 400 });
+  }
+
+  const { text, targetLanguage } = parsed.data;
+
+  if (isOllamaConfigured()) {
+    try {
+      const base = process.env.OLLAMA_BASE_URL!.replace(/\/$/, "");
+      const out = await callOpenSourceTranslate(
+        `${base}/v1/chat/completions`,
+        process.env.OLLAMA_API_KEY || "ollama",
+        process.env.OLLAMA_MODEL || "llama3.2",
+        text,
+        targetLanguage
+      );
+      if (out) return NextResponse.json({ translated: out, provider: "ollama", configured: true });
+    } catch {
+      // fall through
+    }
+  }
+
+  if (isOpenRouterConfigured()) {
+    try {
+      const out = await callOpenSourceTranslate(
+        "https://openrouter.ai/api/v1/chat/completions",
+        process.env.OPENROUTER_API_KEY!,
+        process.env.OPENROUTER_MODEL || "meta-llama/llama-3.3-70b-instruct:free",
+        text,
+        targetLanguage,
+        {
+          "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL || "https://codeverse-telugu.vercel.app",
+          "X-Title": "CodeVerse",
+        }
+      );
+      if (out) return NextResponse.json({ translated: out, provider: "openrouter", configured: true });
+    } catch {
+      // fall through
+    }
+  }
+
+  return NextResponse.json(
+    {
+      translated: null,
+      provider: "unconfigured",
+      configured: false,
+      message: `Live ${targetLanguage} translation requires OLLAMA_BASE_URL or OPENROUTER_API_KEY. Showing English core explanation.`,
+    },
+    { status: 503 }
+  );
+}
