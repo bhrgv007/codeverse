@@ -10,18 +10,18 @@ import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
 const TRACKS: { title: string; subtitle: string; slugs: string[] }[] = [
   {
     title: "01 · Foundations",
-    subtitle: "Computers, logic & Python basics",
-    slugs: ["fundamentals", "python-basics", "python-intermediate"],
+    subtitle: "Computers, Python & functional code",
+    slugs: ["fundamentals", "python", "functional-programming", "software-engineering"],
   },
   {
     title: "02 · Core CS & DSA",
-    subtitle: "OOP, data structures & algorithms",
-    slugs: ["oop", "data-structures", "dsa-fundamentals", "operating-systems"],
+    subtitle: "OOP, DSA, OS & CPU architecture",
+    slugs: ["oop", "dsa", "computer-architecture", "operating-systems", "concurrency"],
   },
   {
     title: "03 · Data & Systems",
-    subtitle: "SQL, networks, distributed & scale",
-    slugs: ["databases", "computer-networks", "distributed-systems", "data-engineering", "system-design-pro"],
+    subtitle: "SQL, APIs, cloud & distributed scale",
+    slugs: ["databases", "web-backend", "computer-networks", "cloud-architecture", "distributed-systems", "data-engineering", "system-design-pro"],
   },
   {
     title: "04 · Big Tech Teardowns",
@@ -30,8 +30,8 @@ const TRACKS: { title: string; subtitle: string; slugs: string[] }[] = [
   },
   {
     title: "05 · AI, RAG & Agents",
-    subtitle: "ML, LLMs, Google ADK & production",
-    slugs: ["ai-ml", "genai", "agentic-adk"],
+    subtitle: "Math, ML, LLMs & Google ADK",
+    slugs: ["math-for-ai", "ai-ml", "genai", "agentic-adk"],
   },
 ];
 

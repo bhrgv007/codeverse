@@ -174,6 +174,8 @@ export function ConceptDiagram({
   const [joinType, setJoinType] = useState<"INNER" | "LEFT" | "RIGHT">("INNER");
   const [ragTopK, setRagTopK] = useState<1 | 2 | 3>(2);
   const [attnIdx, setAttnIdx] = useState<number>(3);
+  const [memAge, setMemAge] = useState<number>(21);
+  const [listIdx, setListIdx] = useState<number>(2);
 
   const hashBuckets = {
     ravi: { slot: 2, phone: "98480-11223", collision: false },
@@ -747,6 +749,130 @@ export function ConceptDiagram({
               );
             })}
           </div>
+        </div>
+      )}
+
+      {/* Interactive SVG: Variable Memory Box */}
+      {type === "memory-box" && (
+        <div className="space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono-code text-[11px] font-bold text-[var(--text-primary)]">
+              Live RAM Box: age = {memAge}
+            </span>
+            <div className="flex gap-1.5">
+              <button
+                type="button"
+                onClick={() => setMemAge((a) => a + 1)}
+                className="rounded-md border border-[var(--text-primary)] bg-[var(--sage)] px-2.5 py-0.5 font-mono-code text-[10px] font-bold text-[var(--sage-ink)]"
+              >
+                age += 1
+              </button>
+              <button
+                type="button"
+                onClick={() => setMemAge(21)}
+                className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono-code text-[10px] text-[var(--text-secondary)]"
+              >
+                Reset
+              </button>
+            </div>
+          </div>
+          <svg viewBox="0 0 460 100" className="mx-auto w-full min-w-[280px] max-w-md" role="img" aria-label="Variable pointing to RAM memory slot">
+            <rect x="20" y="24" width="120" height="52" rx="10" fill="#f9f2e8" stroke="#1d1b18" strokeWidth="1.6" />
+            <text x="80" y="45" textAnchor="middle" fontSize="10" fill="#766d61">variable name</text>
+            <text x="80" y="64" textAnchor="middle" fontSize="14" fontWeight="700" fill="#d0683a">age</text>
+            <line x1="142" y1="50" x2="225" y2="50" stroke="#1d1b18" strokeWidth="2" />
+            <polygon points="225,44 238,50 225,56" fill="#1d1b18" />
+            <text x="186" y="42" textAnchor="middle" fontSize="9" fill="#4e473e">refers to</text>
+            <rect x="242" y="16" width="196" height="68" rx="12" fill="#cfe3b2" stroke="#1d1b18" strokeWidth="1.8" />
+            <text x="340" y="34" textAnchor="middle" fontSize="10" fill="#4e473e">RAM addr: 0x7f1a (int)</text>
+            <text x="340" y="66" textAnchor="middle" fontSize="24" fontWeight="800" fill="#1d1b18">{memAge}</text>
+          </svg>
+        </div>
+      )}
+
+      {/* Interactive SVG: CPU <-> RAM <-> SSD Data Bus */}
+      {type === "cpu-ram" && (
+        <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3.5">
+          <svg viewBox="0 0 540 112" className="mx-auto w-full min-w-[320px] max-w-lg" role="img" aria-label="SSD to RAM to CPU data flow">
+            <rect x="16" y="20" width="128" height="72" rx="12" fill={clampedStep === 0 ? "#d0683a" : "#f9f2e8"} stroke="#1d1b18" strokeWidth="1.8" />
+            <text x="80" y="48" textAnchor="middle" fontSize="12" fontWeight="700" fill={clampedStep === 0 ? "#ffffff" : "#1d1b18"}>SSD Storage</text>
+            <text x="80" y="68" textAnchor="middle" fontSize="10" fill={clampedStep === 0 ? "#fff3ec" : "#766d61"}>512 GB · ~100k ns</text>
+
+            <line x1="146" y1="56" x2="196" y2="56" stroke={clampedStep >= 1 ? "#d0683a" : "#9c9182"} strokeWidth="2.5" strokeDasharray={clampedStep >= 1 ? undefined : "4 3"} />
+            <polygon points="196,50 207,56 196,62" fill={clampedStep >= 1 ? "#d0683a" : "#9c9182"} />
+
+            <rect x="208" y="20" width="128" height="72" rx="12" fill={clampedStep === 1 ? "#d0683a" : clampedStep > 1 ? "#cfe3b2" : "#f9f2e8"} stroke="#1d1b18" strokeWidth="1.8" />
+            <text x="272" y="48" textAnchor="middle" fontSize="12" fontWeight="700" fill={clampedStep === 1 ? "#ffffff" : "#1d1b18"}>RAM Memory</text>
+            <text x="272" y="68" textAnchor="middle" fontSize="10" fill={clampedStep === 1 ? "#fff3ec" : "#4e473e"}>16 GB · ~100 ns</text>
+
+            <line x1="338" y1="56" x2="388" y2="56" stroke={clampedStep >= 2 ? "#1d1b18" : "#9c9182"} strokeWidth="2.5" strokeDasharray={clampedStep >= 2 ? undefined : "4 3"} />
+            <polygon points="388,50 399,56 388,62" fill={clampedStep >= 2 ? "#1d1b18" : "#9c9182"} />
+
+            <rect x="400" y="20" width="124" height="72" rx="12" fill={clampedStep >= 2 ? "#d0683a" : "#f9f2e8"} stroke="#1d1b18" strokeWidth="1.8" />
+            <text x="462" y="48" textAnchor="middle" fontSize="12" fontWeight="700" fill={clampedStep >= 2 ? "#ffffff" : "#1d1b18"}>CPU Core</text>
+            <text x="462" y="68" textAnchor="middle" fontSize="10" fill={clampedStep >= 2 ? "#fff3ec" : "#766d61"}>3.2 GHz · ~1 ns</text>
+          </svg>
+        </div>
+      )}
+
+      {/* Interactive Array Slot Picker */}
+      {type === "list-grid" && (
+        <div className="space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 font-mono-code text-[11px]">
+            <span className="font-bold text-[var(--text-primary)]">Click any slot: O(1) Direct Index Jump</span>
+            <span className="text-[var(--accent-text)]">
+              items[{listIdx}] → addr base + {listIdx * 8} bytes
+            </span>
+          </div>
+          <div className="flex flex-wrap justify-center gap-2 font-mono-code">
+            {["idli", "dosa", "vada", "puri", "chai"].map((val, i) => (
+              <button
+                key={val}
+                type="button"
+                onClick={() => setListIdx(i)}
+                className={`w-16 rounded-xl border p-2 text-center transition ${
+                  listIdx === i
+                    ? "border-[var(--text-primary)] bg-[var(--accent)] text-white"
+                    : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
+                }`}
+              >
+                <span className="block text-[9px] opacity-80">[{i}]</span>
+                <span className="text-xs font-bold">{val}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Interactive SVG: System Design Traffic Architecture */}
+      {type === "system-design" && (
+        <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3.5">
+          <svg viewBox="0 0 580 140" className="mx-auto w-full min-w-[340px] max-w-xl" role="img" aria-label="Scalable web architecture diagram">
+            <rect x="10" y="44" width="84" height="52" rx="10" fill={clampedStep === 0 ? "#d0683a" : "#cfe3b2"} stroke="#1d1b18" strokeWidth="1.6" />
+            <text x="52" y="68" textAnchor="middle" fontSize="11" fontWeight="700" fill={clampedStep === 0 ? "#fff" : "#1d1b18"}>Users</text>
+            <text x="52" y="84" textAnchor="middle" fontSize="9" fill={clampedStep === 0 ? "#fff3ec" : "#4e473e"}>100k req/s</text>
+
+            <line x1="96" y1="70" x2="128" y2="70" stroke="#1d1b18" strokeWidth="2" />
+            <rect x="130" y="44" width="96" height="52" rx="10" fill={clampedStep === 1 ? "#d0683a" : clampedStep > 1 ? "#cfe3b2" : "#f9f2e8"} stroke="#1d1b18" strokeWidth="1.6" />
+            <text x="178" y="68" textAnchor="middle" fontSize="10" fontWeight="700" fill={clampedStep === 1 ? "#fff" : "#1d1b18"}>Load Balancer</text>
+            <text x="178" y="84" textAnchor="middle" fontSize="9" fill={clampedStep === 1 ? "#fff3ec" : "#4e473e"}>429 guard</text>
+
+            <line x1="228" y1="70" x2="260" y2="70" stroke="#1d1b18" strokeWidth="2" />
+            <rect x="262" y="44" width="96" height="52" rx="10" fill={clampedStep === 2 ? "#d0683a" : clampedStep > 2 ? "#cfe3b2" : "#f9f2e8"} stroke="#1d1b18" strokeWidth="1.6" />
+            <text x="310" y="68" textAnchor="middle" fontSize="10" fontWeight="700" fill={clampedStep === 2 ? "#fff" : "#1d1b18"}>API Servers</text>
+            <text x="310" y="84" textAnchor="middle" fontSize="9" fill={clampedStep === 2 ? "#fff3ec" : "#4e473e"}>stateless × N</text>
+
+            <line x1="360" y1="58" x2="412" y2="34" stroke={clampedStep >= 3 ? "#d0683a" : "#9c9182"} strokeWidth="2" />
+            <line x1="360" y1="82" x2="412" y2="104" stroke={clampedStep >= 4 ? "#1d1b18" : "#9c9182"} strokeWidth="2" />
+
+            <rect x="414" y="10" width="146" height="48" rx="10" fill={clampedStep === 3 ? "#d0683a" : clampedStep > 3 ? "#cfe3b2" : "#f9f2e8"} stroke="#1d1b18" strokeWidth="1.6" />
+            <text x="487" y="32" textAnchor="middle" fontSize="10" fontWeight="700" fill={clampedStep === 3 ? "#fff" : "#1d1b18"}>Redis Cache</text>
+            <text x="487" y="48" textAnchor="middle" fontSize="9" fill={clampedStep === 3 ? "#fff3ec" : "#4e473e"}>~2 ms hot HIT</text>
+
+            <rect x="414" y="80" width="146" height="48" rx="10" fill={clampedStep >= 4 ? "#d0683a" : "#f9f2e8"} stroke="#1d1b18" strokeWidth="1.6" />
+            <text x="487" y="102" textAnchor="middle" fontSize="10" fontWeight="700" fill={clampedStep >= 4 ? "#fff" : "#1d1b18"}>Postgres + Queue</text>
+            <text x="487" y="118" textAnchor="middle" fontSize="9" fill={clampedStep >= 4 ? "#fff3ec" : "#4e473e"}>ACID + async jobs</text>
+          </svg>
         </div>
       )}
 
