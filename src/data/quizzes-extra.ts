@@ -407,4 +407,67 @@ export const EXTRA_QUIZ_QUESTIONS: QuizQuestion[] = [
       "Hexagonal grids avoid diagonal corner distortion present in square grids, giving uniform neighbor distances for radius queries and localized surge computation.",
     xp: 35,
   },
+  {
+    id: "q-aie-1",
+    lessonId: "l-aie-1",
+    worldSlug: "ai-ml",
+    topic: "Debugging Neural Networks",
+    type: "mcq",
+    difficulty: "Medium",
+    prompt: "Before running a 10-hour neural network training job, what is the fastest sanity check to catch silent bugs?",
+    options: [
+      "Overfit one tiny batch (4–8 samples) and verify loss drops near zero",
+      "Double the dataset size immediately",
+      "Skip normalization to save CPU cycles",
+      "Ignore the loss curve until training finishes",
+    ],
+    correctAnswer: "Overfit one tiny batch (4–8 samples) and verify loss drops near zero",
+    teluguExplanation:
+      "చిన్న batch (4–8 rows) పై overfit చేసి loss ~0 దగ్గరికి వస్తుందో test చేస్తే, bugs 10 seconds లోనే దొరుకుతాయి!",
+    englishExplanation:
+      "Overfitting a single small batch quickly proves model capacity, label alignment, loss computation, and gradient flow are wired correctly.",
+    xp: 35,
+  },
+  {
+    id: "q-aie-2",
+    lessonId: "l-aie-2",
+    worldSlug: "agentic-adk",
+    topic: "Agent Safety",
+    type: "mcq",
+    difficulty: "Hard",
+    prompt: "What defines the 'Propose-Then-Commit' pattern for safe human-in-the-loop AI agents?",
+    options: [
+      "Persist mutating actions as inspectable proposals and commit idempotently only after explicit approval",
+      "Let the LLM execute refunds directly and email the user afterward",
+      "Retry failed delete requests automatically in a loop",
+      "Disable all read-only search tools",
+    ],
+    correctAnswer: "Persist mutating actions as inspectable proposals and commit idempotently only after explicit approval",
+    teluguExplanation:
+      "Reads = auto; Writes = ముందు **draft proposal** save → human diff review & approve → **idempotent commit**!",
+    englishExplanation:
+      "Propose-then-commit decouples planning from irreversible execution by requiring approval of a persisted, auditable payload before committing.",
+    xp: 40,
+  },
+  {
+    id: "q-aie-3",
+    lessonId: "l-aie-3",
+    worldSlug: "genai",
+    topic: "LLM Serving & Inference",
+    type: "mcq",
+    difficulty: "Hard",
+    prompt: "Why is single-request autoregressive LLM token decoding usually memory-bandwidth bound?",
+    options: [
+      "Every generated token must stream billions of model weights from memory once",
+      "Tokenizers require massive disk writes per word",
+      "GPUs cannot perform multiplication on floats",
+      "HTTP JSON responses exceed 100 MB per token",
+    ],
+    correctAnswer: "Every generated token must stream billions of model weights from memory once",
+    teluguExplanation:
+      "ప్రతి next word కోసం model weights అన్నీ memory నుండి chip కి read అవుతాయి — అందుకే **memory bandwidth (GB/s)** main bottleneck!",
+    englishExplanation:
+      "At small batch sizes, each decode step performs relatively little compute per byte loaded, so memory bandwidth determines tokens per second.",
+    xp: 40,
+  },
 ];

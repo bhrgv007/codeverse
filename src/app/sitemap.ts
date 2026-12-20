@@ -12,6 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/login",
     "/signup",
     "/dashboard",
+    "/paths",
     "/learn",
     "/examples",
     "/reels",

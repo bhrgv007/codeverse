@@ -40,6 +40,7 @@ import { LESSONS } from "@/data/lessons";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/paths", label: "Career Paths", icon: Briefcase },
   { href: "/learn", label: "Learn Worlds", icon: Map },
   { href: "/examples", label: "Real-World Lab", icon: Compass },
   { href: "/reels", label: "Concept Reels", icon: Clapperboard },
