@@ -5,8 +5,46 @@ import Link from "next/link";
 import { PublicNavbar, PublicFooter } from "@/components/layout/PublicChrome";
 import { Badge, DifficultyBadge } from "@/components/ui/primitives";
 import { WORLDS } from "@/data/worlds";
-import { ArrowRight, Search } from "lucide-react";
+import { ArrowRight, Clock, Search, Sparkles } from "lucide-react";
 import type { Difficulty } from "@/types/codeverse";
+
+const ZERO_TO_HERO_PHASES = [
+  {
+    phase: "Phase 1 · Zero to First Program",
+    weeks: "Weeks 1–3",
+    hours: 22,
+    milestone: "Build CLI calculators, loops, and clean Python scripts from scratch.",
+    orders: [1, 2, 3],
+  },
+  {
+    phase: "Phase 2 · Core Engineering & DSA",
+    weeks: "Weeks 4–8",
+    hours: 38,
+    milestone: "Solve array, hash map, binary search & graph problems with Big-O confidence.",
+    orders: [4, 5, 6],
+  },
+  {
+    phase: "Phase 3 · Backend, Databases & System Teardowns",
+    weeks: "Weeks 9–13",
+    hours: 35,
+    milestone: "Design resilient APIs, SQL joins, Redis caches, and understand Netflix/Amazon/Facebook at scale.",
+    orders: [7, 8, 9, 21, 22, 23],
+  },
+  {
+    phase: "Phase 4 · Applied AI, RAG, LLMs & Agents",
+    weeks: "Weeks 14–19",
+    hours: 42,
+    milestone: "Ship RAG pipelines, tool-calling agents, prompt caching & structured evals.",
+    orders: [10, 11, 12, 13, 14, 15],
+  },
+  {
+    phase: "Phase 5 · Production AI, vLLM & Certifications",
+    weeks: "Weeks 20–24",
+    hours: 30,
+    milestone: "Optimize inference (PagedAttention/quantization), pass mock exam labs & deploy.",
+    orders: [16, 17, 18, 19, 20],
+  },
+];
 
 export default function CurriculumPage() {
   const [query, setQuery] = useState("");
@@ -36,8 +74,33 @@ export default function CurriculumPage() {
           CodeVerse Curriculum Roadmap
         </h1>
         <p className="mt-2 max-w-2xl text-sm text-[var(--text-secondary)]">
-          10 Core Worlds taking you from Computer Fundamentals to Generative AI Engineering, plus 13 Advanced &amp; Big Tech Teardown Worlds for deep systems mastery.
+          23 structured worlds taking you from absolute zero to production AI &amp; system design hero — <strong>~167 guided hours</strong> across 24 weeks (~7 hrs/week).
         </p>
+
+        {/* Zero-to-Hero 5-Phase Study Plan */}
+        <section className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+          {ZERO_TO_HERO_PHASES.map((p) => (
+            <div
+              key={p.phase}
+              className="flex flex-col justify-between rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-4 shadow-sm"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2 font-mono-code text-[10px] font-bold uppercase text-[var(--accent-text)]">
+                  <span>{p.weeks}</span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--accent-soft)] px-2 py-0.5">
+                    <Clock className="h-3 w-3" /> {p.hours}h
+                  </span>
+                </div>
+                <h2 className="mt-2 text-sm font-bold leading-snug text-[var(--text-primary)]">{p.phase}</h2>
+                <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">{p.milestone}</p>
+              </div>
+              <div className="mt-3 flex items-center gap-1.5 border-t border-[var(--border-subtle)] pt-2.5 font-mono-code text-[10px] font-semibold text-[var(--status-ok)]">
+                <Sparkles className="h-3 w-3" />
+                <span>{p.orders.length} worlds included</span>
+              </div>
+            </div>
+          ))}
+        </section>
 
         {/* Filters */}
         <div className="mt-8 flex flex-wrap items-center gap-3">

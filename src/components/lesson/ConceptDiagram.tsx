@@ -52,13 +52,13 @@ export function ConceptDiagram({
 
   return (
     <div className="space-y-4">
-      {/* MLCrunch-Style Tactile Isometric Diamond-Grid Card */}
+      {/* CodeVerse Interactive Isometric Stage (distinct Slate & Cobalt accent) */}
       <div
-        className="relative overflow-hidden rounded-[24px] border-[2.5px] border-[#1d1b18] bg-[#f4ebe0] p-3 text-[#1d1b18] sm:p-4"
+        className="relative overflow-hidden rounded-[22px] border-2 border-[#0f172a] bg-[#f8fafc] p-3 text-[#0f172a] sm:p-4"
         style={{
-          boxShadow: "4px 5px 0 #1d1b18",
+          boxShadow: "4px 5px 0 #3730a3",
           backgroundImage:
-            "repeating-linear-gradient(30deg, rgba(29,27,24,0.06) 0, rgba(29,27,24,0.06) 1px, transparent 1px, transparent 36px), repeating-linear-gradient(150deg, rgba(29,27,24,0.06) 0, rgba(29,27,24,0.06) 1px, transparent 1px, transparent 36px)",
+            "repeating-linear-gradient(30deg, rgba(67,56,202,0.06) 0, rgba(67,56,202,0.06) 1px, transparent 1px, transparent 36px), repeating-linear-gradient(150deg, rgba(15,118,110,0.06) 0, rgba(15,118,110,0.06) 1px, transparent 1px, transparent 36px)",
         }}
       >
         {/* Top KPI Metric Strip */}
