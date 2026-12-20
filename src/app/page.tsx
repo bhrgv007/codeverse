@@ -18,13 +18,24 @@ import {
 import { PublicNavbar, PublicFooter } from "@/components/layout/PublicChrome";
 import { WORLDS } from "@/data/worlds";
 import { DifficultyBadge } from "@/components/ui/primitives";
+import { TEACHING_LOCALES, type SupportedTeachingLocale } from "@/lib/locales";
 
-const SAMPLE_TELUGU =
-  "Variable అంటే ఒక value ని store చేసుకునే labeled container లాంటిది. Kitchen లో 'Sugar' అని label ఉన్న jar లో sugar పెట్టినట్టే, programming లో variable లో data store చేస్తాం.";
+const SAMPLES: Record<SupportedTeachingLocale, string> = {
+  en: "A variable is like a labeled jar in your kitchen. Stick 'Sugar' on the jar to store sugar—in code, a variable holds a value in memory so you can reuse or update it anytime.",
+  te: "Variable అంటే ఒక value ని store చేసుకునే labeled container లాంటిది. Kitchen లో 'Sugar' అని label ఉన్న jar లో sugar పెట్టినట్టే, programming లో variable లో data store చేస్తాం.",
+  hi: "Variable बिल्कुल kitchen के एक labeled jar जैसा है। जैसे 'Sugar' लिखे jar में चीनी रखते हैं, वैसे ही code में variable एक value को memory में safe रखता है।",
+  ta: "Variable என்பது kitchen-இல் இருக்கும் label ஒட்டிய jar போல. 'Sugar' என்று எழுதிய jar-இல் சர்க்கரை வைப்பது போல், code-இல் variable value-ஐ memory-இல் சேமிக்கும்.",
+  kn: "Variable ಅಂದರೆ kitchen ನಲ್ಲಿರುವ label ಇರುವ jar ತರ. 'Sugar' ಅಂತ ಬರೆದಿರುವ jar ನಲ್ಲಿ ಸಕ್ಕರೆ ಇಟ್ಟ ಹಾಗೆ, code ನಲ್ಲಿ variable ಒಂದು value ಅನ್ನು memory ನಲ್ಲಿ store ಮಾಡುತ್ತೆ.",
+  ml: "Variable എന്നത് kitchen-ൽ label ഒട്ടിച്ച ഒരു jar പോലെയാണ്. 'Sugar' എന്ന് എഴുതിയ jar-ൽ പഞ്ചസാര വയ്ക്കുന്നത് പോലെ, code-ൽ variable ഒരു value memory-ൽ സൂക്ഷിക്കുന്നു.",
+};
 
 export default function HomePage() {
   const coreWorlds = WORLDS.filter((w) => w.category === "core");
+  const [sampleLang, setSampleLang] = useState<SupportedTeachingLocale>("en");
   const [speaking, setSpeaking] = useState(false);
+
+  const activeLocale = TEACHING_LOCALES.find((l) => l.code === sampleLang) ?? TEACHING_LOCALES[0];
+  const sampleText = SAMPLES[sampleLang];
 
   const playSample = async () => {
     if (speaking) return;
@@ -34,8 +45,8 @@ export default function HomePage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          text: SAMPLE_TELUGU,
-          voice: "te-IN-ShrutiNeural",
+          text: sampleText,
+          voice: activeLocale.edgeVoiceFemale,
           speed: 1,
         }),
       });
@@ -120,10 +131,23 @@ export default function HomePage() {
           {/* Interactive Lesson Specimen */}
           <div className="lg:col-span-6">
             <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] shadow-2xl shadow-black/40">
-              <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-5 py-3">
-                <span className="text-xs font-medium text-[var(--text-secondary)]">
-                  Live Lesson Specimen · Variables
-                </span>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-subtle)] px-5 py-3">
+                <div className="flex flex-wrap items-center gap-1">
+                  {TEACHING_LOCALES.map((loc) => (
+                    <button
+                      key={loc.code}
+                      type="button"
+                      onClick={() => setSampleLang(loc.code)}
+                      className={`rounded-md px-2 py-0.5 font-mono-code text-[10px] font-bold transition ${
+                        sampleLang === loc.code
+                          ? "bg-[var(--accent)] text-white"
+                          : "bg-[var(--bg-surface)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                      }`}
+                    >
+                      {loc.code.toUpperCase()}
+                    </button>
+                  ))}
+                </div>
                 <button
                   onClick={playSample}
                   disabled={speaking}
@@ -134,14 +158,14 @@ export default function HomePage() {
                   ) : (
                     <Volume2 className="h-3 w-3 text-[var(--status-ok)]" />
                   )}
-                  {speaking ? "Playing..." : "Listen (Telugu)"}
+                  {speaking ? "Playing..." : `Listen (${activeLocale.name})`}
                 </button>
               </div>
 
               <div className="space-y-5 p-5 sm:p-6">
                 <div>
-                  <p className="font-telugu text-[15px] leading-relaxed text-[var(--text-primary)]">
-                    &ldquo;{SAMPLE_TELUGU}&rdquo;
+                  <p className={`text-[15px] leading-relaxed text-[var(--text-primary)] ${sampleLang === "te" ? "font-telugu" : ""}`}>
+                    &ldquo;{sampleText}&rdquo;
                   </p>
                 </div>
 

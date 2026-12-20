@@ -70,12 +70,13 @@ export function PublicFooter() {
         <div>
           <BrandLogo />
           <p className="mt-2 text-xs text-[var(--text-muted)]">
-            Learn in Telugu. Think in Code. Build in English.
+            Learn Visually. Think in Code. Build AI — English, Telugu, Hindi, Tamil, Kannada &amp; Malayalam.
           </p>
         </div>
         <div className="flex flex-wrap gap-5 text-xs text-[var(--text-secondary)]">
           <Link href="/curriculum" className="hover:text-[var(--text-primary)]">Curriculum</Link>
-          <Link href="/features" className="hover:text-[var(--text-primary)]">Features</Link>
+          <Link href="/certifications" className="hover:text-[var(--text-primary)]">Certifications</Link>
+          <Link href="/arcade" className="hover:text-[var(--text-primary)]">Arcade</Link>
           <Link href="/playground" className="hover:text-[var(--text-primary)]">Playground</Link>
           <Link href="/revision" className="hover:text-[var(--text-primary)]">Revision Center</Link>
           <Link href="/projects" className="hover:text-[var(--text-primary)]">Projects</Link>

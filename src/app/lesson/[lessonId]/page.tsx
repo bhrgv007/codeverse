@@ -606,7 +606,7 @@ export default function LessonStudioPage() {
                 [
                   ["practice", "Coding Challenge"],
                   ["quiz", `Quick Quiz (${quizItems.length})`],
-                  ["lines", "Line-by-Line Telugu"],
+                  ["lines", "Line-by-Line Breakdown"],
                   ["mistakes", "Common Mistakes"],
                   ["interview", "Interview Q&As"],
                 ] as const
@@ -629,9 +629,11 @@ export default function LessonStudioPage() {
               <div className="space-y-3">
                 <p className="text-sm font-semibold">{lesson.codingChallenge.title}</p>
                 <p className="text-xs text-[var(--text-secondary)]">{lesson.codingChallenge.instructions}</p>
-                <p className="font-telugu text-xs text-[var(--accent-text)]">
-                  Hint: {lesson.codingChallenge.teluguHint}
-                </p>
+                {activeLang === "te" && (
+                  <p className="font-telugu text-xs text-[var(--accent-text)]">
+                    Hint: {lesson.codingChallenge.teluguHint}
+                  </p>
+                )}
                 <PythonEditor
                   initialCode={lesson.codingChallenge.starterCode}
                   expectedOutput={lesson.codingChallenge.expectedOutput}
@@ -681,7 +683,9 @@ export default function LessonStudioPage() {
                       {checked && (
                         <div className="mt-3 rounded-lg bg-[var(--bg-surface)] p-3 text-xs">
                           <p className="font-bold">{isCorrect ? "Correct!" : `Answer: ${String(q.correctAnswer)}`}</p>
-                          <p className="font-telugu mt-1">{q.teluguExplanation}</p>
+                          <p className={activeLang === "te" ? "font-telugu mt-1" : "mt-1 text-[var(--text-secondary)]"}>
+                            {activeLang === "te" ? q.teluguExplanation : q.englishExplanation}
+                          </p>
                         </div>
                       )}
                     </div>
@@ -700,7 +704,9 @@ export default function LessonStudioPage() {
                       </span>
                       <code className="truncate text-[var(--accent-text)]">{lb.code}</code>
                     </div>
-                    <p className="font-telugu mt-1.5 text-xs text-[var(--text-secondary)]">{lb.telugu}</p>
+                    <p className={`mt-1.5 text-xs text-[var(--text-secondary)] ${activeLang === "te" ? "font-telugu" : ""}`}>
+                      {activeLang === "te" ? lb.telugu : `${lb.code} — step ${lb.line}`}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -719,7 +725,9 @@ export default function LessonStudioPage() {
                         ✓ {m.rightCode}
                       </div>
                     </div>
-                    <p className="font-telugu mt-2 text-xs text-[var(--text-secondary)]">{m.teluguWhy}</p>
+                    <p className={`mt-2 text-xs text-[var(--text-secondary)] ${activeLang === "te" ? "font-telugu" : ""}`}>
+                      {activeLang === "te" ? m.teluguWhy : m.title}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -731,7 +739,9 @@ export default function LessonStudioPage() {
                   <div key={iq.question} className="cv-card p-4 text-xs">
                     <p className="font-bold">Q: {iq.question}</p>
                     <p className="mt-1.5 text-[var(--text-secondary)]">A: {iq.englishAnswer}</p>
-                    <p className="font-telugu mt-1.5 text-[var(--accent-text)]">Tip: {iq.teluguTip}</p>
+                    {activeLang === "te" && (
+                      <p className="font-telugu mt-1.5 text-[var(--accent-text)]">Tip: {iq.teluguTip}</p>
+                    )}
                   </div>
                 ))}
               </div>

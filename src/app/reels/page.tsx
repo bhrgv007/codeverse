@@ -6,6 +6,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { DifficultyBadge } from "@/components/ui/primitives";
 import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
 import { LESSONS } from "@/data/lessons";
+import { TEACHING_LOCALES } from "@/lib/locales";
 import {
   Volume2,
   Loader2,
@@ -25,15 +26,21 @@ export default function ReelsFeedPage() {
 
   const lesson = LESSONS[index % LESSONS.length];
   const bookmarked = progress.bookmarkedLessonIds.includes(lesson.id);
+  const activeLang = progress.settings.language ?? "en";
+  const activeLocale = TEACHING_LOCALES.find((l) => l.code === activeLang) ?? TEACHING_LOCALES[0];
+
+  const englishReelScript = `${lesson.englishDefinition} Analogy: ${lesson.realLifeAnalogy.title}. ${lesson.quickRevision[0] ?? ""}`.trim();
+  const displayReelScript =
+    activeLang === "te"
+      ? `${lesson.teluguExplanationParagraphs[0]} ${lesson.realLifeAnalogy.teluguStory}`
+      : englishReelScript;
 
   const playReelAudio = async () => {
-    const script = `${lesson.teluguExplanationParagraphs[0]} ${lesson.realLifeAnalogy.teluguStory}`;
+    const script = displayReelScript;
     setLoadingAudio(true);
     setPlayingId(lesson.id);
     try {
-      const voice = progress.settings.preferredTeluguVoice.startsWith("te-IN-")
-        ? progress.settings.preferredTeluguVoice
-        : "te-IN-ShrutiNeural";
+      const voice = activeLocale.edgeVoiceFemale;
       const res = await fetch("/api/tts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -66,7 +73,7 @@ export default function ReelsFeedPage() {
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(script);
-      u.lang = "te-IN";
+      u.lang = activeLocale.ttsLocale;
       u.onend = () => setPlayingId(null);
       u.onerror = () => setPlayingId(null);
       window.speechSynthesis.speak(u);
@@ -87,7 +94,7 @@ export default function ReelsFeedPage() {
           <div>
             <h1 className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl">Concept Reels</h1>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Short, easy Telugu explanations with an everyday analogy, code snippet, and voiceover.
+              Short, intuitive explanations in {activeLocale.name} with everyday analogies, code snippets, and native voiceover.
             </p>
           </div>
           <span className="tabular-nums font-mono-code text-xs text-[var(--text-muted)]">
@@ -139,16 +146,20 @@ export default function ReelsFeedPage() {
               {lesson.title}
             </h2>
 
-            <p className="font-telugu text-[15px] leading-relaxed text-[var(--text-primary)] sm:text-base">
-              {lesson.teluguExplanationParagraphs[0]}
+            <p className={`text-[15px] leading-relaxed text-[var(--text-primary)] sm:text-base ${activeLang === "te" ? "font-telugu" : ""}`}>
+              {activeLang === "te" ? lesson.teluguExplanationParagraphs[0] : lesson.englishDefinition}
             </p>
 
             <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.07] p-4">
               <p className="flex items-center gap-1.5 text-xs font-semibold text-[var(--status-warn)]">
                 <Lightbulb className="h-3.5 w-3.5" /> {lesson.realLifeAnalogy.title}
               </p>
-              <p className="font-telugu mt-1.5 text-xs leading-relaxed text-[var(--text-primary)] sm:text-sm">
-                {lesson.realLifeAnalogy.teluguStory}
+              <p className={`mt-1.5 text-xs leading-relaxed text-[var(--text-primary)] sm:text-sm ${activeLang === "te" ? "font-telugu" : ""}`}>
+                {activeLang === "te"
+                  ? lesson.realLifeAnalogy.teluguStory
+                  : lesson.realLifeAnalogy.mapping
+                      .map((m) => `${m.realWorld} → ${m.programming}`)
+                      .join(" · ")}
               </p>
             </div>
 
