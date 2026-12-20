@@ -29,6 +29,7 @@ import {
   LogOut,
   LogIn,
   Clapperboard,
+  Briefcase,
 } from "lucide-react";
 import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
 import { BrandLogo, ProgressBar } from "@/components/ui/primitives";
@@ -41,6 +42,7 @@ const NAV_ITEMS = [
   { href: "/learn", label: "Learn Worlds", icon: Map },
   { href: "/reels", label: "Concept Reels", icon: Clapperboard },
   { href: "/practice", label: "Practice", icon: Target },
+  { href: "/interviews", label: "Mock Interviews", icon: Briefcase },
   { href: "/playground", label: "Playground", icon: Terminal },
   { href: "/challenges", label: "Boss Battles", icon: Swords },
   { href: "/revision", label: "Revision", icon: BookMarked },

@@ -6,26 +6,33 @@ import { Badge, DifficultyBadge } from "@/components/ui/primitives";
 import { PythonEditor } from "@/components/playground/PythonEditor";
 import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
 import { QUIZ_QUESTIONS } from "@/data/quizzes";
-import type { QuestionDifficulty } from "@/types/codeverse";
-import { Shuffle, RotateCcw, ArrowUp, ArrowDown, CheckCircle2, XCircle } from "lucide-react";
+import type { QuestionDifficulty, QuizQuestion } from "@/types/codeverse";
+import { Shuffle, RotateCcw, ArrowUp, ArrowDown, CheckCircle2, XCircle, Sparkles, Loader2 } from "lucide-react";
 
 export default function PracticePage() {
   const { progress, recordQuizAttempt } = useCodeVerse();
   const [difficulty, setDifficulty] = useState<"all" | QuestionDifficulty>("all");
   const [topicFilter, setTopicFilter] = useState<string>("all");
+  const [generatedQuestions, setGeneratedQuestions] = useState<QuizQuestion[]>([]);
+  const [generating, setGenerating] = useState(false);
   const [seed, setSeed] = useState(0);
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState("");
   const [arranged, setArranged] = useState<string[] | null>(null);
   const [checked, setChecked] = useState<{ correct: boolean } | null>(null);
 
+  const allQuestions = useMemo(
+    () => [...generatedQuestions, ...QUIZ_QUESTIONS],
+    [generatedQuestions]
+  );
+
   const topics = useMemo(
-    () => Array.from(new Set(QUIZ_QUESTIONS.map((q) => q.topic))).sort(),
-    []
+    () => Array.from(new Set(allQuestions.map((q) => q.topic))).sort(),
+    [allQuestions]
   );
 
   const pool = useMemo(() => {
-    const filtered = QUIZ_QUESTIONS.filter(
+    const filtered = allQuestions.filter(
       (q) =>
         (difficulty === "all" || q.difficulty === difficulty) &&
         (topicFilter === "all" || q.topic === topicFilter)
@@ -37,7 +44,31 @@ export default function PracticePage() {
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
     return copy;
-  }, [difficulty, topicFilter, seed]);
+  }, [allQuestions, difficulty, topicFilter, seed]);
+
+  const handleGenerateFresh = async () => {
+    if (generating) return;
+    setGenerating(true);
+    try {
+      const targetTopic = topicFilter === "all" ? "Python & System Design" : topicFilter;
+      const targetDiff: QuestionDifficulty = difficulty === "all" ? "Medium" : difficulty;
+      const res = await fetch("/api/ai/quiz", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ topic: targetTopic, difficulty: targetDiff }),
+      });
+      const data = await res.json();
+      if (res.ok && data?.question) {
+        setGeneratedQuestions((prev) => [data.question as QuizQuestion, ...prev]);
+        setIndex(0);
+        setAnswer("");
+        setArranged(null);
+        setChecked(null);
+      }
+    } finally {
+      setGenerating(false);
+    }
+  };
 
   const current = pool[index % Math.max(1, pool.length)];
 
@@ -128,6 +159,18 @@ export default function PracticePage() {
               className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]"
             >
               <Shuffle className="h-3.5 w-3.5 text-cyan-300" /> Shuffle
+            </button>
+            <button
+              onClick={handleGenerateFresh}
+              disabled={generating}
+              className="cv-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs disabled:opacity-60"
+            >
+              {generating ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Sparkles className="h-3.5 w-3.5" />
+              )}
+              {generating ? "Generating..." : "Fresh Question"}
             </button>
           </div>
         </div>

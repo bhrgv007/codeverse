@@ -55,3 +55,8 @@ test("open-source compliance: no proprietary Sarvam/ElevenLabs/OpenAI keys in en
 test("middleware.ts exists for server-side /admin route protection", () => {
   assert.ok(fs.existsSync(path.join(root, "src/middleware.ts")));
 });
+
+test("mock interviews & dynamic quiz generator routes exist", () => {
+  assert.ok(fs.existsSync(path.join(root, "src/app/interviews/page.tsx")));
+  assert.ok(fs.existsSync(path.join(root, "src/app/api/ai/quiz/route.ts")));
+});

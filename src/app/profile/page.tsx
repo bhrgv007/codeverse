@@ -6,7 +6,7 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Badge, ProgressBar } from "@/components/ui/primitives";
 import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
 import { getLevelInfo } from "@/lib/utils";
-import { Download, Flame, Zap, BookOpen, Award, LogIn } from "lucide-react";
+import { Download, Upload, Flame, Zap, BookOpen, Award, LogIn } from "lucide-react";
 
 export default function ProfilePage() {
   const { user, progress, loginDemo, pushToast } = useCodeVerse();
@@ -23,6 +23,27 @@ export default function ProfilePage() {
     a.click();
     URL.revokeObjectURL(url);
     pushToast("Progress exported", "Saved codeverse-progress-backup.json", "success");
+  };
+
+  const importData = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const parsed = JSON.parse(String(reader.result));
+        if (!parsed?.progress || typeof parsed.progress.xp !== "number") {
+          throw new Error("Invalid backup file");
+        }
+        localStorage.setItem("codeverse_progress_v1", JSON.stringify(parsed.progress));
+        if (parsed.user) localStorage.setItem("codeverse_user_v1", JSON.stringify(parsed.user));
+        pushToast("Progress imported", "Reloading your restored progress...", "success");
+        setTimeout(() => window.location.reload(), 600);
+      } catch {
+        pushToast("Import failed", "Please select a valid CodeVerse JSON backup.", "warning");
+      }
+    };
+    reader.readAsText(file);
   };
 
   return (
@@ -59,6 +80,10 @@ export default function ProfilePage() {
             >
               <Download className="h-3.5 w-3.5 text-cyan-300" /> Export Progress JSON
             </button>
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]">
+              <Upload className="h-3.5 w-3.5 text-emerald-400" /> Import Backup
+              <input type="file" accept="application/json" onChange={importData} className="hidden" />
+            </label>
           </div>
         </div>
 
