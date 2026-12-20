@@ -14,18 +14,18 @@ export function Badge({
   className?: string;
 }) {
   const styles: Record<string, string> = {
-    default: "bg-slate-800/80 text-slate-300 border-slate-700/70",
-    violet: "bg-violet-500/15 text-violet-300 border-violet-500/30",
-    cyan: "bg-cyan-500/15 text-cyan-300 border-cyan-500/30",
-    blue: "bg-blue-500/15 text-blue-300 border-blue-500/30",
-    emerald: "bg-emerald-500/15 text-emerald-300 border-emerald-500/30",
-    amber: "bg-amber-500/15 text-amber-300 border-amber-500/30",
-    rose: "bg-rose-500/15 text-rose-300 border-rose-500/30",
+    default: "bg-[var(--bg-surface)] text-[var(--text-secondary)] border-[var(--border-subtle)]",
+    violet: "bg-[var(--accent-soft)] text-[var(--accent-text)] border-[var(--accent)]/30",
+    cyan: "bg-[#cfe3b2]/55 text-[#2d3b1b] border-[#a5bf80]",
+    blue: "bg-[var(--bg-surface-hover)] text-[var(--text-primary)] border-[var(--border-strong)]",
+    emerald: "bg-[#cfe3b2]/65 text-[#1f2d14] border-[#8eb060]",
+    amber: "bg-[#f5e3bf] text-[#6d4506] border-[#d9b66f]",
+    rose: "bg-[#f4d3cd] text-[#7c271c] border-[#d6958b]",
   };
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-wide",
+        "inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 font-mono-code text-[11px] font-medium tracking-wide",
         styles[variant],
         className
       )}
@@ -60,7 +60,7 @@ export function ProgressBar({
   return (
     <div
       className={cn(
-        "h-2 w-full overflow-hidden rounded-full bg-slate-800/80",
+        "h-2 w-full overflow-hidden rounded-full border border-[var(--border-subtle)] bg-[var(--bg-base)]",
         className
       )}
       role="progressbar"
@@ -70,7 +70,7 @@ export function ProgressBar({
     >
       <div
         className={cn(
-          "h-full rounded-full bg-indigo-500 transition-all duration-500 ease-out",
+          "h-full rounded-full bg-[var(--accent)] transition-all duration-500 ease-out",
           barClassName
         )}
         style={{ width: `${pct}%` }}
@@ -92,7 +92,7 @@ export function EmptyState({
 }) {
   return (
     <div className="cv-card flex flex-col items-center justify-center px-6 py-12 text-center">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-500/15 text-violet-300">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--accent-text)]">
         {icon}
       </div>
       <h3 className="text-base font-semibold text-[var(--text-primary)]">{title}</h3>
@@ -105,9 +105,9 @@ export function EmptyState({
 export function CardSkeleton() {
   return (
     <div className="cv-card animate-pulse p-5">
-      <div className="h-4 w-1/3 rounded bg-slate-800" />
-      <div className="mt-3 h-3 w-full rounded bg-slate-800/70" />
-      <div className="mt-2 h-3 w-2/3 rounded bg-slate-800/70" />
+      <div className="h-4 w-1/3 rounded bg-[var(--border-subtle)]" />
+      <div className="mt-3 h-3 w-full rounded bg-[var(--border-subtle)]" />
+      <div className="mt-2 h-3 w-2/3 rounded bg-[var(--border-subtle)]" />
     </div>
   );
 }
@@ -115,13 +115,13 @@ export function CardSkeleton() {
 export function BrandLogo({ compact = false }: { compact?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
-      <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 shadow-lg shadow-indigo-950/40 ring-1 ring-indigo-400/30">
-        <span className="font-mono-code text-sm font-bold text-white">&lt;/&gt;</span>
+      <div className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-[10px] border border-[var(--text-primary)] bg-[var(--sage)] text-[var(--sage-ink)]">
+        <span className="font-mono-code text-xs font-bold">&lt;/&gt;</span>
       </div>
       {!compact && (
         <div className="flex flex-col leading-none">
-          <span className="text-base font-bold tracking-tight text-[var(--text-primary)]">
-            Code<span className="cv-gradient-text">Verse</span>
+          <span className="font-mono-code text-base font-bold tracking-tight text-[var(--text-primary)]">
+            Code<span className="text-[var(--accent-text)]">Verse</span>
           </span>
           <span className="text-[10px] font-medium tracking-wider text-[var(--text-muted)] uppercase">
             Telugu-First CS & AI

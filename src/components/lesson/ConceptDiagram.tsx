@@ -1,119 +1,165 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
+import { motion } from "framer-motion";
 import type { Lesson } from "@/types/codeverse";
-import { Info } from "lucide-react";
 
 interface DiagramNodeInfo {
   label: string;
+  stat: string;
   telugu: string;
   english: string;
 }
 
 const NODE_DETAILS: Record<string, DiagramNodeInfo[]> = {
   "cpu-ram": [
-    { label: "SSD Storage", telugu: "Power off అయినా files, OS, code permanently ఉండే cupboard.", english: "Non-volatile persistent storage (high capacity, slower than RAM)." },
-    { label: "RAM Memory", telugu: "ప్రస్తుతం open చేసిన apps ఉండే fast temporary working desk.", english: "Volatile primary memory (~100 ns latency) for active instructions & data." },
-    { label: "CPU Brain", telugu: "Instructions అన్నీ fetch → decode → execute చేసే core engine.", english: "Executes arithmetic, logic, and control instructions from registers & L1 cache (~1 ns)." },
+    { label: "SSD Storage", stat: "512 GB · ~100k ns", telugu: "Power off అయినా files, OS, code permanently ఉండే cupboard.", english: "Non-volatile persistent storage." },
+    { label: "RAM Memory", stat: "16 GB · ~100 ns", telugu: "ప్రస్తుతం open చేసిన apps ఉండే fast temporary working desk.", english: "Volatile primary memory for active data." },
+    { label: "CPU Brain", stat: "3.2 GHz · ~1 ns", telugu: "Instructions fetch → decode → execute చేసే core engine.", english: "Executes instructions from L1 cache & registers." },
   ],
   "adk-agent": [
-    { label: "Runner", telugu: "User prompt తీసుకుని మొత్తం multi-agent lifecycle ని drive చేసే engine.", english: "Executes the root agent, dispatches tool calls, and streams runtime events." },
-    { label: "Parallel / LlmAgent", telugu: "Specialist agents (flights, hotels) ఒకేసారి concurrent గా పనిచేస్తాయి.", english: "LlmAgent wraps model + tools + instructions; ParallelAgent runs independent branches concurrently." },
-    { label: "SequentialAgent", telugu: "Outputs ని strict order లో Summarizer agent కి pass చేసే deterministic pipeline.", english: "Guarantees predictable step-by-step execution without fragile LLM routing." },
-    { label: "SessionService", telugu: "అన్ని agents share చేసుకునే persistent state & trace memory (`output_key`).", english: "Stores conversational history, shared state variables, and `adk web` traces." },
+    { label: "Runner", stat: "1 orchestrator", telugu: "User prompt తీసుకుని మొత్తం multi-agent lifecycle ని drive చేసే engine.", english: "Executes root agent & streams events." },
+    { label: "Parallel / LlmAgent", stat: "2+ concurrent", telugu: "Specialist agents ఒకేసారి concurrent గా పనిచేస్తాయి.", english: "Runs independent LlmAgents in parallel." },
+    { label: "SequentialAgent", stat: "deterministic", telugu: "Outputs ని strict order లో Summarizer కి pass చేస్తుంది.", english: "Guarantees predictable step ordering." },
+    { label: "SessionService", stat: "shared state", telugu: "అన్ని agents share చేసుకునే memory (`output_key`).", english: "Stores history, state, & adk web traces." },
   ],
   "neural-net": [
-    { label: "Input Layer (x)", telugu: "Raw features లేదా text embeddings numbers గా లోపలికి వస్తాయి.", english: "Receives normalized numeric feature vectors." },
-    { label: "Hidden Layer (ReLU)", telugu: "`z = Wx + b` compute చేసి ReLU ద్వారా non-linear patterns నేర్చుకుంటుంది.", english: "Weighted sums + nonlinear activation extract hierarchical representations." },
-    { label: "Output (ŷ) & Loss", telugu: "Prediction బయటికి వస్తుంది; error ని measure చేసి వెనక్కి trace చేస్తుంది.", english: "Compares prediction against target via loss function." },
-    { label: "Backpropagation", telugu: "Error తగ్గేలా ప్రతి weight ని gradient direction లో update చేస్తుంది.", english: "Applies the chain rule to compute gradients for the optimizer." },
+    { label: "Input Layer (x)", stat: "features vector", telugu: "Raw features లేదా text embeddings numbers గా లోపలికి వస్తాయి.", english: "Normalized numeric feature vector." },
+    { label: "Hidden Layer (ReLU)", stat: "Wx + b → max(0,z)", telugu: "Non-linear patterns నేర్చుకుంటుంది.", english: "Weighted sum + nonlinear activation." },
+    { label: "Output (ŷ) & Loss", stat: "error score", telugu: "Prediction బయటికి వచ్చి error measure అవుతుంది.", english: "Compares prediction against target." },
+    { label: "Backpropagation", stat: "∇W update", telugu: "Error తగ్గేలా ప్రతి weight update అవుతుంది.", english: "Chain rule gradients for optimizer." },
   ],
   "system-design": [
-    { label: "Users (Web/Mobile)", telugu: "ఒకేసారి 1,00,000+ requests పంపే clients.", english: "Global traffic hitting CDN edge and API ingress." },
-    { label: "Load Balancer + Rate Limiter", telugu: "Traffic ని equal గా split చేసి, bots/spikes ని 429 తో block చేస్తుంది.", english: "Distributes load across healthy servers and enforces request quotas." },
-    { label: "Stateless API Servers", telugu: "Auto-scale అవుతూ fast business logic execute చేస్తాయి.", english: "Horizontally scalable compute nodes holding no local session state." },
-    { label: "Redis Cache", telugu: "Repeated hot queries ని ~2ms లో serve చేసి DB load 90% తగ్గిస్తుంది.", english: "In-memory low-latency cache with explicit TTL expiration." },
-    { label: "PostgreSQL + Queue", telugu: "Important data permanently store చేసి, slow jobs ని async గా process చేస్తుంది.", english: "Durable ACID database paired with message queues for background tasks." },
+    { label: "Users", stat: "100k+ req/s", telugu: "Web & mobile traffic incoming.", english: "Global client requests." },
+    { label: "Load Balancer", stat: "429 guard", telugu: "Traffic split చేసి abusive bursts block చేస్తుంది.", english: "Routes traffic & enforces rate limits." },
+    { label: "API Servers", stat: "stateless × N", telugu: "Auto-scale అవుతూ logic execute చేస్తాయి.", english: "Horizontally scalable compute." },
+    { label: "Redis Cache", stat: "~2 ms HIT", telugu: "Hot queries ని fast memory లో serve చేస్తుంది.", english: "In-memory cache with TTL expiry." },
+    { label: "Postgres + Queue", stat: "ACID + async", telugu: "Persistent data + background job queue.", english: "Durable store & decoupled workers." },
   ],
   "rag-flow": [
-    { label: "User Query", telugu: "User అడిగిన Telugu లేదా English question.", english: "Incoming natural-language prompt." },
-    { label: "Embed Vector", telugu: "Question meaning ని numbers array (embedding) గా మారుస్తుంది.", english: "Encodes semantic meaning into a dense vector." },
-    { label: "Vector DB Search", telugu: "Exact keyword కాకుండా meaning తో top-k chunks వెతుకుతుంది.", english: "Approximate nearest-neighbor similarity search." },
-    { label: "LLM + Context", telugu: "Retrieved chunks ని prompt లో కలిపి grounded, cited answer రాస్తుంది.", english: "Reduces hallucinations by grounding generation in private docs." },
+    { label: "User Query", stat: "raw prompt", telugu: "User అడిగిన Telugu / English question.", english: "Incoming natural-language query." },
+    { label: "Embed Vector", stat: "768–1536 dims", telugu: "Question meaning ని numbers array గా మారుస్తుంది.", english: "Dense semantic representation." },
+    { label: "Vector DB", stat: "top-k = 3", telugu: "Meaning తో similar chunks retrieve చేస్తుంది.", english: "Nearest-neighbor similarity search." },
+    { label: "LLM + Context", stat: "grounded", telugu: "Retrieved chunks తో accurate answer రాస్తుంది.", english: "Minimizes hallucinations with citations." },
   ],
 };
 
 function getNodesForType(type: Lesson["diagramType"]): DiagramNodeInfo[] {
   if (NODE_DETAILS[type]) return NODE_DETAILS[type];
   return [
-    { label: "Input / State", telugu: "Program తీసుకునే raw values లేదా starting state.", english: "Initial inputs or arguments supplied to the block." },
-    { label: "Core Logic", telugu: "Condition, loop, function, లేదా transformation జరిగే main step.", english: "Executes the deterministic algorithm or control flow." },
-    { label: "Output / Result", telugu: "Computed value screen పై print లేదా caller కి return అవుతుంది.", english: "Final verified output or updated state." },
+    { label: "Input / State", stat: "step 1", telugu: "Program తీసుకునే raw values.", english: "Initial inputs or arguments." },
+    { label: "Core Logic", stat: "step 2", telugu: "Condition, loop, లేదా function transformation.", english: "Executes main algorithm." },
+    { label: "Output / Result", stat: "step 3", telugu: "Result print లేదా caller కి return అవుతుంది.", english: "Verified final output." },
   ];
 }
 
-export function ConceptDiagram({ type }: { type: Lesson["diagramType"] }) {
+export function ConceptDiagram({
+  type,
+  activeStep = 0,
+  onSelectStep,
+}: {
+  type: Lesson["diagramType"];
+  activeStep?: number;
+  onSelectStep?: (step: number) => void;
+}) {
   const nodes = getNodesForType(type);
-  const [activeIdx, setActiveIdx] = useState(0);
-  const activeNode = nodes[activeIdx] ?? nodes[0];
+  const clampedStep = Math.min(nodes.length - 1, Math.max(0, activeStep));
 
   return (
-    <div className="space-y-3 rounded-xl border border-[var(--border-subtle)] bg-[#07090e] p-4 sm:p-5">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-400">
-        <span>Interactive Diagram — click any block to inspect in Telugu &amp; English</span>
-        <span className="tabular-nums font-mono-code text-slate-500">
-          {activeIdx + 1} / {nodes.length}
-        </span>
+    <div className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5">
+      {/* Live Stat Chips (MLCrunch-style progressive fill-in) */}
+      <div className="flex flex-wrap gap-2">
+        {nodes.map((n, i) => {
+          const reached = i <= clampedStep;
+          return (
+            <button
+              key={n.label}
+              type="button"
+              onClick={() => onSelectStep?.(i)}
+              className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono-code text-[11px] tabular-nums transition ${
+                i === clampedStep
+                  ? "border-[var(--text-primary)] bg-[var(--sage)] font-semibold text-[var(--sage-ink)]"
+                  : reached
+                    ? "border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)]"
+                    : "border-dashed border-[var(--border-subtle)] bg-transparent text-[var(--text-muted)]"
+              }`}
+            >
+              <span>{n.label}:</span>
+              <span>{reached ? n.stat : "—"}</span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* Interactive Clickable Flow Nodes */}
-      <div className="flex flex-wrap items-center justify-center gap-2 py-2 sm:gap-2.5">
+      {/* Progressive Build-Up Diagram Stage */}
+      <div className="flex min-h-[160px] flex-wrap items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-4 sm:gap-3 sm:p-6">
         {nodes.map((node, i) => {
-          const isActive = i === activeIdx;
+          const isActive = i === clampedStep;
+          const isRevealed = i <= clampedStep;
           return (
             <React.Fragment key={node.label}>
-              <button
+              <motion.button
                 type="button"
-                onClick={() => setActiveIdx(i)}
-                className={`rounded-xl border px-3.5 py-2.5 text-xs font-semibold transition sm:px-4 sm:py-3 ${
+                initial={{ opacity: 0.3, scale: 0.96 }}
+                animate={{
+                  opacity: isRevealed ? 1 : 0.32,
+                  scale: isActive ? 1.04 : 1,
+                }}
+                transition={{ duration: 0.25, ease: "easeOut" }}
+                onClick={() => onSelectStep?.(i)}
+                className={`min-w-[105px] rounded-xl border px-3.5 py-3 text-left transition ${
                   isActive
-                    ? "border-[#5b6ef5] bg-[#5b6ef5]/20 text-white shadow-sm"
-                    : "border-slate-700/80 bg-[#111520] text-slate-300 hover:border-slate-500 hover:text-white"
+                    ? "border-[var(--text-primary)] bg-[var(--accent)] text-white shadow-sm"
+                    : isRevealed
+                      ? "border-[var(--text-primary)]/40 bg-[var(--sage)]/50 text-[var(--text-primary)]"
+                      : "border-dashed border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-muted)]"
                 }`}
               >
-                <span className="mr-1.5 font-mono-code text-[10px] opacity-60">{i + 1}.</span>
-                {node.label}
-              </button>
+                <span className={`block font-mono-code text-[10px] ${isActive ? "text-white/80" : "text-[var(--text-muted)]"}`}>
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="mt-0.5 block text-xs font-bold leading-tight">{node.label}</span>
+                <span className={`mt-1 block font-mono-code text-[10px] ${isActive ? "text-white/90" : "text-[var(--text-secondary)]"}`}>
+                  {isRevealed ? node.stat : "next →"}
+                </span>
+              </motion.button>
               {i < nodes.length - 1 && (
-                <span className="text-slate-600" aria-hidden="true">→</span>
+                <span
+                  aria-hidden="true"
+                  className={`font-mono-code text-sm font-bold transition ${
+                    i < clampedStep ? "text-[var(--accent-text)]" : "text-[var(--border-strong)]"
+                  }`}
+                >
+                  →
+                </span>
               )}
             </React.Fragment>
           );
         })}
       </div>
 
-      {/* Optional compact SVG visual for Neural Net */}
+      {/* Neural Network mini live visual */}
       {type === "neural-net" && (
-        <div className="overflow-x-auto pt-1">
-          <svg viewBox="0 0 600 110" className="mx-auto w-full min-w-[360px] max-w-xl" role="img" aria-label="Neural Network layers">
-            {[25, 55, 85].map((y1) =>
-              [18, 42, 68, 92].map((y2) => (
-                <line key={`i-${y1}-${y2}`} x1="120" y1={y1} x2="300" y2={y2} stroke="rgba(148,163,184,0.2)" strokeWidth="1" />
+        <div className="overflow-x-auto rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] py-2">
+          <svg viewBox="0 0 600 100" className="mx-auto w-full min-w-[340px] max-w-lg" role="img" aria-label="Neural Network layers">
+            {[22, 50, 78].map((y1) =>
+              [16, 38, 62, 84].map((y2) => (
+                <line key={`i-${y1}-${y2}`} x1="120" y1={y1} x2="300" y2={y2} stroke={clampedStep >= 1 ? "#d0683a" : "#c2b4a0"} strokeOpacity={clampedStep >= 1 ? "0.45" : "0.35"} strokeWidth="1.2" />
               ))
             )}
-            {[18, 42, 68, 92].map((y1) =>
-              [38, 72].map((y2) => (
-                <line key={`h-${y1}-${y2}`} x1="300" y1={y1} x2="480" y2={y2} stroke="rgba(91,110,245,0.4)" strokeWidth="1.2" />
+            {[16, 38, 62, 84].map((y1) =>
+              [34, 66].map((y2) => (
+                <line key={`h-${y1}-${y2}`} x1="300" y1={y1} x2="480" y2={y2} stroke={clampedStep >= 2 ? "#1d1b18" : "#c2b4a0"} strokeOpacity={clampedStep >= 2 ? "0.45" : "0.3"} strokeWidth="1.2" />
               ))
             )}
-            {[25, 55, 85].map((y, i) => (
-              <circle key={`in-${i}`} cx="120" cy={y} r="9" fill="#111520" stroke={activeIdx === 0 ? "#5b6ef5" : "#64748b"} strokeWidth="1.8" />
+            {[22, 50, 78].map((y, i) => (
+              <circle key={`in-${i}`} cx="120" cy={y} r="9" fill={clampedStep === 0 ? "#d0683a" : "#cfe3b2"} stroke="#1d1b18" strokeWidth="1.5" />
             ))}
-            {[18, 42, 68, 92].map((y, i) => (
-              <circle key={`hd-${i}`} cx="300" cy={y} r="9" fill="#111520" stroke={activeIdx === 1 ? "#5b6ef5" : "#475569"} strokeWidth="1.8" />
+            {[16, 38, 62, 84].map((y, i) => (
+              <circle key={`hd-${i}`} cx="300" cy={y} r="9" fill={clampedStep === 1 ? "#d0683a" : clampedStep > 1 ? "#cfe3b2" : "#f9f2e8"} stroke="#1d1b18" strokeWidth="1.5" />
             ))}
-            {[38, 72].map((y, i) => (
-              <circle key={`out-${i}`} cx="480" cy={y} r="9" fill="#111520" stroke={activeIdx >= 2 ? "#10b981" : "#475569"} strokeWidth="1.8" />
+            {[34, 66].map((y, i) => (
+              <circle key={`out-${i}`} cx="480" cy={y} r="9" fill={clampedStep >= 2 ? "#d0683a" : "#f9f2e8"} stroke="#1d1b18" strokeWidth="1.5" />
             ))}
           </svg>
         </div>
@@ -121,7 +167,7 @@ export function ConceptDiagram({ type }: { type: Lesson["diagramType"] }) {
 
       {/* Binary interactive bit grid */}
       {type === "binary" && (
-        <div className="flex justify-center gap-2 pt-1">
+        <div className="flex justify-center gap-2.5">
           {[
             { weight: "8", bit: "0", on: false },
             { weight: "4", bit: "1", on: true },
@@ -130,32 +176,22 @@ export function ConceptDiagram({ type }: { type: Lesson["diagramType"] }) {
           ].map((c) => (
             <div
               key={c.weight}
-              className={`w-14 rounded-lg border p-2 text-center ${
-                c.on ? "border-emerald-500/50 bg-emerald-500/15 text-emerald-200" : "border-slate-700 bg-slate-900 text-slate-500"
+              className={`w-14 rounded-xl border p-2 text-center font-mono-code ${
+                c.on
+                  ? "border-[var(--text-primary)] bg-[var(--sage)] text-[var(--sage-ink)]"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-base)] text-[var(--text-muted)]"
               }`}
             >
-              <p className="text-[10px]">{c.weight}</p>
+              <p className="text-[10px]">w:{c.weight}</p>
               <p className="tabular-nums text-lg font-bold">{c.bit}</p>
             </div>
           ))}
         </div>
       )}
 
-      {/* Active Node Inspector Panel */}
-      {activeNode && (
-        <div className="rounded-xl border border-slate-800 bg-[#0e1118] p-3.5 text-xs">
-          <div className="flex items-center gap-1.5 font-semibold text-white">
-            <Info className="h-3.5 w-3.5 text-[#a6b2ff]" />
-            <span>{activeNode.label}</span>
-          </div>
-          <p className="font-telugu mt-1.5 text-xs leading-relaxed text-slate-200">
-            {activeNode.telugu}
-          </p>
-          <p className="mt-1 text-[11px] text-slate-400">
-            <strong className="text-slate-300">English:</strong> {activeNode.english}
-          </p>
-        </div>
-      )}
+      <p className="text-center font-mono-code text-[11px] text-[var(--text-muted)]">
+        Click any block or press ← / → arrow keys to build up the diagram
+      </p>
     </div>
   );
 }

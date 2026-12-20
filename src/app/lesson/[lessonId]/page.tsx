@@ -1,450 +1,563 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { AppShell } from "@/components/layout/AppShell";
-import { Badge, DifficultyBadge, EmptyState } from "@/components/ui/primitives";
-import { TeluguAudioPlayer } from "@/components/lesson/TeluguAudioPlayer";
-import { ReelModeModal } from "@/components/lesson/ReelModeModal";
-import { ConceptDiagram } from "@/components/lesson/ConceptDiagram";
-import { PythonEditor } from "@/components/playground/PythonEditor";
-import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
-import { getLessonById, LESSONS } from "@/data/lessons";
-import { getQuestionsByIds } from "@/data/quizzes";
-import { getWorldBySlug } from "@/data/worlds";
 import {
   ArrowLeft,
   ArrowRight,
   Bookmark,
   BookmarkCheck,
   CheckCircle2,
-  Clock,
-  Lightbulb,
-  AlertTriangle,
-  Briefcase,
+  Circle,
+  Menu,
+  X,
+  Sun,
+  Moon,
   Sparkles,
   BookOpen,
 } from "lucide-react";
+import { BrandLogo, Badge, DifficultyBadge, EmptyState } from "@/components/ui/primitives";
+import { ConceptDiagram } from "@/components/lesson/ConceptDiagram";
+import { GlossaryText } from "@/components/lesson/GlossaryText";
+import { TeluguAudioPlayer } from "@/components/lesson/TeluguAudioPlayer";
+import { ReelModeModal } from "@/components/lesson/ReelModeModal";
+import { PythonEditor } from "@/components/playground/PythonEditor";
+import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
+import { getLessonById, LESSONS } from "@/data/lessons";
+import { WORLDS } from "@/data/worlds";
+import { getQuestionsByIds } from "@/data/quizzes";
 
-export default function LessonPage() {
+type DeepTab = "practice" | "quiz" | "lines" | "mistakes" | "interview";
+
+export default function LessonStudioPage() {
   const params = useParams<{ lessonId: string }>();
   const lesson = getLessonById(params?.lessonId ?? "");
   const {
     progress,
+    updateSettings,
     completeLesson,
     toggleBookmarkLesson,
     recordQuizAttempt,
     markChallengeSolved,
   } = useCodeVerse();
 
-  const [activePara, setActivePara] = useState(0);
+  const [step, setStep] = useState(0);
+  const [treeOpen, setTreeOpen] = useState(false);
   const [reelOpen, setReelOpen] = useState(false);
+  const [deepTab, setDeepTab] = useState<DeepTab>("practice");
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
   const [submittedQuiz, setSubmittedQuiz] = useState<Record<string, boolean>>({});
 
+  // Build concise MLCrunch-style step cards from the lesson's Telugu explanations & analogy
+  const steps = useMemo(() => {
+    if (!lesson) return [];
+    const list: { title: string; telugu: string; takeaway: string; interview: string }[] = [];
+
+    lesson.teluguExplanationParagraphs.forEach((p, idx) => {
+      list.push({
+        title: idx === 0 ? "Core Idea" : lesson.stepByStep[idx - 1]?.title ?? `Concept ${idx + 1}`,
+        telugu: p,
+        takeaway: lesson.memoryNotes.oneLineTelugu,
+        interview: lesson.englishDefinition,
+      });
+    });
+
+    list.push({
+      title: `Analogy: ${lesson.realLifeAnalogy.title}`,
+      telugu: lesson.realLifeAnalogy.teluguStory,
+      takeaway: lesson.memoryNotes.memoryTrick,
+      interview:
+        lesson.interviewQuestions[0]?.englishAnswer ?? lesson.englishDefinition,
+    });
+
+    return list;
+  }, [lesson]);
+
+  // Reset step when navigating between lessons
+  useEffect(() => {
+    setStep(0);
+    setSelectedAnswers({});
+    setSubmittedQuiz({});
+  }, [lesson?.id]);
+
+  // Keyboard Left / Right arrow navigation (disabled while typing inside editor/inputs)
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "ArrowRight") {
+        setStep((s) => Math.min(Math.max(0, steps.length - 1), s + 1));
+      } else if (e.key === "ArrowLeft") {
+        setStep((s) => Math.max(0, s - 1));
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [steps.length]);
+
   if (!lesson) {
     return (
-      <AppShell>
+      <div className="min-h-screen bg-[var(--bg-base)] p-8">
         <EmptyState
           icon={<BookOpen className="h-6 w-6" />}
           title="Lesson not found"
-          description="This lesson may have been moved or is not yet published."
+          description="This lesson could not be located. Browse all 20 worlds instead."
           action={
             <Link href="/learn" className="cv-btn-primary px-5 py-2.5 text-sm">
               Browse Curriculum
             </Link>
           }
         />
-      </AppShell>
+      </div>
     );
   }
 
-  const world = getWorldBySlug(lesson.worldSlug);
   const completed = progress.completedLessonIds.includes(lesson.id);
   const bookmarked = progress.bookmarkedLessonIds.includes(lesson.id);
+  const currentStep = steps[Math.min(step, Math.max(0, steps.length - 1))];
   const quizItems = getQuestionsByIds(lesson.quizQuestionIds);
-  const currentIdx = LESSONS.findIndex((l) => l.id === lesson.id);
-  const nextLesson = currentIdx >= 0 && currentIdx < LESSONS.length - 1 ? LESSONS[currentIdx + 1] : null;
+  const lessonIdx = LESSONS.findIndex((l) => l.id === lesson.id);
+  const nextLesson = lessonIdx >= 0 && lessonIdx < LESSONS.length - 1 ? LESSONS[lessonIdx + 1] : null;
+  const isLastStep = step >= steps.length - 1;
+
+  const renderTree = () => (
+    <div className="cv-scrollbar h-full overflow-y-auto p-3">
+      <Link
+        href="/dashboard"
+        className="mb-3 flex items-center gap-2 rounded-lg px-2.5 py-2 text-xs font-medium text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+      >
+        <ArrowLeft className="h-3.5 w-3.5" /> Back to Dashboard
+      </Link>
+      <div className="space-y-4">
+        {WORLDS.map((w) => {
+          const wLessons = LESSONS.filter((l) => l.worldSlug === w.slug);
+          if (wLessons.length === 0) return null;
+          return (
+            <div key={w.id}>
+              <p className="px-2.5 pb-1 font-mono-code text-[10px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
+                {String(w.order).padStart(2, "0")} · {w.shortTitle}
+              </p>
+              <div className="space-y-0.5">
+                {wLessons.map((l) => {
+                  const isCurrent = l.id === lesson.id;
+                  const isDone = progress.completedLessonIds.includes(l.id);
+                  return (
+                    <Link
+                      key={l.id}
+                      href={`/lesson/${l.id}`}
+                      onClick={() => setTreeOpen(false)}
+                      className={`flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-xs transition ${
+                        isCurrent
+                          ? "border border-[var(--text-primary)] bg-[var(--sage)] font-semibold text-[var(--sage-ink)]"
+                          : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
+                      }`}
+                    >
+                      {isDone ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#4f772d]" />
+                      ) : (
+                        <Circle className="h-3.5 w-3.5 shrink-0 opacity-40" />
+                      )}
+                      <span className="truncate">{l.title}</span>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 
   return (
-    <AppShell>
-      <article className="space-y-6 pb-8">
-        {/* Top Breadcrumb */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link
-            href={world ? `/learn/${world.slug}` : "/learn"}
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+    <div className="flex min-h-screen flex-col bg-[var(--bg-base)] text-[var(--text-primary)]">
+      {/* Compact Studio Header */}
+      <header className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 sm:px-5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <button
+            onClick={() => setTreeOpen(true)}
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 lg:hidden"
+            aria-label="Open course tree"
           >
-            <ArrowLeft className="h-3.5 w-3.5" /> {world?.shortTitle ?? "Curriculum"}
+            <Menu className="h-4 w-4" />
+          </button>
+          <Link href="/" className="hidden shrink-0 sm:block">
+            <BrandLogo compact />
           </Link>
-          <div className="flex items-center gap-2">
-            <button
-              onClick={() => setReelOpen(true)}
-              className="cv-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs"
-            >
-              <Sparkles className="h-3.5 w-3.5" /> 60s Reel Mode
-            </button>
-            <button
-              onClick={() => toggleBookmarkLesson(lesson.id)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-            >
-              {bookmarked ? (
-                <>
-                  <BookmarkCheck className="h-3.5 w-3.5 text-cyan-400" /> Bookmarked
-                </>
-              ) : (
-                <>
-                  <Bookmark className="h-3.5 w-3.5" /> Bookmark
-                </>
-              )}
-            </button>
+          <div className="min-w-0">
+            <p className="truncate font-mono-code text-xs font-bold sm:text-sm">{lesson.title}</p>
+            <p className="hidden truncate text-[10px] text-[var(--text-muted)] sm:block">
+              {lesson.moduleTitle} · {lesson.durationMinutes} min · +{lesson.xpReward} XP
+            </p>
           </div>
         </div>
 
-        {/* Lesson Header */}
-        <header className="cv-card bg-[var(--bg-elevated)] p-6 sm:p-8">
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge variant="violet">{lesson.moduleTitle}</Badge>
-            <DifficultyBadge level={lesson.level} />
-            <span className="inline-flex items-center gap-1 text-xs text-[var(--text-muted)]">
-              <Clock className="h-3.5 w-3.5" /> {lesson.durationMinutes} min
-            </span>
-            <Badge variant="cyan">+{lesson.xpReward} XP</Badge>
-            {completed && <Badge variant="emerald">Completed</Badge>}
-          </div>
-          <h1 className="mt-4 text-2xl font-extrabold tracking-tight sm:text-3xl">{lesson.title}</h1>
-          <div className="mt-4">
-            <p className="text-[11px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
-              Learning Objectives
-            </p>
-            <ul className="mt-2 grid gap-1.5 text-sm text-[var(--text-secondary)] sm:grid-cols-2">
-              {lesson.objectives.map((obj) => (
-                <li key={obj} className="flex items-start gap-2">
-                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-                  <span>{obj}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </header>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            onClick={() => setReelOpen(true)}
+            className="hidden items-center gap-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2.5 py-1.5 font-mono-code text-[11px] font-medium hover:bg-[var(--bg-surface-hover)] sm:inline-flex"
+          >
+            <Sparkles className="h-3 w-3 text-[var(--accent-text)]" /> 60s Reel
+          </button>
+          <button
+            onClick={() => toggleBookmarkLesson(lesson.id)}
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            aria-label="Bookmark lesson"
+          >
+            {bookmarked ? (
+              <BookmarkCheck className="h-4 w-4 text-[var(--accent-text)]" />
+            ) : (
+              <Bookmark className="h-4 w-4" />
+            )}
+          </button>
+          <button
+            onClick={() =>
+              updateSettings({ theme: progress.settings.theme === "light" ? "dark" : "light" })
+            }
+            className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1.5 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            aria-label="Toggle theme"
+          >
+            {progress.settings.theme === "light" ? (
+              <Moon className="h-4 w-4" />
+            ) : (
+              <Sun className="h-4 w-4" />
+            )}
+          </button>
+        </div>
+      </header>
 
-        {/* Telugu Audio Player */}
-        <TeluguAudioPlayer
-          lessonId={lesson.id}
-          paragraphs={lesson.teluguExplanationParagraphs}
-          activeIndex={activePara}
-          onActiveIndexChange={setActivePara}
-        />
+      {/* 3-Pane Studio Body */}
+      <div className="flex flex-1">
+        {/* Left Pane: Course Tree */}
+        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-64 shrink-0 border-r border-[var(--border-subtle)] bg-[var(--bg-elevated)] lg:block">
+          {renderTree()}
+        </aside>
 
-        {/* Telugu Explanation + English Technical Definition */}
-        <section className="grid gap-5 lg:grid-cols-3">
-          <div className="cv-card p-6 lg:col-span-2">
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-base font-bold">Telugu Explanation (Simple &amp; Conversational)</h2>
-              <Badge variant="violet">~80% Telugu / 20% English</Badge>
+        {/* Center + Right Panes */}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <div className="grid flex-1 gap-5 p-4 sm:p-6 xl:grid-cols-12">
+            {/* Center Stage: Diagram + Code + Stepper */}
+            <div className="flex min-w-0 flex-col gap-4 xl:col-span-7">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                  <DifficultyBadge level={lesson.level} />
+                  <Badge variant="violet">
+                    Step {step + 1} / {steps.length}
+                  </Badge>
+                  {completed && <Badge variant="emerald">Completed</Badge>}
+                </div>
+                <span className="font-mono-code text-[11px] text-[var(--text-muted)]">
+                  ← / → keys work
+                </span>
+              </div>
+
+              {/* Progressive Animated Diagram */}
+              <ConceptDiagram
+                type={lesson.diagramType}
+                activeStep={step}
+                onSelectStep={(i) => setStep(Math.min(steps.length - 1, i))}
+              />
+
+              {/* Compact Code & Output Preview */}
+              <div className="overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[#1d1b18] text-[#f4ebe0]">
+                <div className="flex items-center justify-between border-b border-white/10 px-4 py-2 font-mono-code text-[11px] text-[#c7bdb0]">
+                  <span>example.{lesson.codeExample.language === "sql" ? "sql" : "py"}</span>
+                  <span>{lesson.codeExample.language.toUpperCase()}</span>
+                </div>
+                <pre className="overflow-x-auto p-4 font-mono-code text-xs leading-6">
+                  {lesson.codeExample.code}
+                </pre>
+                <div className="border-t border-white/10 bg-[#141210] px-4 py-2.5 font-mono-code text-xs text-[#cfe3b2]">
+                  &gt; {lesson.codeExample.output.replace(/\n/g, "  |  ")}
+                </div>
+              </div>
+
+              {/* Bottom Stepper Bar */}
+              <div className="cv-card flex flex-wrap items-center justify-between gap-3 p-3">
+                <button
+                  onClick={() => setStep((s) => Math.max(0, s - 1))}
+                  disabled={step === 0}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3.5 py-2 font-mono-code text-xs font-semibold disabled:opacity-35"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" /> Back
+                </button>
+
+                <div className="flex flex-wrap items-center gap-1.5" aria-label="In this lesson">
+                  {steps.map((s, i) => (
+                    <button
+                      key={s.title}
+                      onClick={() => setStep(i)}
+                      title={s.title}
+                      className={`h-2.5 rounded-full transition-all ${
+                        i === step
+                          ? "w-7 border border-[var(--text-primary)] bg-[var(--accent)]"
+                          : i < step
+                            ? "w-2.5 bg-[#8eb060]"
+                            : "w-2.5 bg-[var(--border-strong)]"
+                      }`}
+                      aria-label={`Step ${i + 1}: ${s.title}`}
+                    />
+                  ))}
+                </div>
+
+                {!isLastStep ? (
+                  <button
+                    onClick={() => setStep((s) => Math.min(steps.length - 1, s + 1))}
+                    className="cv-btn-primary inline-flex items-center gap-1.5 px-4 py-2 font-mono-code text-xs"
+                  >
+                    Next <ArrowRight className="h-3.5 w-3.5" />
+                  </button>
+                ) : !completed ? (
+                  <button
+                    onClick={() => completeLesson(lesson.id, lesson.xpReward, lesson.title)}
+                    className="cv-btn-accent inline-flex items-center gap-1.5 px-4 py-2 font-mono-code text-xs"
+                  >
+                    Complete (+{lesson.xpReward} XP)
+                  </button>
+                ) : nextLesson ? (
+                  <Link
+                    href={`/lesson/${nextLesson.id}`}
+                    className="cv-btn-primary inline-flex items-center gap-1.5 px-4 py-2 font-mono-code text-xs"
+                  >
+                    Next Lesson <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                ) : (
+                  <Badge variant="emerald">All Done!</Badge>
+                )}
+              </div>
             </div>
-            <div className="space-y-3">
-              {lesson.teluguExplanationParagraphs.map((para, i) => (
-                <p
-                  key={i}
-                  onClick={() => setActivePara(i)}
-                  className={`font-telugu cursor-pointer rounded-xl p-3 text-sm leading-relaxed transition sm:text-base ${
-                    activePara === i
-                      ? "border border-violet-500/40 bg-violet-500/10 text-[var(--text-primary)]"
-                      : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]"
+
+            {/* Right Pane: Explanation + Audio + Takeaway + Interview + Checklist */}
+            <aside className="flex min-w-0 flex-col gap-4 xl:col-span-5">
+              <TeluguAudioPlayer
+                lessonId={lesson.id}
+                paragraphs={steps.map((s) => s.telugu)}
+                activeIndex={step}
+                onActiveIndexChange={(i) => setStep(Math.min(steps.length - 1, i))}
+              />
+
+              {currentStep && (
+                <div className="cv-card space-y-4 p-5">
+                  <div>
+                    <p className="font-mono-code text-[11px] font-semibold text-[var(--accent-text)] uppercase">
+                      {currentStep.title}
+                    </p>
+                    <GlossaryText
+                      text={currentStep.telugu}
+                      className="font-telugu mt-2 text-[15px] leading-relaxed text-[var(--text-primary)]"
+                    />
+                  </div>
+
+                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--sage)]/30 p-3.5">
+                    <p className="font-mono-code text-[10px] font-bold text-[var(--text-primary)] uppercase">
+                      Takeaway
+                    </p>
+                    <p className="font-telugu mt-1 text-xs leading-relaxed text-[var(--text-primary)]">
+                      {currentStep.takeaway}
+                    </p>
+                  </div>
+
+                  <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5">
+                    <p className="font-mono-code text-[10px] font-bold text-[var(--text-muted)] uppercase">
+                      Interview Angle (English)
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                      {currentStep.interview}
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Auto-ticking "You'll learn" checklist */}
+              <div className="cv-card p-4">
+                <p className="font-mono-code text-[11px] font-bold uppercase text-[var(--text-muted)]">
+                  You&apos;ll learn
+                </p>
+                <ul className="mt-2.5 space-y-2 text-xs">
+                  {lesson.objectives.map((obj, idx) => {
+                    const ticked = completed || step >= idx;
+                    return (
+                      <li key={obj} className="flex items-start gap-2">
+                        {ticked ? (
+                          <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4f772d]" />
+                        ) : (
+                          <Circle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--border-strong)]" />
+                        )}
+                        <span className={ticked ? "text-[var(--text-primary)]" : "text-[var(--text-muted)]"}>
+                          {obj}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </aside>
+          </div>
+
+          {/* Deep Practice Tabs below the 3-pane studio */}
+          <section className="border-t border-[var(--border-subtle)] bg-[var(--bg-elevated)]/60 p-4 sm:p-6">
+            <div className="mb-4 flex flex-wrap gap-2">
+              {(
+                [
+                  ["practice", "Coding Challenge"],
+                  ["quiz", `Quick Quiz (${quizItems.length})`],
+                  ["lines", "Line-by-Line Telugu"],
+                  ["mistakes", "Common Mistakes"],
+                  ["interview", "Interview Q&As"],
+                ] as const
+              ).map(([id, label]) => (
+                <button
+                  key={id}
+                  onClick={() => setDeepTab(id)}
+                  className={`rounded-lg border px-3 py-1.5 font-mono-code text-xs font-semibold transition ${
+                    deepTab === id
+                      ? "border-[var(--text-primary)] bg-[var(--sage)] text-[var(--sage-ink)]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   }`}
                 >
-                  {para}
+                  {label}
+                </button>
+              ))}
+            </div>
+
+            {deepTab === "practice" && (
+              <div className="space-y-3">
+                <p className="text-sm font-semibold">{lesson.codingChallenge.title}</p>
+                <p className="text-xs text-[var(--text-secondary)]">{lesson.codingChallenge.instructions}</p>
+                <p className="font-telugu text-xs text-[var(--accent-text)]">
+                  Hint: {lesson.codingChallenge.teluguHint}
                 </p>
-              ))}
-            </div>
-          </div>
-
-          <div className="cv-card flex flex-col justify-between border-cyan-500/25 bg-cyan-500/5 p-6">
-            <div>
-              <p className="text-[11px] font-semibold tracking-wider text-cyan-300 uppercase">
-                English Technical Definition
-              </p>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--text-primary)]">
-                &ldquo;{lesson.englishDefinition}&rdquo;
-              </p>
-              <p className="mt-3 text-[11px] text-[var(--text-muted)]">
-                Memorize this concise English definition for technical interviews and documentation.
-              </p>
-            </div>
-            <div className="mt-5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3.5">
-              <p className="text-[10px] font-semibold text-amber-300 uppercase">Memory Trick</p>
-              <p className="font-telugu mt-1 text-xs text-[var(--text-secondary)]">
-                {lesson.memoryNotes.memoryTrick}
-              </p>
-            </div>
-          </div>
-        </section>
-
-        {/* Real-Life Analogy + Visual Diagram */}
-        <section className="cv-card p-6">
-          <div className="mb-3 flex items-center gap-2">
-            <Lightbulb className="h-4 w-4 text-amber-400" />
-            <h2 className="text-base font-bold">Real-Life Analogy: {lesson.realLifeAnalogy.title}</h2>
-          </div>
-          <p className="font-telugu text-sm text-[var(--text-secondary)]">
-            {lesson.realLifeAnalogy.teluguStory}
-          </p>
-          <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-            {lesson.realLifeAnalogy.mapping.map((m) => (
-              <div key={m.realWorld} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-xs">
-                <p className="text-[var(--text-muted)]">{m.realWorld}</p>
-                <p className="mt-1 font-semibold text-cyan-300">→ {m.programming}</p>
+                <PythonEditor
+                  initialCode={lesson.codingChallenge.starterCode}
+                  expectedOutput={lesson.codingChallenge.expectedOutput}
+                  solutionCode={lesson.codingChallenge.solutionCode}
+                  title={lesson.codingChallenge.title}
+                  onSuccess={() =>
+                    markChallengeSolved(`${lesson.id}-ch`, 35, lesson.codingChallenge.title)
+                  }
+                />
               </div>
-            ))}
-          </div>
-          <div className="mt-5">
-            <ConceptDiagram type={lesson.diagramType} />
-          </div>
-        </section>
+            )}
 
-        {/* Step by Step */}
-        <section className="cv-card p-6">
-          <h2 className="text-base font-bold">Step-by-Step Breakdown</h2>
-          <div className="mt-4 grid gap-3 sm:grid-cols-3">
-            {lesson.stepByStep.map((s) => (
-              <div key={s.step} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
-                <span className="font-mono-code text-xs font-bold text-violet-300">STEP {s.step}</span>
-                <p className="mt-1 text-sm font-semibold">{s.title}</p>
-                <p className="font-telugu mt-1 text-xs text-[var(--text-secondary)]">{s.telugu}</p>
+            {deepTab === "quiz" && (
+              <div className="space-y-4">
+                {quizItems.map((q) => {
+                  const picked = selectedAnswers[q.id];
+                  const checked = submittedQuiz[q.id];
+                  const isCorrect =
+                    typeof q.correctAnswer === "string" &&
+                    picked?.trim().toLowerCase() === q.correctAnswer.trim().toLowerCase();
+                  return (
+                    <div key={q.id} className="cv-card p-4">
+                      <p className="text-sm font-semibold">{q.prompt}</p>
+                      {q.options ? (
+                        <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                          {q.options.map((opt) => (
+                            <button
+                              key={opt}
+                              onClick={() => {
+                                setSelectedAnswers((prev) => ({ ...prev, [q.id]: opt }));
+                                setSubmittedQuiz((prev) => ({ ...prev, [q.id]: true }));
+                                recordQuizAttempt(q.id, q.topic, opt === q.correctAnswer, q.xp);
+                              }}
+                              className={`rounded-xl border px-3 py-2 text-left text-xs font-medium ${
+                                picked === opt
+                                  ? opt === q.correctAnswer
+                                    ? "border-[#5d8233] bg-[#cfe3b2] text-[#1d1b18]"
+                                    : "border-[#b5483a] bg-[#f4d3cd] text-[#1d1b18]"
+                                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)]"
+                              }`}
+                            >
+                              {opt}
+                            </button>
+                          ))}
+                        </div>
+                      ) : null}
+                      {checked && (
+                        <div className="mt-3 rounded-lg bg-[var(--bg-surface)] p-3 text-xs">
+                          <p className="font-bold">{isCorrect ? "Correct!" : `Answer: ${String(q.correctAnswer)}`}</p>
+                          <p className="font-telugu mt-1">{q.teluguExplanation}</p>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
-            ))}
-          </div>
-        </section>
+            )}
 
-        {/* Code Example & Line-by-Line Telugu */}
-        <section className="cv-card p-6">
-          <div className="mb-4 flex items-center justify-between">
-            <h2 className="text-base font-bold">Code Example &amp; Line-by-Line Telugu Explanation</h2>
-            <Badge variant="blue">{lesson.codeExample.language.toUpperCase()}</Badge>
-          </div>
-          <div className="grid gap-4 lg:grid-cols-2">
-            <div>
-              <pre className="overflow-x-auto rounded-xl border border-slate-800 bg-[#070b14] p-4 font-mono-code text-xs leading-6 text-slate-100">
-                {lesson.codeExample.code}
-              </pre>
-              <div className="mt-3 rounded-xl border border-emerald-500/25 bg-emerald-500/10 p-3">
-                <p className="text-[10px] font-semibold tracking-wider text-emerald-300 uppercase">Output</p>
-                <pre className="mt-1 whitespace-pre-wrap font-mono-code text-xs text-emerald-200">
-                  {lesson.codeExample.output}
-                </pre>
-              </div>
-            </div>
-            <div className="space-y-2.5">
-              {lesson.lineByLine.map((lb) => (
-                <div key={lb.line} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3">
-                  <div className="flex items-center gap-2 font-mono-code text-[11px]">
-                    <span className="rounded bg-violet-500/20 px-1.5 py-0.5 text-violet-300">L{lb.line}</span>
-                    <code className="truncate text-cyan-300">{lb.code}</code>
+            {deepTab === "lines" && (
+              <div className="grid gap-2.5 md:grid-cols-2">
+                {lesson.lineByLine.map((lb) => (
+                  <div key={lb.line} className="cv-card p-3.5">
+                    <div className="flex items-center gap-2 font-mono-code text-[11px]">
+                      <span className="rounded border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-1.5 py-0.5 font-bold">
+                        L{lb.line}
+                      </span>
+                      <code className="truncate text-[var(--accent-text)]">{lb.code}</code>
+                    </div>
+                    <p className="font-telugu mt-1.5 text-xs text-[var(--text-secondary)]">{lb.telugu}</p>
                   </div>
-                  <p className="font-telugu mt-1.5 text-xs text-[var(--text-secondary)]">{lb.telugu}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Common Beginner Mistakes */}
-        <section className="cv-card p-6">
-          <div className="mb-4 flex items-center gap-2">
-            <AlertTriangle className="h-4 w-4 text-rose-400" />
-            <h2 className="text-base font-bold">Common Beginner Mistakes</h2>
-          </div>
-          <div className="grid gap-4 md:grid-cols-2">
-            {lesson.commonMistakes.map((m) => (
-              <div key={m.title} className="rounded-xl border border-rose-500/20 bg-[var(--bg-elevated)] p-4">
-                <p className="text-sm font-semibold">{m.title}</p>
-                <div className="mt-2.5 space-y-2 font-mono-code text-[11px]">
-                  <div className="rounded-lg bg-rose-500/10 p-2 text-rose-300">✗ {m.wrongCode}</div>
-                  <div className="rounded-lg bg-emerald-500/10 p-2 text-emerald-300">✓ {m.rightCode}</div>
-                </div>
-                <p className="font-telugu mt-2 text-xs text-[var(--text-secondary)]">{m.teluguWhy}</p>
+                ))}
               </div>
-            ))}
-          </div>
-        </section>
+            )}
 
-        {/* Interactive Coding Challenge */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-base font-bold">Try It: {lesson.codingChallenge.title}</h2>
-            <Badge variant="violet">+35 XP</Badge>
-          </div>
-          <p className="text-sm text-[var(--text-secondary)]">{lesson.codingChallenge.instructions}</p>
-          <p className="font-telugu text-xs text-cyan-300">Hint: {lesson.codingChallenge.teluguHint}</p>
-          <PythonEditor
-            initialCode={lesson.codingChallenge.starterCode}
-            expectedOutput={lesson.codingChallenge.expectedOutput}
-            solutionCode={lesson.codingChallenge.solutionCode}
-            title={lesson.codingChallenge.title}
-            onSuccess={() =>
-              markChallengeSolved(lesson.id + "-ch", 35, lesson.codingChallenge.title)
-            }
-          />
-        </section>
-
-        {/* Inline Quick Quiz */}
-        {quizItems.length > 0 && (
-          <section className="cv-card p-6">
-            <h2 className="text-base font-bold">Quick Knowledge Check</h2>
-            <div className="mt-4 space-y-5">
-              {quizItems.map((q) => {
-                const picked = selectedAnswers[q.id];
-                const checked = submittedQuiz[q.id];
-                const isCorrect =
-                  typeof q.correctAnswer === "string" &&
-                  picked?.trim().toLowerCase() === q.correctAnswer.trim().toLowerCase();
-
-                return (
-                  <div key={q.id} className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-4">
-                    <p className="text-sm font-semibold">{q.prompt}</p>
-                    {q.codeSnippet && (
-                      <pre className="mt-2 rounded-lg bg-[#070b14] p-3 font-mono-code text-xs text-cyan-200">
-                        {q.codeSnippet}
-                      </pre>
-                    )}
-                    {q.options ? (
-                      <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                        {q.options.map((opt) => (
-                          <button
-                            key={opt}
-                            onClick={() => {
-                              setSelectedAnswers((prev) => ({ ...prev, [q.id]: opt }));
-                              setSubmittedQuiz((prev) => ({ ...prev, [q.id]: true }));
-                              const ok = opt === q.correctAnswer;
-                              recordQuizAttempt(q.id, q.topic, ok, q.xp);
-                            }}
-                            className={`rounded-xl border px-3 py-2 text-left text-xs font-medium transition ${
-                              picked === opt
-                                ? opt === q.correctAnswer
-                                  ? "border-emerald-500 bg-emerald-500/15 text-emerald-200"
-                                  : "border-rose-500 bg-rose-500/15 text-rose-200"
-                                : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-violet-500/40"
-                            }`}
-                          >
-                            {opt}
-                          </button>
-                        ))}
+            {deepTab === "mistakes" && (
+              <div className="grid gap-4 md:grid-cols-2">
+                {lesson.commonMistakes.map((m) => (
+                  <div key={m.title} className="cv-card p-4">
+                    <p className="text-sm font-semibold">{m.title}</p>
+                    <div className="mt-2.5 space-y-2 font-mono-code text-[11px]">
+                      <div className="rounded-lg border border-[#d6958b] bg-[#f4d3cd]/60 p-2 text-[#7c271c]">
+                        ✗ {m.wrongCode}
                       </div>
-                    ) : (
-                      <div className="mt-3 flex gap-2">
-                        <input
-                          type="text"
-                          value={picked ?? ""}
-                          onChange={(e) => setSelectedAnswers((prev) => ({ ...prev, [q.id]: e.target.value }))}
-                          placeholder="Type your answer..."
-                          className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs"
-                        />
-                        <button
-                          onClick={() => {
-                            setSubmittedQuiz((prev) => ({ ...prev, [q.id]: true }));
-                            const ok =
-                              typeof q.correctAnswer === "string" &&
-                              (picked ?? "").trim().toLowerCase() === q.correctAnswer.trim().toLowerCase();
-                            recordQuizAttempt(q.id, q.topic, ok, q.xp);
-                          }}
-                          className="cv-btn-primary px-4 py-2 text-xs"
-                        >
-                          Check
-                        </button>
+                      <div className="rounded-lg border border-[#8eb060] bg-[#cfe3b2]/60 p-2 text-[#1f2d14]">
+                        ✓ {m.rightCode}
                       </div>
-                    )}
-                    {checked && (
-                      <div className="mt-3 space-y-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-xs">
-                        <p className={`font-bold ${isCorrect ? "text-emerald-400" : "text-rose-400"}`}>
-                          {isCorrect ? "Correct!" : `Not quite — Correct answer: ${String(q.correctAnswer)}`}
-                        </p>
-                        <p className="font-telugu text-[var(--text-primary)]">{q.teluguExplanation}</p>
-                        <p className="text-[var(--text-muted)]">{q.englishExplanation}</p>
-                      </div>
-                    )}
+                    </div>
+                    <p className="font-telugu mt-2 text-xs text-[var(--text-secondary)]">{m.teluguWhy}</p>
                   </div>
-                );
-              })}
-            </div>
+                ))}
+              </div>
+            )}
+
+            {deepTab === "interview" && (
+              <div className="grid gap-3 md:grid-cols-2">
+                {lesson.interviewQuestions.map((iq) => (
+                  <div key={iq.question} className="cv-card p-4 text-xs">
+                    <p className="font-bold">Q: {iq.question}</p>
+                    <p className="mt-1.5 text-[var(--text-secondary)]">A: {iq.englishAnswer}</p>
+                    <p className="font-telugu mt-1.5 text-[var(--accent-text)]">Tip: {iq.teluguTip}</p>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
-        )}
+        </div>
+      </div>
 
-        {/* Memory Notes, Quick Revision, Interview Questions & Practical App */}
-        <section className="grid gap-5 md:grid-cols-2">
-          <div className="cv-card p-6">
-            <h2 className="text-base font-bold">Memory Notes &amp; Quick Revision</h2>
-            <p className="font-telugu mt-2 text-sm font-semibold text-cyan-300">
-              {lesson.memoryNotes.oneLineTelugu}
-            </p>
-            <ul className="mt-3 space-y-1.5 text-xs text-[var(--text-secondary)]">
-              {lesson.quickRevision.map((r) => (
-                <li key={r}>• {r}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="cv-card p-6">
-            <div className="flex items-center gap-2">
-              <Briefcase className="h-4 w-4 text-violet-400" />
-              <h2 className="text-base font-bold">Interview Preparation</h2>
-            </div>
-            <div className="mt-3 space-y-3">
-              {lesson.interviewQuestions.map((iq) => (
-                <div key={iq.question} className="rounded-xl bg-[var(--bg-elevated)] p-3 text-xs">
-                  <p className="font-semibold text-[var(--text-primary)]">Q: {iq.question}</p>
-                  <p className="mt-1 text-[var(--text-secondary)]">A: {iq.englishAnswer}</p>
-                  <p className="font-telugu mt-1 text-cyan-300">Tip: {iq.teluguTip}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Practical Application */}
-        <section className="cv-card p-6">
-          <h2 className="text-base font-bold">Real-World Application: {lesson.practicalApplication.title}</h2>
-          <p className="font-telugu mt-2 text-sm text-[var(--text-secondary)]">
-            {lesson.practicalApplication.telugu}
-          </p>
-          <div className="mt-3 flex flex-wrap gap-2">
-            {lesson.practicalApplication.examples.map((ex) => (
-              <Badge key={ex} variant="default">{ex}</Badge>
-            ))}
-          </div>
-        </section>
-
-        {/* Completion Action Bar */}
-        <footer className="cv-card flex flex-wrap items-center justify-between gap-4 border-[var(--border-strong)] bg-[var(--bg-elevated)] p-5">
-          <div>
-            <p className="text-sm font-bold">
-              {completed ? "Lesson Completed!" : "Finished reading & practicing?"}
-            </p>
-            <p className="text-xs text-[var(--text-secondary)]">
-              {completed ? "You already earned XP for this lesson." : `Mark complete to earn +${lesson.xpReward} XP and update your streak.`}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            {!completed && (
-              <button
-                onClick={() => completeLesson(lesson.id, lesson.xpReward, lesson.title)}
-                className="cv-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
-              >
-                <Sparkles className="h-4 w-4" /> Mark Complete (+{lesson.xpReward} XP)
+      {/* Mobile Course Tree Drawer */}
+      {treeOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs lg:hidden"
+          onClick={() => setTreeOpen(false)}
+        >
+          <div
+            className="h-full w-72 border-r border-[var(--border-subtle)] bg-[var(--bg-elevated)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
+              <span className="font-mono-code text-xs font-bold">Course Tree (20 Worlds)</span>
+              <button onClick={() => setTreeOpen(false)} aria-label="Close course tree">
+                <X className="h-4 w-4" />
               </button>
-            )}
-            {nextLesson && (
-              <Link
-                href={`/lesson/${nextLesson.id}`}
-                className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-5 py-2.5 text-sm font-semibold hover:bg-[var(--bg-surface-hover)]"
-              >
-                Next Lesson <ArrowRight className="h-4 w-4" />
-              </Link>
-            )}
+            </div>
+            <div className="h-[calc(100%-3rem)]">{renderTree()}</div>
           </div>
-        </footer>
-      </article>
+        </div>
+      )}
+
       <ReelModeModal lesson={lesson} open={reelOpen} onClose={() => setReelOpen(false)} />
-    </AppShell>
+    </div>
   );
 }

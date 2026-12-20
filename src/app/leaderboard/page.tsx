@@ -98,17 +98,17 @@ export default function LeaderboardPage() {
                   <span
                     className={`flex h-7 w-7 items-center justify-center rounded-lg font-mono-code text-xs font-bold ${
                       idx === 0
-                        ? "bg-amber-500/20 text-amber-300"
+                        ? "border border-[#d0683a]/40 bg-[#d0683a]/15 text-[#9c421a]"
                         : idx === 1
-                          ? "bg-slate-400/20 text-slate-200"
+                          ? "border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)]"
                           : idx === 2
-                            ? "bg-orange-500/20 text-orange-300"
+                            ? "border border-[#d8892b]/40 bg-[#d8892b]/15 text-[#8a510c]"
                             : "text-[var(--text-muted)]"
                     }`}
                   >
                     {idx + 1}
                   </span>
-                  <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/20 text-xs font-bold text-indigo-200">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-xs font-bold text-[var(--text-primary)]">
                     {entry.initials}
                   </div>
                   <div>
