@@ -740,4 +740,102 @@ print("Cache keys:", list(cache.keys()))`,
     hasAudioScript: true,
     isPublished: true,
   },
+  {
+    id: "l-uber-1",
+    worldSlug: "system-design-pro",
+    moduleTitle: "Module 3: Real-World Geolocation",
+    order: 4,
+    title: "How Uber Predicts Your ETA & Surge Price",
+    slug: "how-uber-predicts-eta-and-surge",
+    level: "Intermediate",
+    durationMinutes: 5,
+    xpReward: 75,
+    objectives: [
+      "Understand how H3 / Geohash hexagonal cells find nearby drivers fast.",
+      "See how road graph routing + live traffic gives realistic ETAs.",
+      "Learn how demand/supply ratio inside one hex cell drives surge pricing.",
+    ],
+    teluguExplanationParagraphs: [
+      "మీరు Uber open చేయగానే 3 నిమిషాల్లో cab వస్తుందని & ₹210 అవుతుందని second లో ఎలా చెప్తుంది?",
+      "మొదట city ని hexagonal tiles (**H3 Geospatial Grid**) గా split చేసి, మీ cell + చుట్టుపక్కల 6 cells లోని drivers ని మాత్రమే fetch చేస్తుంది — world మొత్తం scan చేయదు!",
+      "ఆ తర్వాత **Shortest-Path Graph + Live Traffic** తో cab pickup ETA calculate చేసి, మీ cell లో demand/supply ratio బట్టి (e.g., 10 riders vs 4 cabs) surge multiplier apply చేస్తుంది.",
+    ],
+    englishDefinition:
+      "Uber partitions cities into hierarchical H3 hexagons for fast nearby-driver lookup, combines road-graph routing with live GPS traffic speeds to predict ETA, and computes localized surge pricing from real-time rider demand versus driver supply per cell.",
+    realLifeAnalogy: {
+      title: "Honeycomb Traffic Guard",
+      teluguStory:
+        "ఒక honeybee hive (తేనెపట్టు) లోని ప్రతి cell లో ఎంతమంది riders & ఎంతమంది drivers ఉన్నారో count చేస్తారు. వర్షం పడి riders ఎక్కువ, cabs తక్కువ ఉన్న cell లో మాత్రమే price పెరుగుతుంది!",
+      mapping: [
+        { realWorld: "Honeycomb tile over your street", programming: "H3 Hexagon spatial index" },
+        { realWorld: "Checking only nearby auto stands", programming: "Adjacent cell k-ring lookup" },
+        { realWorld: "Rainy-day demand vs cabs", programming: "Demand / Supply surge ratio" },
+      ],
+    },
+    diagramType: "system-design",
+    stepByStep: [
+      { step: 1, title: "Locate H3 Hex Cell", telugu: "Your GPS `(lat, lng)` ని ఒక hexagonal cell ID గా convert చేస్తారు." },
+      { step: 2, title: "Fetch Nearby Cabs", telugu: "Cache నుండి ఆ cell + 6 neighbor cells లోని active drivers list వస్తుంది." },
+      { step: 3, title: "Compute Traffic ETA", telugu: "Road graph + live GPS speed బట్టి shortest travel-time route & ETA estimate అవుతుంది." },
+      { step: 4, title: "Local Surge Price", telugu: "Same hex cell లో riders / drivers ratio ఎక్కువైతే surge multiplier apply అవుతుంది." },
+    ],
+    codeExample: {
+      language: "python",
+      code: `# Simple Uber Surge & ETA estimator
+base_fare = 120
+riders = 10
+drivers = 4
+
+surge = round(min(2.5, max(1.0, riders / drivers)), 2)
+eta_mins = 3 + max(0, (riders - drivers))
+print("Surge:", surge, "x | Fare: Rs", round(base_fare * surge))
+print("ETA:", eta_mins, "mins")`,
+      output: "Surge: 2.5 x | Fare: Rs 300\nETA: 9 mins",
+    },
+    lineByLine: [
+      { line: "6", code: "surge = min(2.5, max(1.0, riders / drivers))", telugu: "Capped surge multiplier: riders ఎక్కువైనా price fair cap (`2.5x`) దాటకుండా guard." },
+      { line: "7", code: "eta_mins = 3 + max(0, (riders - drivers))", telugu: "Traffic / queue pressure పెరిగేకొద్దీ realistic wait time చూపిస్తుంది." },
+    ],
+    commonMistakes: [
+      {
+        title: "Using straight-line distance for ETA",
+        wrongCode: "# distance_km / 40kmph (ignores one-ways, flyovers & traffic!)",
+        rightCode: "# Weighted road graph + live GPS segment speeds",
+        teluguWhy: "Map మీద 2 km దగ్గరగా కనిపించినా river లేదా U-turn ఉంటే 15 minutes పట్టొచ్చు!",
+      },
+    ],
+    memoryNotes: {
+      oneLineTelugu: "H3 Hex finds nearby cabs; Traffic Graph gives ETA; Demand/Supply sets surge.",
+      keyPoints: ["H3 / Geohash avoids full driver table scan", "Road graph > straight-line distance", "Always cap surge multipliers"],
+      memoryTrick: "Hex → Route → Ratio.",
+    },
+    quickRevision: [
+      "H3 hexagons index driver GPS pings for instant k-ring lookup.",
+      "ETA uses weighted road graphs plus live traffic speeds.",
+      "Localized demand/supply ratio drives dynamic surge pricing.",
+    ],
+    codingChallenge: {
+      title: "Calculate Surge Fare",
+      instructions: "Given base = 100 and multiplier = 1.5, print the rounded fare.",
+      teluguHint: "print(round(base * multiplier)) వాడండి.",
+      starterCode: `base = 100\nmultiplier = 1.5\n# Print rounded fare\n`,
+      solutionCode: `base = 100\nmultiplier = 1.5\nprint(round(base * multiplier))`,
+      expectedOutput: "150",
+    },
+    interviewQuestions: [
+      {
+        question: "Why does Uber prefer H3 hexagons over square grid cells for geospatial indexing?",
+        englishAnswer: "Every neighbor of a hexagon shares an edge and sits at the exact same center-to-center distance, avoiding the diagonal distortion of square grids and making k-ring radius queries and surge smoothing more uniform.",
+        teluguTip: "Hexagon = all 6 neighbors equal distance (no corner distortion like squares!).",
+      },
+    ],
+    practicalApplication: {
+      title: "Mobility & Delivery Tech",
+      telugu: "Uber, Ola, Rapido, Swiggy & Blinkit అన్నీ geospatial hex grids + live ETA engines వాడతాయి.",
+      examples: ["Uber / Ola / Rapido surge maps", "Swiggy / Zomato rider matching", "Google Maps live traffic ETA"],
+    },
+    quizQuestionIds: ["q-sys-1"],
+    hasAudioScript: true,
+    isPublished: true,
+  },
 ];

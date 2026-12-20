@@ -66,6 +66,16 @@ export function GlossaryText({
           <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
             <strong className="text-[var(--text-primary)]">English:</strong> {selected.english}
           </p>
+          <a
+            href={`https://www.youtube.com/results?search_query=${encodeURIComponent(
+              `${selected.term} explained simply in 5 minutes`
+            )}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-2 inline-block font-mono-code text-[10px] font-semibold text-[var(--accent-text)] hover:underline"
+          >
+            Still unclear? Quick YouTube search →
+          </a>
         </div>
       )}
     </div>

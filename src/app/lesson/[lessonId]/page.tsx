@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
   ArrowRight,
@@ -32,6 +32,7 @@ import { REALWORLD_EXAMPLES } from "@/data/realworld-examples";
 type DeepTab = "practice" | "quiz" | "lines" | "mistakes" | "interview";
 
 export default function LessonStudioPage() {
+  const router = useRouter();
   const params = useParams<{ lessonId: string }>();
   const lesson = getLessonById(params?.lessonId ?? "");
   const {
@@ -82,7 +83,7 @@ export default function LessonStudioPage() {
     setSubmittedQuiz({});
   }, [lesson?.id]);
 
-  // Keyboard Left / Right arrow navigation (disabled while typing inside editor/inputs)
+  // Keyboard navigation: ←/→ change step, ↑/↓ change lesson (disabled while typing)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
@@ -91,11 +92,19 @@ export default function LessonStudioPage() {
         setStep((s) => Math.min(Math.max(0, steps.length - 1), s + 1));
       } else if (e.key === "ArrowLeft") {
         setStep((s) => Math.max(0, s - 1));
+      } else if ((e.key === "ArrowDown" || e.key === "ArrowUp") && lesson) {
+        const idx = LESSONS.findIndex((l) => l.id === lesson.id);
+        if (idx === -1) return;
+        const target = e.key === "ArrowDown" ? LESSONS[idx + 1] : LESSONS[idx - 1];
+        if (target) {
+          e.preventDefault();
+          router.push(`/lesson/${target.id}`);
+        }
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [steps.length]);
+  }, [steps.length, lesson, router]);
 
   if (!lesson) {
     return (
@@ -252,7 +261,7 @@ export default function LessonStudioPage() {
                   {completed && <Badge variant="emerald">Completed</Badge>}
                 </div>
                 <span className="font-mono-code text-[11px] text-[var(--text-muted)]">
-                  ← / → keys work
+                  ← / → step · ↑ / ↓ lesson
                 </span>
               </div>
 

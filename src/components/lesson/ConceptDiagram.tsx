@@ -80,15 +80,15 @@ const NODE_DETAILS: Record<string, DiagramNodeInfo[]> = {
     { label: "Joined Output", stat: "combined rows", telugu: "Matching user + order details ఒకే clean table లో!", english: "INNER keeps matches; LEFT keeps all users.", example: "Ravi | Order #42" },
   ],
   "netflix-stream": [
-    { label: "Play Click (AWS)", stat: "~35 ms API", telugu: "Control Plane: మీ auth, profile & movie metadata check చేసి nearest CDN URLs ఇస్తుంది.", english: "Control plane handles catalog, auth & CDN routing.", example: "POST /play -> cdn-hyd-03" },
+    { label: "Play Click (AWS)", stat: "15,000 titles", telugu: "Control Plane: 15,000 titles నుండి ~500 candidates pick చేసి, auth & nearest CDN URLs ఇస్తుంది.", english: "Control plane handles catalog, auth & CDN routing.", example: "15,000 -> 500 -> 40 rows (<200ms)" },
     { label: "Open Connect CDN", stat: "~8 ms edge", telugu: "మీ ISP (Jio/Airtel) లోపలే cached ఉన్న movie shelf నుండి bytes వస్తాయి — USA వెళ్ళదు!", english: "Edge servers inside ISPs eliminate cross-ocean latency.", example: "Pre-cached overnight at 3 AM" },
     { label: "2s Video Chunks", stat: "360p → 4K", telugu: "Movie ని ఒకే 4GB file కాకుండా 2–4 second chunks గా multi-quality లో store చేస్తారు.", english: "HLS/DASH segmented bitrate ladder.", example: "chunk_014_1080p.m4s" },
     { label: "ABR Player Switch", stat: "0 rebuffers", telugu: "Network slow అయితే next chunk ని auto గా 360p కి మార్చి playback smooth గా ఉంచుతుంది.", english: "Adaptive Bitrate reacts to real-time bandwidth & buffer.", example: "4G drops -> auto 360p" },
   ],
   "amazon-scale": [
-    { label: "Search Query", stat: "100M+ items", telugu: "User 'wireless earbuds' type చేస్తే full table scan (O(N)) చేయదు!", english: "Incoming multi-word product query.", example: "query = 'wireless earbuds'" },
-    { label: "Inverted Index", stat: "~15 ms HIT", telugu: "Book వెనక index లాగా ప్రతి word -> product IDs Hash Map లో ready గా ఉంటుంది.", english: "Token -> posting list intersected in milliseconds.", example: "{'earbuds': [101, 205]}" },
-    { label: "Atomic Stock Lock", stat: "0 oversells", telugu: "Flash sale లో 1 phone కి 10k clicks వచ్చినా `WHERE stock > 0` single winner ని pick చేస్తుంది.", english: "Conditional atomic update prevents race conditions.", example: "stock = 1 -> 1 winner, 9,999 Sold Out" },
+    { label: "Search Query", stat: "100M+ items", telugu: "User 'wireless earbuds' type చేస్తే full table scan (O(N)) చేయదు!", english: "Incoming multi-word product query.", example: "100M items -> 240 matched" },
+    { label: "Inverted Index", stat: "240 hits · 15ms", telugu: "Book వెనక index లాగా ప్రతి word -> product IDs Hash Map లో ready గా ఉంటుంది.", english: "Token -> posting list intersected in milliseconds.", example: "{'earbuds': [101, 205]}" },
+    { label: "Atomic Stock Lock", stat: "1 lock · 0 bugs", telugu: "Flash sale లో 1 phone కి 10k clicks వచ్చినా `WHERE stock > 0` single winner ని pick చేస్తుంది.", english: "Conditional atomic update prevents race conditions.", example: "stock = 1 -> 1 winner, 9,999 Sold Out" },
     { label: "Idempotent + Queue", stat: "async safe", telugu: "Retry అయినా double charge అవ్వదు; email/shipping background queue లో run అవుతాయి.", english: "Idempotency keys guard payments; queues decouple fulfillment.", example: "SQS -> Warehouse -> SMS" },
   ],
   "facebook-graph": [
