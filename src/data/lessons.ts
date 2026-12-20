@@ -5,6 +5,7 @@ import { PRO_LESSONS } from "@/data/lessons-pro";
 import { SYSTEMS_LESSONS } from "@/data/lessons-systems";
 import { REALWORLD_LESSONS } from "@/data/lessons-realworld";
 import { AI_ENG_LESSONS } from "@/data/lessons-ai-eng";
+import { AGENTIC_PRO_LESSONS } from "@/data/lessons-agentic-pro";
 
 const CORE_LESSONS: Lesson[] = [
   {
@@ -1235,6 +1236,7 @@ export const LESSONS: Lesson[] = [
   ...SYSTEMS_LESSONS,
   ...REALWORLD_LESSONS,
   ...AI_ENG_LESSONS,
+  ...AGENTIC_PRO_LESSONS,
 ];
 
 export function getLessonById(id: string): Lesson | undefined {

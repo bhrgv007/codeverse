@@ -533,4 +533,130 @@ export const EXTRA_QUIZ_QUESTIONS: QuizQuestion[] = [
       "Repeatable golden evaluation suites catch quality, grounding, latency, and cost regressions automatically before changes reach users.",
     xp: 40,
   },
+  {
+    id: "q-pe-1",
+    lessonId: "l-pe-1",
+    worldSlug: "genai",
+    topic: "Prompt Engineering",
+    type: "mcq",
+    difficulty: "Easy",
+    prompt: "Which prompting technique best locks down exact output format and classification tone by showing 2–3 examples?",
+    options: [
+      "Few-Shot prompting",
+      "Leaving the prompt completely blank",
+      "Raising temperature to 2.0",
+      "Removing the output schema",
+    ],
+    correctAnswer: "Few-Shot prompting",
+    teluguExplanation:
+      "Rules వివరించే బదులు 2–3 input → output examples చూపించడాన్ని **Few-Shot prompting** అంటారు!",
+    englishExplanation:
+      "Few-shot prompting anchors tone, label choices, and formatting by demonstrating concrete input-output pairs directly inside the prompt.",
+    xp: 30,
+  },
+  {
+    id: "q-ag-1",
+    lessonId: "l-ag-1",
+    worldSlug: "agentic-adk",
+    topic: "Tool Calling & Agents",
+    type: "mcq",
+    difficulty: "Medium",
+    prompt: "During LLM tool calling, who actually executes the Python/API function?",
+    options: [
+      "Your application backend after validating the LLM's JSON arguments",
+      "The GPU matrix multiplier executes SQL directly",
+      "The browser CSS stylesheet",
+      "Nobody — the LLM invents the database result",
+    ],
+    correctAnswer: "Your application backend after validating the LLM's JSON arguments",
+    teluguExplanation:
+      "LLM కేవలం JSON request (tool name + args) మాత్రమే ఇస్తుంది — **real execution మీ backend లో** validation తర్వాత జరుగుతుంది!",
+    englishExplanation:
+      "Tool calling decouples reasoning from execution: the model emits structured arguments and the host runtime executes the validated function safely.",
+    xp: 35,
+  },
+  {
+    id: "q-tok-1",
+    lessonId: "l-tok-1",
+    worldSlug: "genai",
+    topic: "Token Optimization",
+    type: "mcq",
+    difficulty: "Medium",
+    prompt: "Where should dynamic values like live timestamps and the new user message go to maximize Prompt Cache hits?",
+    options: [
+      "At the end of the prompt, after all static instructions and shared docs",
+      "At line 1 before the system prompt",
+      "Repeated every 3 lines",
+      "Inside the model filename",
+    ],
+    correctAnswer: "At the end of the prompt, after all static instructions and shared docs",
+    teluguExplanation:
+      "Static prefix ముందే ఉంటే cache HIT అవుతుంది — dynamic values ఎప్పుడూ **చివరలో** పెట్టాలి!",
+    englishExplanation:
+      "Prefix caching hashes tokens from the start of the prompt; putting changing values at the end preserves the entire reusable prefix.",
+    xp: 35,
+  },
+  {
+    id: "q-eff-1",
+    lessonId: "l-eff-1",
+    worldSlug: "ai-ml",
+    topic: "Efficient Models",
+    type: "mcq",
+    difficulty: "Hard",
+    prompt: "How does LoRA dramatically reduce GPU VRAM needed to fine-tune a large language model?",
+    options: [
+      "It freezes the base model and trains only tiny low-rank adapter matrices (~0.5% of weights)",
+      "It deletes the transformer attention layers",
+      "It replaces floats with plain text files",
+      "It disables backpropagation completely",
+    ],
+    correctAnswer: "It freezes the base model and trains only tiny low-rank adapter matrices (~0.5% of weights)",
+    teluguExplanation:
+      "**LoRA** base weights freeze చేసి చిన్న adapter patch మాత్రమే train చేస్తుంది — massive VRAM save!",
+    englishExplanation:
+      "LoRA avoids full-weight optimizer states by updating only compact low-rank adapter matrices attached to frozen pretrained layers.",
+    xp: 40,
+  },
+  {
+    id: "q-sup-1",
+    lessonId: "l-sup-1",
+    worldSlug: "agentic-adk",
+    topic: "Plugins & Skills",
+    type: "mcq",
+    difficulty: "Medium",
+    prompt: "Why do modern agent frameworks load modular SKILL.md playbooks on demand instead of stuffing everything into one giant prompt?",
+    options: [
+      "It cuts token cost and prevents long-context instruction drift",
+      "Markdown files cannot exceed 10 lines",
+      "LLMs refuse to read more than 2 words",
+      "It disables all MCP tools",
+    ],
+    correctAnswer: "It cuts token cost and prevents long-context instruction drift",
+    teluguExplanation:
+      "Relevant skill మాత్రమే load చేస్తే tokens save అయ్యి, agent instructions **exact గా follow** అవుతుంది!",
+    englishExplanation:
+      "On-demand skills keep the active context lean, reducing token bills and improving adherence to task-specific instructions.",
+    xp: 35,
+  },
+  {
+    id: "q-vllm-1",
+    lessonId: "l-vllm-1",
+    worldSlug: "genai",
+    topic: "vLLM Serving",
+    type: "mcq",
+    difficulty: "Hard",
+    prompt: "Which two mechanisms give vLLM dramatically higher throughput than naive sequential generation?",
+    options: [
+      "PagedAttention (non-contiguous KV cache) and continuous batching",
+      "Converting weights to CSV and disabling caches",
+      "Serving only 1 user per day",
+      "Hardcoding responses in HTML",
+    ],
+    correctAnswer: "PagedAttention (non-contiguous KV cache) and continuous batching",
+    teluguExplanation:
+      "**PagedAttention** memory waste ఆపుతుంది; **Continuous Batching** GPU ని ఎప్పుడూ idle కాకుండా busy ఉంచుతుంది!",
+    englishExplanation:
+      "PagedAttention eliminates KV cache fragmentation while continuous batching schedules incoming requests dynamically as slots free up.",
+    xp: 40,
+  },
 ];

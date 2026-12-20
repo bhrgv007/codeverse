@@ -37,7 +37,7 @@ export const CAREER_PATHS: CareerPath[] = [
       "Support bot using propose-then-commit safety guardrails",
     ],
     worldSlugs: ["python", "genai", "agentic-adk", "system-design-pro"],
-    lessonIds: ["l-gen-1", "l-aie-2", "l-aie-3", "l-nflx-2", "l-amzn-1", "l-uber-1"],
+    lessonIds: ["l-pe-1", "l-gen-1", "l-ag-1", "l-tok-1", "l-aie-2", "l-vllm-1"],
     projectIds: ["p-9", "p-10", "p-11"],
     freeResources: [
       { label: "Google ADK (adk-python)", url: "https://github.com/google/adk-python" },
@@ -66,7 +66,7 @@ export const CAREER_PATHS: CareerPath[] = [
       "Neural network debugging checklist & overfitting benchmark",
     ],
     worldSlugs: ["python", "math-for-ai", "ai-ml", "how-netflix-works"],
-    lessonIds: ["l-aie-1", "l-nflx-2", "l-algo-1"],
+    lessonIds: ["l-aie-1", "l-eff-1", "l-nflx-2", "l-algo-1"],
     projectIds: ["p-8", "p-9"],
     freeResources: [
       { label: "Scikit-learn User Guide", url: "https://scikit-learn.org/stable/user_guide.html" },
@@ -95,7 +95,7 @@ export const CAREER_PATHS: CareerPath[] = [
       "Load-test report comparing batch sizes & token throughput",
     ],
     worldSlugs: ["cloud-architecture", "data-engineering", "ai-ml", "system-design-pro"],
-    lessonIds: ["l-aie-3", "l-amzn-2", "l-uber-1"],
+    lessonIds: ["l-vllm-1", "l-aie-3", "l-tok-1", "l-amzn-2"],
     projectIds: ["p-7", "p-11"],
     freeResources: [
       { label: "vLLM Documentation", url: "https://docs.vllm.ai/" },
@@ -240,7 +240,7 @@ export const CAREER_PATHS: CareerPath[] = [
       "Tool-calling workflow with explicit human approval before writes",
     ],
     worldSlugs: ["agentic-adk", "genai", "system-design-pro"],
-    lessonIds: ["l-aie-2", "l-eval-1", "l-aie-3"],
+    lessonIds: ["l-ag-1", "l-sup-1", "l-aie-2", "l-eval-1", "l-vllm-1"],
     projectIds: ["p-10", "p-11"],
     freeResources: [
       { label: "Google ADK Docs", url: "https://google.github.io/adk-docs/" },

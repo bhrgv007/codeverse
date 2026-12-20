@@ -48,4 +48,10 @@ export const GLOSSARY_TERMS: GlossaryEntry[] = [
   { term: "Fan-out", telugu: "ఒక post పెట్టగానే followers timelines లో distribute చేసే pattern (Push vs Pull hybrid).", english: "Process of distributing a single published event to many subscriber timelines." },
   { term: "LRU Cache", telugu: "Memory full అయితే చాలా కాలం నుండి వాడని old item ని evict చేసే O(1) cache.", english: "Least Recently Used cache combining a Hash Map and Doubly Linked List." },
   { term: "Binary Search", telugu: "Sorted data లో ప్రతి step కి half discard చేసి O(log n) లో target find చేసే algorithm.", english: "Logarithmic-time search that repeatedly halves a sorted search interval." },
+  { term: "Prompt Caching", telugu: "Static system prompt prefix ని cache చేసి repeated token cost 60–90% తగ్గించే trick.", english: "Reuses computed KV states for identical prompt prefixes across requests." },
+  { term: "LoRA", telugu: "Base model ని freeze చేసి <1% tiny adapter weights మాత్రమే fine-tune చేసే method.", english: "Low-Rank Adaptation — parameter-efficient fine-tuning via compact adapter matrices." },
+  { term: "Distillation", telugu: "Big teacher model answers తో small fast student model ని train చేయడం.", english: "Knowledge transfer from a large teacher model to a smaller, faster student model." },
+  { term: "MCP", telugu: "AI agents కి external tools/data connect చేయడానికి standard open protocol.", english: "Model Context Protocol — standardized interface exposing typed tools and resources to LLMs." },
+  { term: "ReAct Loop", telugu: "Reason → Act (Tool) → Observe cycle లో agent multi-step problems solve చేసే pattern.", english: "Iterative agent loop alternating reasoning, tool execution, and observation." },
+  { term: "PagedAttention", telugu: "OS virtual memory లాగా KV cache ని pages గా store చేసి GPU RAM waste ఆపే vLLM tech.", english: "Manages LLM KV cache in non-contiguous fixed-size blocks to eliminate fragmentation." },
 ];
