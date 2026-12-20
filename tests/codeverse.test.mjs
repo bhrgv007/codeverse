@@ -93,3 +93,56 @@ test("fieldbook advanced modules exist (SkillGraph, SRS, VariableTracer)", () =>
   assert.ok(!learnTxt.includes("bg-violet-600"), "Legacy bg-violet-600 should be removed");
   assert.ok(!learnTxt.includes("text-cyan-300"), "Legacy text-cyan-300 should be removed");
 });
+
+test("admin middleware fails closed in production without Supabase (unless demo mode opted in)", () => {
+  const mw = fs.readFileSync(path.join(root, "src/middleware.ts"), "utf8");
+  assert.ok(mw.includes('NODE_ENV === "production"'), "Middleware should check production env");
+  assert.ok(
+    mw.includes("CODEVERSE_ADMIN_DEMO_MODE"),
+    "Middleware should honor an explicit admin demo opt-in"
+  );
+  assert.ok(
+    mw.includes("status: 403"),
+    "Middleware should return 403 when admin is disabled in production"
+  );
+});
+
+test("rate limiting prefers shared Redis when REDIS_URL is set, with in-memory fallback", () => {
+  const rl = fs.readFileSync(path.join(root, "src/lib/rate-limit.ts"), "utf8");
+  assert.ok(rl.includes("REDIS_URL"), "Rate limiter should read REDIS_URL");
+  assert.ok(rl.includes("ioredis"), "Rate limiter should support ioredis");
+  assert.ok(rl.includes("memoryBuckets"), "Rate limiter should keep in-memory fallback");
+});
+
+test("sync module exports localStorage -> Supabase progress merge", () => {
+  const sync = fs.readFileSync(path.join(root, "src/lib/supabase/sync.ts"), "utf8");
+  assert.ok(
+    sync.includes("export async function mergeLocalProgressToSupabase"),
+    "mergeLocalProgressToSupabase should be exported"
+  );
+  assert.ok(sync.includes("user_progress"), "Merge should write user_progress");
+  assert.ok(sync.includes("lesson_bookmarks"), "Merge should write lesson_bookmarks");
+});
+
+
+test("every lesson quizQuestionId resolves to a real question in the quiz bank", () => {
+  const q1 = fs.readFileSync(path.join(root, "src/data/quizzes.ts"), "utf8");
+  const q2 = fs.readFileSync(path.join(root, "src/data/quizzes-extra.ts"), "utf8");
+  const validQuizIds = new Set([...(q1 + q2).matchAll(/id:\s*"(q-[^"]+)"/g)].map((m) => m[1]));
+
+  const lessonFiles = fs
+    .readdirSync(path.join(root, "src/data"))
+    .filter((f) => f.startsWith("lessons"));
+  const missing = [];
+  for (const file of lessonFiles) {
+    const txt = fs.readFileSync(path.join(root, "src/data", file), "utf8");
+    for (const match of txt.matchAll(/quizQuestionIds:\s*\[([^\]]*)\]/g)) {
+      for (const idMatch of match[1].matchAll(/"(q-[^"]+)"/g)) {
+        if (!validQuizIds.has(idMatch[1])) {
+          missing.push(`${file}: ${idMatch[1]}`);
+        }
+      }
+    }
+  }
+  assert.deepEqual(missing, [], `Broken quizQuestionIds: ${missing.join(", ")}`);
+});

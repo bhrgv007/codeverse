@@ -365,4 +365,46 @@ export const EXTRA_QUIZ_QUESTIONS: QuizQuestion[] = [
       "Hybrid fan-out prevents massive write amplification on high-fanout celebrity accounts while keeping normal timeline reads fast.",
     xp: 40,
   },
+  {
+    id: "q-algo-1",
+    lessonId: "l-algo-1",
+    worldSlug: "how-amazon-works",
+    topic: "Binary Search & LRU Cache",
+    type: "mcq",
+    difficulty: "Medium",
+    prompt: "Which two data structures combine to give an LRU Cache O(1) time complexity for both get and put?",
+    options: [
+      "Hash Map + Doubly Linked List",
+      "Sorted Array + Bubble Sort",
+      "Binary Tree + Stack",
+      "Queue + CSV File",
+    ],
+    correctAnswer: "Hash Map + Doubly Linked List",
+    teluguExplanation:
+      "**Hash Map** వల్ల key ని `O(1)` లో find చేస్తాం; **Doubly Linked List** వల్ల recent item ని front కి move చేసి oldest item ని `O(1)` లో evict చేస్తాం!",
+    englishExplanation:
+      "A Hash Map provides O(1) key lookup to cached nodes while a Doubly Linked List supports O(1) promotion to most-recent and eviction from the tail.",
+    xp: 35,
+  },
+  {
+    id: "q-uber-1",
+    lessonId: "l-uber-1",
+    worldSlug: "system-design-pro",
+    topic: "Geospatial Indexing & Surge",
+    type: "mcq",
+    difficulty: "Medium",
+    prompt: "Why does Uber prefer H3 hexagonal cells over square grids when finding nearby drivers and smoothing surge prices?",
+    options: [
+      "All 6 neighboring hexagons share an edge and sit at equal center-to-center distance",
+      "Hexagons use fewer GPS satellites",
+      "Square grids cannot store latitude and longitude",
+      "Hexagons eliminate the need for traffic routing graphs",
+    ],
+    correctAnswer: "All 6 neighboring hexagons share an edge and sit at equal center-to-center distance",
+    teluguExplanation:
+      "Square లో diagonal corners దూరంగా ఉంటాయి; **Hexagon** లో చుట్టుపక్కల 6 cells ఒకే equal distance లో ఉండి clean k-ring search & surge smoothing ఇస్తాయి!",
+    englishExplanation:
+      "Hexagonal grids avoid diagonal corner distortion present in square grids, giving uniform neighbor distances for radius queries and localized surge computation.",
+    xp: 35,
+  },
 ];

@@ -100,7 +100,7 @@ export const REALWORLD_EXAMPLES: RealWorldExample[] = [
     conceptsUsed: ["Weighted Graph", "Dijkstra / A* Algorithm", "Priority Queue (Min-Heap)"],
     architectureSteps: ["Road Nodes", "Live Traffic Weights", "Min-Heap Pop", "Shortest Path", "Turn-by-Turn ETA"],
     teluguExplanation:
-      "Prathi junction oka **Node**, prathi road oka **weighted Edge** (traffic time). **Dijkstra / A*** algorithm shortest total time route ని milliseconds లో calculate చేస్తుంది.",
+      "ప్రతి junction ఒక **Node**, ప్రతి road ఒక **weighted Edge** (traffic time). **Dijkstra / A*** algorithm shortest total time route ని milliseconds లో calculate చేస్తుంది.",
     englishSummary:
       "Navigation engines model road networks as weighted directed graphs and run A*/Dijkstra with heuristic pruning and live traffic edge weights.",
     pythonSnippet: `import heapq\npq = [(5, "Road A"), (2, "Road B")]\nheapq.heapify(pq)\nprint("Pick fastest:", heapq.heappop(pq))`,
