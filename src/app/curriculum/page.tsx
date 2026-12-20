@@ -48,7 +48,7 @@ export default function CurriculumPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Filter worlds or topics (e.g., RAG, SQL, Loops)..."
-              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2.5 pr-4 pl-9 text-sm focus:border-violet-500/60 focus:outline-none"
+              className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] py-2.5 pr-4 pl-9 text-sm focus:border-[var(--accent)] focus:outline-none"
             />
           </div>
           <select
@@ -79,7 +79,7 @@ export default function CurriculumPage() {
             <div key={world.id} className="cv-card flex flex-col justify-between p-6">
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono-code text-xs font-semibold text-cyan-300">
+                  <span className="font-mono-code text-xs font-semibold text-[var(--accent-text)]">
                     {world.category === "core" ? `WORLD ${String(world.order).padStart(2, "0")}` : "ADVANCED TRACK"}
                   </span>
                   <DifficultyBadge level={world.difficulty} />
@@ -108,7 +108,7 @@ export default function CurriculumPage() {
                 </span>
                 <Link
                   href={`/learn/${world.slug}`}
-                  className="inline-flex items-center gap-1 font-semibold text-violet-300 hover:text-cyan-300"
+                  className="inline-flex items-center gap-1 font-semibold text-[var(--accent-text)] hover:text-[var(--accent-hover)]"
                 >
                   Open World <ArrowRight className="h-3.5 w-3.5" />
                 </Link>

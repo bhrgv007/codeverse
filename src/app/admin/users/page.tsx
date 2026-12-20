@@ -31,7 +31,7 @@ export default function AdminUsersPage() {
                 <tr key={u.id}>
                   <td className="px-4 py-3 font-semibold">{u.name}</td>
                   <td className="px-4 py-3 text-[var(--text-secondary)]">{u.levelTitle}</td>
-                  <td className="px-4 py-3 font-mono-code text-cyan-300">{u.monthlyXp}</td>
+                  <td className="px-4 py-3 font-mono-code text-[var(--accent-text)]">{u.monthlyXp}</td>
                   <td className="px-4 py-3">
                     <span className="inline-flex items-center gap-1 text-amber-300">
                       <Flame className="h-3 w-3" /> {u.streak}d

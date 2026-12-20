@@ -55,7 +55,7 @@ export default function LeaderboardPage() {
                 key={t}
                 onClick={() => setTab(t)}
                 className={`rounded-lg px-3.5 py-1.5 capitalize ${
-                  tab === t ? "bg-violet-600 text-white" : "text-[var(--text-secondary)]"
+                  tab === t ? "bg-[var(--accent)] text-white" : "text-[var(--text-secondary)]"
                 }`}
               >
                 {t}
@@ -66,7 +66,7 @@ export default function LeaderboardPage() {
 
         <div className="cv-card flex flex-wrap items-center justify-between gap-3 p-4 text-xs">
           <div className="flex items-center gap-2 text-[var(--text-secondary)]">
-            <Lock className="h-4 w-4 text-cyan-400" />
+            <Lock className="h-4 w-4 text-[var(--accent-text)]" />
             <span>Your leaderboard visibility:</span>
           </div>
           <select
@@ -91,7 +91,7 @@ export default function LeaderboardPage() {
               <div
                 key={entry.id}
                 className={`flex items-center justify-between gap-4 px-5 py-4 ${
-                  entry.isCurrentUser ? "bg-violet-500/10" : ""
+                  entry.isCurrentUser ? "bg-[var(--accent-soft)]" : ""
                 }`}
               >
                 <div className="flex items-center gap-4">
@@ -127,7 +127,7 @@ export default function LeaderboardPage() {
                   <span className="hidden items-center gap-1 text-xs text-amber-300 sm:flex">
                     <Flame className="h-3.5 w-3.5" /> {entry.streak}d
                   </span>
-                  <span className="inline-flex items-center gap-1 font-mono-code text-sm font-bold text-cyan-300">
+                  <span className="inline-flex items-center gap-1 font-mono-code text-sm font-bold text-[var(--accent-text)]">
                     <Trophy className="h-3.5 w-3.5 text-amber-400" />
                     {tab === "monthly" ? entry.monthlyXp : entry.weeklyXp} XP
                   </span>

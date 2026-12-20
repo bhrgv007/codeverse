@@ -24,7 +24,7 @@ export default function AdminQuestionsPage() {
                   <DifficultyBadge level={q.difficulty} />
                   <Badge variant="default">{q.topic}</Badge>
                 </div>
-                <span className="text-xs font-semibold text-violet-300">+{q.xp} XP</span>
+                <span className="text-xs font-semibold text-[var(--accent-text)]">+{q.xp} XP</span>
               </div>
               <p className="mt-2 text-sm font-semibold">{q.prompt}</p>
               <p className="font-telugu mt-1 text-xs text-[var(--text-secondary)]">{q.teluguExplanation}</p>

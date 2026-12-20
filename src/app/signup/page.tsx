@@ -65,7 +65,7 @@ export default function SignupPage() {
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Sai Kiran Reddy"
                 required
-                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm focus:border-violet-500/60 focus:outline-none"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
             <div>
@@ -79,7 +79,7 @@ export default function SignupPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 required
-                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm focus:border-violet-500/60 focus:outline-none"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
             <div>
@@ -94,7 +94,7 @@ export default function SignupPage() {
                 placeholder="At least 6 characters"
                 minLength={6}
                 required
-                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm focus:border-violet-500/60 focus:outline-none"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
             {error && (
@@ -112,7 +112,7 @@ export default function SignupPage() {
           </form>
           <p className="mt-6 text-center text-xs text-[var(--text-muted)]">
             Already have an account?{" "}
-            <Link href="/login" className="font-semibold text-cyan-300 hover:underline">
+            <Link href="/login" className="font-semibold text-[var(--accent-text)] hover:underline">
               Log in
             </Link>
           </p>

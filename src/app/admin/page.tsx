@@ -46,12 +46,12 @@ export default function AdminOverviewPage() {
 
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <div className="cv-card p-5">
-            <Layers className="h-4 w-4 text-cyan-400" />
+            <Layers className="h-4 w-4 text-[var(--accent-text)]" />
             <p className="mt-2 text-2xl font-bold">{WORLDS.length}</p>
             <p className="text-xs text-[var(--text-muted)]">Learning Worlds</p>
           </div>
           <div className="cv-card p-5">
-            <BookOpen className="h-4 w-4 text-violet-400" />
+            <BookOpen className="h-4 w-4 text-[var(--accent-text)]" />
             <p className="mt-2 text-2xl font-bold">{LESSONS.length}</p>
             <p className="text-xs text-[var(--text-muted)]">Published Lessons</p>
           </div>
@@ -76,8 +76,8 @@ export default function AdminOverviewPage() {
           ].map((card) => (
             <Link key={card.href} href={card.href} className="cv-card group p-6 hover:border-[var(--border-strong)]">
               <div className="flex items-center justify-between">
-                <h2 className="text-base font-bold group-hover:text-cyan-300">{card.title}</h2>
-                <ArrowRight className="h-4 w-4 text-[var(--text-muted)] group-hover:text-cyan-300" />
+                <h2 className="text-base font-bold group-hover:text-[var(--accent-hover)]">{card.title}</h2>
+                <ArrowRight className="h-4 w-4 text-[var(--text-muted)] group-hover:text-[var(--accent-hover)]" />
               </div>
               <p className="mt-2 text-xs text-[var(--text-secondary)]">{card.desc}</p>
             </Link>

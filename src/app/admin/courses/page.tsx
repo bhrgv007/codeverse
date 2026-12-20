@@ -34,7 +34,7 @@ export default function AdminCoursesPage() {
         difficulty: "Intermediate",
         category: "advanced",
         accentColor: "#22d3ee",
-        gradient: "from-cyan-500/15 to-transparent",
+        gradient: "from-[var(--sage)]/40 to-transparent",
         icon: "Layers",
         estimatedHours: 10,
         topics: ["Overview"],

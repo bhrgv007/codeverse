@@ -140,6 +140,27 @@ body {
   transform: translateY(-1px);
 }
 
+/* Deccan Engineering Fieldbook tactile utilities */
+.cv-dot-grid {
+  background-image: radial-gradient(rgba(29, 27, 24, 0.14) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+[data-theme="dark"] .cv-dot-grid {
+  background-image: radial-gradient(rgba(244, 235, 224, 0.11) 1px, transparent 1px);
+}
+
+.cv-stamp {
+  border: 1.5px solid var(--text-primary);
+  background-color: var(--sage);
+  color: var(--sage-ink);
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  box-shadow: 2px 2px 0 var(--text-primary);
+}
+
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

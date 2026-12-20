@@ -51,7 +51,7 @@ export default function ProfilePage() {
       <div className="space-y-6">
         <div className="cv-card flex flex-col items-start justify-between gap-5 p-6 sm:flex-row sm:items-center">
           <div className="flex items-center gap-4">
-            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-600 text-xl font-bold text-white shadow-lg">
+            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--accent)] text-xl font-bold text-white shadow-lg">
               {user?.avatarInitials ?? "CV"}
             </div>
             <div>
@@ -78,7 +78,7 @@ export default function ProfilePage() {
               onClick={exportData}
               className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]"
             >
-              <Download className="h-3.5 w-3.5 text-cyan-300" /> Export Progress JSON
+              <Download className="h-3.5 w-3.5 text-[var(--accent-text)]" /> Export Progress JSON
             </button>
             <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]">
               <Upload className="h-3.5 w-3.5 text-emerald-400" /> Import Backup
@@ -89,7 +89,7 @@ export default function ProfilePage() {
 
         <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
           <div className="cv-card p-5">
-            <Zap className="h-4 w-4 text-cyan-400" />
+            <Zap className="h-4 w-4 text-[var(--accent-text)]" />
             <p className="mt-2 text-2xl font-bold">{progress.xp}</p>
             <p className="text-xs text-[var(--text-muted)]">Total XP</p>
           </div>
@@ -99,7 +99,7 @@ export default function ProfilePage() {
             <p className="text-xs text-[var(--text-muted)]">Longest Streak (days)</p>
           </div>
           <div className="cv-card p-5">
-            <BookOpen className="h-4 w-4 text-violet-400" />
+            <BookOpen className="h-4 w-4 text-[var(--accent-text)]" />
             <p className="mt-2 text-2xl font-bold">{progress.completedLessonIds.length}</p>
             <p className="text-xs text-[var(--text-muted)]">Lessons Completed</p>
           </div>
@@ -115,7 +115,7 @@ export default function ProfilePage() {
           <ProgressBar value={levelInfo.progressPercent} className="mt-3" />
           <p className="mt-2 text-xs text-[var(--text-secondary)]">
             {levelInfo.progressPercent}% toward {levelInfo.nextTitle ?? "Master completion"}. Manage preferences in{" "}
-            <Link href="/settings" className="text-cyan-300 hover:underline">
+            <Link href="/settings" className="text-[var(--accent-text)] hover:underline">
               Settings
             </Link>
             .

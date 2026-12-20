@@ -53,7 +53,7 @@ export default function SettingsPage() {
               onClick={() => updateSettings({ theme: s.theme === "dark" ? "light" : "dark" })}
               className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-semibold"
             >
-              {s.theme === "dark" ? <Sun className="h-4 w-4 text-amber-300" /> : <Moon className="h-4 w-4 text-violet-500" />}
+              {s.theme === "dark" ? <Sun className="h-4 w-4 text-amber-300" /> : <Moon className="h-4 w-4 text-[var(--accent-text)]" />}
               {s.theme === "dark" ? "Dark Mode" : "Light Mode"}
             </button>
           </div>
@@ -81,7 +81,7 @@ export default function SettingsPage() {
         </section>
 
         <section className="cv-card space-y-5 p-6">
-          <h2 className="text-sm font-bold tracking-wider text-cyan-300 uppercase">Telugu Audio Engine</h2>
+          <h2 className="text-sm font-bold tracking-wider text-[var(--accent-text)] uppercase">Telugu Audio Engine</h2>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
               <p className="text-sm font-medium">Preferred Telugu Voice</p>

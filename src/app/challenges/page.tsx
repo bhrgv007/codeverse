@@ -131,7 +131,7 @@ export default function ChallengesPage() {
                         onClick={() => setAnswers((prev) => ({ ...prev, [q.id]: opt }))}
                         className={`rounded-xl border px-3 py-2 text-left text-xs transition ${
                           answers[q.id] === opt
-                            ? "border-violet-500 bg-violet-500/20 text-white"
+                            ? "border-violet-500 bg-[var(--accent-soft)] text-white"
                             : "border-[var(--border-subtle)] bg-[var(--bg-surface)]"
                         }`}
                       >
@@ -151,7 +151,7 @@ export default function ChallengesPage() {
                 )}
                 {finished && (
                   <div className="mt-3 rounded-lg bg-[var(--bg-surface)] p-2.5 text-xs">
-                    <p className="font-semibold text-cyan-300">Answer: {String(q.correctAnswer)}</p>
+                    <p className="font-semibold text-[var(--accent-text)]">Answer: {String(q.correctAnswer)}</p>
                     <p className="font-telugu mt-1 text-[var(--text-secondary)]">{q.teluguExplanation}</p>
                   </div>
                 )}
@@ -164,7 +164,7 @@ export default function ChallengesPage() {
                   {finished.score >= Math.ceil(finished.total * 0.6) ? (
                     <Trophy className="h-6 w-6 text-amber-300" />
                   ) : (
-                    <CheckCircle2 className="h-6 w-6 text-cyan-300" />
+                    <CheckCircle2 className="h-6 w-6 text-[var(--accent-text)]" />
                   )}
                   <div>
                     <p className="text-sm font-bold">

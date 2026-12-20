@@ -112,11 +112,11 @@ export function AppShell({
                 className={cn(
                   "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
                   active
-                    ? "bg-violet-500/15 text-violet-300 ring-1 ring-violet-500/30"
+                    ? "bg-[var(--accent-soft)] text-[var(--accent-text)] ring-1 ring-[var(--accent)]/30"
                     : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
                 )}
               >
-                <Icon className={cn("h-4 w-4 shrink-0", active ? "text-violet-400" : "")} />
+                <Icon className={cn("h-4 w-4 shrink-0", active ? "text-[var(--accent-text)]" : "")} />
                 <span className="truncate">{item.label}</span>
               </Link>
             );
@@ -133,7 +133,7 @@ export function AppShell({
                   className={cn(
                     "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
                     active
-                      ? "bg-cyan-500/15 text-cyan-300 ring-1 ring-cyan-500/30"
+                      ? "bg-[var(--sage)]/60 text-[var(--accent-text)] ring-1 ring-[var(--border-strong)]"
                       : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-hover)] hover:text-[var(--text-primary)]"
                   )}
                 >
@@ -150,7 +150,7 @@ export function AppShell({
           {user ? (
             <div className="flex items-center justify-between gap-2 rounded-xl bg-[var(--bg-surface)] p-2.5">
               <div className="flex min-w-0 items-center gap-2.5">
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-600 text-xs font-bold text-white">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[var(--accent)] text-xs font-bold text-white">
                   {user.avatarInitials}
                 </div>
                 <div className="min-w-0">
@@ -271,7 +271,7 @@ export function AppShell({
               <div className="cv-card p-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-[var(--text-muted)]">Current Level</span>
-                  <span className="rounded-full bg-violet-500/15 px-2 py-0.5 text-[11px] font-semibold text-violet-300">
+                  <span className="rounded-full bg-[var(--accent-soft)] px-2 py-0.5 text-[11px] font-semibold text-[var(--accent-text)]">
                     Lv. {levelInfo.level}
                   </span>
                 </div>
@@ -288,7 +288,7 @@ export function AppShell({
               <div className="cv-card p-4">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-medium text-[var(--text-muted)]">Daily XP Goal</span>
-                  <span className="text-xs font-semibold text-cyan-300">
+                  <span className="text-xs font-semibold text-[var(--accent-text)]">
                     {progress.streak.dailyXpToday} / {progress.settings.dailyGoalXp}
                   </span>
                 </div>
@@ -303,7 +303,7 @@ export function AppShell({
               {/* Quick Continue */}
               {nextLesson && (
                 <div className="cv-card p-4">
-                  <p className="text-[11px] font-semibold tracking-wider text-violet-300 uppercase">
+                  <p className="text-[11px] font-semibold tracking-wider text-[var(--accent-text)] uppercase">
                     Up Next
                   </p>
                   <p className="mt-1.5 text-sm font-semibold text-[var(--text-primary)]">
@@ -386,7 +386,7 @@ export function AppShell({
                     className={cn(
                       "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium",
                       active
-                        ? "bg-violet-500/15 text-violet-300"
+                        ? "bg-[var(--accent-soft)] text-[var(--accent-text)]"
                         : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface-hover)]"
                     )}
                   >
@@ -414,7 +414,7 @@ export function AppShell({
               href={item.href}
               className={cn(
                 "flex flex-col items-center gap-0.5 rounded-xl px-3 py-1 text-[10px] font-medium",
-                active ? "text-cyan-300" : "text-[var(--text-muted)]"
+                active ? "text-[var(--accent-text)]" : "text-[var(--text-muted)]"
               )}
             >
               <Icon className="h-4 w-4" />

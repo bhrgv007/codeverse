@@ -84,3 +84,12 @@ test("real-world blueprints catalog covers 20+ examples across all 6 genres", ()
     assert.ok(txt.includes(`"${cat}"`), `Missing category ${cat}`);
   }
 });
+
+test("fieldbook advanced modules exist (SkillGraph, SRS, VariableTracer)", () => {
+  assert.ok(fs.existsSync(path.join(root, "src/components/learn/SkillGraph.tsx")));
+  assert.ok(fs.existsSync(path.join(root, "src/lib/srs.ts")));
+  assert.ok(fs.existsSync(path.join(root, "src/components/playground/VariableTracer.tsx")));
+  const learnTxt = fs.readFileSync(path.join(root, "src/app/learn/page.tsx"), "utf8");
+  assert.ok(!learnTxt.includes("bg-violet-600"), "Legacy bg-violet-600 should be removed");
+  assert.ok(!learnTxt.includes("text-cyan-300"), "Legacy text-cyan-300 should be removed");
+});

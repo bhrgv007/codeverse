@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge, DifficultyBadge } from "@/components/ui/primitives";
 import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
 import { FLASHCARDS, REVISION_NOTES } from "@/data/revision";
+import { computeNextSrs, countDueFlashcards, loadSrsMap, saveSrsMap, type SrsMap } from "@/lib/srs";
 import { Bookmark, BookmarkCheck, CheckCircle2, Download, Search, RotateCw } from "lucide-react";
 
 export default function RevisionPage() {
@@ -14,6 +15,16 @@ export default function RevisionPage() {
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
   const [cardIdx, setCardIdx] = useState(0);
   const [flipped, setFlipped] = useState(false);
+  const [srsMap, setSrsMap] = useState<SrsMap>({});
+
+  useEffect(() => {
+    setSrsMap(loadSrsMap());
+  }, []);
+
+  const dueCount = useMemo(
+    () => countDueFlashcards(FLASHCARDS.map((c) => c.id), srsMap),
+    [srsMap]
+  );
 
   const filteredNotes = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -218,28 +229,41 @@ export default function RevisionPage() {
             </button>
 
             <div className="grid grid-cols-3 gap-2.5">
-              {(["again", "good", "easy"] as const).map((q) => (
-                <button
-                  key={q}
-                  onClick={() => {
-                    reviewFlashcard(activeCard.id, q);
-                    setFlipped(false);
-                    setCardIdx((i) => i + 1);
-                  }}
-                  className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
-                    q === "again"
-                      ? "border-rose-500/40 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20"
-                      : q === "good"
-                        ? "border-indigo-500/40 bg-indigo-500/10 text-indigo-200 hover:bg-indigo-500/20"
-                        : "border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20"
-                  }`}
-                >
-                  {q === "again" ? "Again (1d)" : q === "good" ? "Good (2d+)" : "Easy (4d+)"}
-                </button>
-              ))}
+              {(["again", "good", "easy"] as const).map((q) => {
+                const preview = computeNextSrs(srsMap[activeCard.id], q);
+                const label =
+                  q === "again"
+                    ? "Again (10m)"
+                    : q === "good"
+                      ? `Good (${preview.intervalDays}d)`
+                      : `Easy (${preview.intervalDays}d)`;
+                return (
+                  <button
+                    key={q}
+                    onClick={() => {
+                      reviewFlashcard(activeCard.id, q);
+                      const nextMap = { ...srsMap, [activeCard.id]: preview };
+                      setSrsMap(nextMap);
+                      saveSrsMap(nextMap);
+                      setFlipped(false);
+                      setCardIdx((i) => i + 1);
+                    }}
+                    className={`rounded-xl border px-3 py-2.5 text-xs font-semibold transition ${
+                      q === "again"
+                        ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)] hover:brightness-95"
+                        : q === "good"
+                          ? "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]"
+                          : "border-[var(--text-primary)] bg-[var(--sage)] text-[var(--sage-ink)] hover:brightness-95"
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
             </div>
             <p className="tabular-nums text-center text-xs text-[var(--text-muted)]">
-              Card {(cardIdx % FLASHCARDS.length) + 1} of {FLASHCARDS.length} · Spaced repetition intervals saved locally
+              Card {(cardIdx % FLASHCARDS.length) + 1} of {FLASHCARDS.length} ·{" "}
+              <span className="font-semibold text-[var(--accent-text)]">{dueCount} due for review</span>
             </p>
           </div>
         )}

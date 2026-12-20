@@ -91,7 +91,7 @@ export function SearchModal() {
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 border-b border-[var(--border-subtle)] px-4 py-3.5">
-          <Search className="h-4 w-4 text-cyan-400" />
+          <Search className="h-4 w-4 text-[var(--accent-text)]" />
           <input
             type="text"
             autoFocus
@@ -158,7 +158,7 @@ export function SearchModal() {
                         className="flex items-center justify-between gap-3 rounded-xl px-3 py-2.5 hover:bg-[var(--bg-surface-hover)]"
                       >
                         <div className="flex min-w-0 items-center gap-3">
-                          <BookOpen className="h-4 w-4 shrink-0 text-violet-400" />
+                          <BookOpen className="h-4 w-4 shrink-0 text-[var(--accent-text)]" />
                           <div className="min-w-0">
                             <p className="truncate text-sm font-medium text-[var(--text-primary)]">{l.title}</p>
                             <p className="truncate text-xs text-[var(--text-muted)]">{l.moduleTitle}</p>
@@ -185,7 +185,7 @@ export function SearchModal() {
                         className="flex items-center justify-between gap-3 rounded-xl px-3 py-2 hover:bg-[var(--bg-surface-hover)]"
                       >
                         <div className="flex min-w-0 items-center gap-3">
-                          <Compass className="h-4 w-4 shrink-0 text-cyan-400" />
+                          <Compass className="h-4 w-4 shrink-0 text-[var(--accent-text)]" />
                           <p className="truncate text-sm font-medium text-[var(--text-primary)]">{w.title}</p>
                         </div>
                         <ArrowRight className="h-3.5 w-3.5 text-[var(--text-muted)]" />

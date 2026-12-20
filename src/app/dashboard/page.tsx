@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge, DifficultyBadge, ProgressBar } from "@/components/ui/primitives";
@@ -8,8 +8,9 @@ import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
 import { LESSONS } from "@/data/lessons";
 import { WORLDS } from "@/data/worlds";
 import { ACHIEVEMENTS } from "@/data/gamification";
-import { REVISION_NOTES } from "@/data/revision";
+import { FLASHCARDS, REVISION_NOTES } from "@/data/revision";
 import { REALWORLD_EXAMPLES } from "@/data/realworld-examples";
+import { countDueFlashcards, loadSrsMap } from "@/lib/srs";
 import { formatRelativeDate, getLevelInfo } from "@/lib/utils";
 import {
   ArrowRight,
@@ -26,6 +27,11 @@ import {
 
 export default function DashboardPage() {
   const { user, progress } = useCodeVerse();
+  const [dueCards, setDueCards] = useState<number>(FLASHCARDS.length);
+
+  useEffect(() => {
+    setDueCards(countDueFlashcards(FLASHCARDS.map((c) => c.id), loadSrsMap()));
+  }, []);
   const levelInfo = getLevelInfo(progress.xp);
   const completedCount = progress.completedLessonIds.length;
   const totalLessons = LESSONS.length;
@@ -89,7 +95,7 @@ export default function DashboardPage() {
             </div>
 
             <div className="w-full max-w-xs rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)]/80 p-4 backdrop-blur-sm">
-              <p className="text-[11px] font-semibold tracking-wider text-cyan-300 uppercase">
+              <p className="text-[11px] font-semibold tracking-wider text-[var(--accent-text)] uppercase">
                 Recommended Next Lesson
               </p>
               <p className="mt-1.5 text-sm font-bold">{nextLesson.title}</p>
@@ -100,7 +106,7 @@ export default function DashboardPage() {
                 <DifficultyBadge level={nextLesson.level} />
                 <Link
                   href={`/lesson/${nextLesson.id}`}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-violet-300 hover:text-cyan-300"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-text)] hover:text-[var(--accent-hover)]"
                 >
                   Start <ArrowRight className="h-3 w-3" />
                 </Link>
@@ -114,7 +120,7 @@ export default function DashboardPage() {
           <div className="cv-card p-4 sm:p-5">
             <div className="flex items-center justify-between text-[var(--text-muted)]">
               <span className="text-xs font-medium">Total XP</span>
-              <Zap className="h-4 w-4 text-cyan-400" />
+              <Zap className="h-4 w-4 text-[var(--accent-text)]" />
             </div>
             <p className="mt-2 tabular-nums text-2xl font-bold">{progress.xp}</p>
             <p className="mt-1 text-[11px] text-[var(--text-muted)]">
@@ -134,7 +140,7 @@ export default function DashboardPage() {
           <div className="cv-card p-4 sm:p-5">
             <div className="flex items-center justify-between text-[var(--text-muted)]">
               <span className="text-xs font-medium">Core Progress</span>
-              <BookOpen className="h-4 w-4 text-violet-400" />
+              <BookOpen className="h-4 w-4 text-[var(--accent-text)]" />
             </div>
             <p className="mt-2 tabular-nums text-2xl font-bold">{overallPercent}%</p>
             <ProgressBar value={overallPercent} className="mt-2 h-1.5" />
@@ -171,7 +177,7 @@ export default function DashboardPage() {
                     <span className="text-[10px] font-medium text-[var(--text-muted)]">{item.xp}</span>
                     <div className="flex h-32 w-full max-w-[44px] items-end rounded-lg bg-slate-800/50 p-1">
                       <div
-                        className="w-full rounded-md bg-indigo-500 transition-all duration-500"
+                        className="w-full rounded-md bg-[var(--accent)] transition-all duration-500"
                         style={{ height: `${heightPct}%` }}
                       />
                     </div>
@@ -289,9 +295,14 @@ export default function DashboardPage() {
           </div>
 
           <div className="cv-card p-5">
-            <div className="flex items-center gap-2">
-              <BookMarked className="h-4 w-4 text-[var(--accent)]" />
-              <h2 className="text-sm font-bold">Upcoming Revision</h2>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <BookMarked className="h-4 w-4 text-[var(--accent)]" />
+                <h2 className="text-sm font-bold">Upcoming Revision</h2>
+              </div>
+              <span className="rounded-md border border-[var(--text-primary)]/25 bg-[var(--sage)] px-2 py-0.5 font-mono-code text-[10px] font-bold text-[var(--sage-ink)]">
+                {dueCards} due
+              </span>
             </div>
             <div className="mt-4 space-y-2.5">
               {upcomingRevisions.map((n) => (

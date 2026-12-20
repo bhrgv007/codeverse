@@ -42,7 +42,7 @@ export default function AdminLessonsPage() {
                 key={l.id}
                 onClick={() => loadLesson(l.id)}
                 className={`cv-card block w-full p-3.5 text-left text-xs ${
-                  selectedId === l.id ? "border-violet-500/60 bg-violet-500/10" : ""
+                  selectedId === l.id ? "border-[var(--accent)] bg-[var(--accent-soft)]" : ""
                 }`}
               >
                 <p className="font-semibold">{l.title}</p>
@@ -53,7 +53,7 @@ export default function AdminLessonsPage() {
 
           <div className="cv-card space-y-4 p-5 lg:col-span-8">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-violet-300">
+              <label className="mb-1.5 block text-xs font-semibold text-[var(--accent-text)]">
                 Telugu Explanation (Markdown)
               </label>
               <textarea
@@ -64,7 +64,7 @@ export default function AdminLessonsPage() {
               />
             </div>
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-cyan-300">
+              <label className="mb-1.5 block text-xs font-semibold text-[var(--accent-text)]">
                 English Technical Definition (Interview Ready)
               </label>
               <textarea

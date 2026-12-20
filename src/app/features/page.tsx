@@ -86,7 +86,7 @@ export default function FeaturesPage() {
             return (
               <div key={item.title} className="cv-card p-6">
                 <div className="flex items-center justify-between">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-violet-500/15 text-violet-300">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent-text)]">
                     <Icon className="h-5 w-5" />
                   </div>
                   <Badge variant="cyan">{item.tag}</Badge>

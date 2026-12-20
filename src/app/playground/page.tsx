@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
 import { PythonEditor } from "@/components/playground/PythonEditor";
+import { VariableTracer } from "@/components/playground/VariableTracer";
 import { Badge } from "@/components/ui/primitives";
 
 const TEMPLATES = [
@@ -47,7 +48,7 @@ export default function PlaygroundPage() {
             <Badge variant="cyan" className="mb-2">Interactive Coding</Badge>
             <h1 className="text-2xl font-bold sm:text-3xl">Python Coding Playground</h1>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Experiment safely right in your browser. For full CPython/NumPy/PyTorch workloads, configure an external sandbox provider via <code className="font-mono-code text-xs text-cyan-300">CODE_EXECUTION_API_KEY</code>.
+              Experiment safely right in your browser. For full CPython/NumPy/PyTorch workloads, configure an external sandbox provider via <code className="font-mono-code text-xs text-[var(--accent-text)]">CODE_EXECUTION_API_KEY</code>.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">
@@ -57,7 +58,7 @@ export default function PlaygroundPage() {
                 onClick={() => setSelected(t)}
                 className={`rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
                   selected.id === t.id
-                    ? "border-violet-500/60 bg-violet-500/15 text-violet-200"
+                    ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]"
                     : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
@@ -68,7 +69,7 @@ export default function PlaygroundPage() {
         </div>
 
         <div className="cv-card p-4 text-xs text-[var(--text-secondary)]">
-          <span className="font-semibold text-cyan-300">Challenge Note: </span>
+          <span className="font-semibold text-[var(--accent-text)]">Challenge Note: </span>
           {selected.instructions}
         </div>
 
@@ -78,6 +79,8 @@ export default function PlaygroundPage() {
           solutionCode={selected.solution}
           title={`main.py — ${selected.label}`}
         />
+
+        <VariableTracer code={selected.code} />
       </div>
     </AppShell>
   );

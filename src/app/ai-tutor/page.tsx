@@ -118,14 +118,14 @@ export default function AiTutorPage() {
               className={`flex gap-3 ${m.role === "user" ? "justify-end" : "justify-start"}`}
             >
               {m.role === "assistant" && (
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-violet-600/20 text-violet-300">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--accent)]/20 text-[var(--accent-text)]">
                   <Bot className="h-4 w-4" />
                 </div>
               )}
               <div
                 className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed sm:max-w-[75%] ${
                   m.role === "user"
-                    ? "bg-indigo-600 text-white"
+                    ? "bg-[var(--accent)] text-white"
                     : "border border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-primary)]"
                 }`}
               >
@@ -141,7 +141,7 @@ export default function AiTutorPage() {
                     </span>
                     <button
                       onClick={() => speakTelugu(m.content)}
-                      className="inline-flex items-center gap-1 text-cyan-300 hover:underline"
+                      className="inline-flex items-center gap-1 text-[var(--accent-text)] hover:underline"
                     >
                       <Volume2 className="h-3 w-3" /> Listen
                     </button>
@@ -149,7 +149,7 @@ export default function AiTutorPage() {
                 )}
               </div>
               {m.role === "user" && (
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-cyan-500/20 text-cyan-300">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--sage)]/60 text-[var(--accent-text)]">
                   <User className="h-4 w-4" />
                 </div>
               )}
@@ -157,7 +157,7 @@ export default function AiTutorPage() {
           ))}
           {loading && (
             <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-              <Bot className="h-4 w-4 animate-pulse text-violet-400" />
+              <Bot className="h-4 w-4 animate-pulse text-[var(--accent-text)]" />
               Preparing Telugu explanation...
             </div>
           )}
@@ -169,7 +169,7 @@ export default function AiTutorPage() {
             <button
               key={p}
               onClick={() => sendMessage(p)}
-              className="shrink-0 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] hover:border-violet-500/40 hover:text-[var(--text-primary)]"
+              className="shrink-0 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)]"
             >
               {p}
             </button>
@@ -189,7 +189,7 @@ export default function AiTutorPage() {
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Ask a doubt in English or Telugu (e.g., 'Explain recursion with an analogy')..."
-            className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-sm focus:border-violet-500/60 focus:outline-none"
+            className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-sm focus:border-[var(--accent)] focus:outline-none"
           />
           <button
             type="submit"

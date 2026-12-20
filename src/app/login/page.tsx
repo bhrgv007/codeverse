@@ -82,7 +82,7 @@ export default function LoginPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
                 required
-                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] focus:border-violet-500/60 focus:outline-none"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
             <div>
@@ -90,7 +90,7 @@ export default function LoginPage() {
                 <label htmlFor="login-pass" className="text-xs font-medium text-[var(--text-secondary)]">
                   Password
                 </label>
-                <Link href="/forgot-password" className="text-xs text-cyan-300 hover:underline">
+                <Link href="/forgot-password" className="text-xs text-[var(--accent-text)] hover:underline">
                   Forgot password?
                 </Link>
               </div>
@@ -101,7 +101,7 @@ export default function LoginPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
                 required
-                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] focus:border-violet-500/60 focus:outline-none"
+                className="w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] focus:border-[var(--accent)] focus:outline-none"
               />
             </div>
             {error && (
@@ -132,7 +132,7 @@ export default function LoginPage() {
               }}
               className="flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] py-2 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]"
             >
-              <User className="h-3.5 w-3.5 text-cyan-300" /> Demo Student
+              <User className="h-3.5 w-3.5 text-[var(--accent-text)]" /> Demo Student
             </button>
             <button
               onClick={() => {
@@ -141,13 +141,13 @@ export default function LoginPage() {
               }}
               className="flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] py-2 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]"
             >
-              <ShieldCheck className="h-3.5 w-3.5 text-violet-300" /> Demo Admin
+              <ShieldCheck className="h-3.5 w-3.5 text-[var(--accent-text)]" /> Demo Admin
             </button>
           </div>
 
           <p className="mt-6 text-center text-xs text-[var(--text-muted)]">
             New to CodeVerse?{" "}
-            <Link href="/signup" className="font-semibold text-violet-300 hover:underline">
+            <Link href="/signup" className="font-semibold text-[var(--accent-text)] hover:underline">
               Create an account
             </Link>
           </p>

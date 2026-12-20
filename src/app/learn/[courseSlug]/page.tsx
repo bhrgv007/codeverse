@@ -65,7 +65,7 @@ export default function WorldDetailPage() {
             <div className="mt-5 max-w-md">
               <div className="mb-1.5 flex justify-between text-xs">
                 <span className="text-[var(--text-secondary)]">Interactive Lessons Progress</span>
-                <span className="font-semibold text-cyan-300">
+                <span className="font-semibold text-[var(--accent-text)]">
                   {completedCount}/{lessons.length} ({pct}%)
                 </span>
               </div>
@@ -82,11 +82,11 @@ export default function WorldDetailPage() {
               <p className="text-sm font-semibold">Full Syllabus Roadmap Ready</p>
               <p className="mt-1 text-xs text-[var(--text-secondary)]">
                 Interactive bilingual lessons for this world can be added directly via the{" "}
-                <Link href="/admin/lessons" className="text-cyan-300 hover:underline">
+                <Link href="/admin/lessons" className="text-[var(--accent-text)] hover:underline">
                   Admin CMS
                 </Link>{" "}
                 or generated with the{" "}
-                <Link href="/ai-tutor" className="text-cyan-300 hover:underline">
+                <Link href="/ai-tutor" className="text-[var(--accent-text)] hover:underline">
                   AI Telugu Tutor
                 </Link>
                 .
@@ -107,7 +107,7 @@ export default function WorldDetailPage() {
                         className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold ${
                           done
                             ? "bg-emerald-500/20 text-emerald-300"
-                            : "bg-violet-500/15 text-violet-300"
+                            : "bg-[var(--accent-soft)] text-[var(--accent-text)]"
                         }`}
                       >
                         {done ? <CheckCircle2 className="h-5 w-5" /> : lesson.order}
@@ -121,16 +121,16 @@ export default function WorldDetailPage() {
                           <span className="flex items-center gap-1">
                             <Clock className="h-3 w-3" /> {lesson.durationMinutes} min
                           </span>
-                          <span className="flex items-center gap-1 text-cyan-300">
+                          <span className="flex items-center gap-1 text-[var(--accent-text)]">
                             <Headphones className="h-3 w-3" /> Telugu Audio
                           </span>
-                          <span className="font-semibold text-violet-300">+{lesson.xpReward} XP</span>
+                          <span className="font-semibold text-[var(--accent-text)]">+{lesson.xpReward} XP</span>
                         </div>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 self-end sm:self-center">
                       <DifficultyBadge level={lesson.level} />
-                      <span className="inline-flex items-center gap-1 rounded-xl bg-violet-500/15 px-3 py-1.5 text-xs font-semibold text-violet-200">
+                      <span className="inline-flex items-center gap-1 rounded-xl bg-[var(--accent-soft)] px-3 py-1.5 text-xs font-semibold text-[var(--accent-text)]">
                         {done ? "Review" : "Start"} <ArrowRight className="h-3.5 w-3.5" />
                       </span>
                     </div>

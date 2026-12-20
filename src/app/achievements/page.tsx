@@ -42,7 +42,7 @@ export default function AchievementsPage() {
                   key={tier.level}
                   className={`rounded-xl border p-2.5 text-center text-[10px] ${
                     reached
-                      ? "border-violet-500/40 bg-violet-500/15 text-[var(--text-primary)]"
+                      ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--text-primary)]"
                       : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-muted)]"
                   }`}
                 >
@@ -87,7 +87,7 @@ export default function AchievementsPage() {
                 </div>
                 <h3 className="mt-4 text-base font-bold">{a.title}</h3>
                 <p className="mt-1 text-xs text-[var(--text-secondary)]">{a.description}</p>
-                <p className="mt-3 text-[11px] font-medium text-cyan-300">{a.conditionLabel}</p>
+                <p className="mt-3 text-[11px] font-medium text-[var(--accent-text)]">{a.conditionLabel}</p>
               </div>
             );
           })}

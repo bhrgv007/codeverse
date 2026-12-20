@@ -15,6 +15,7 @@ export default function PracticePage() {
   const [topicFilter, setTopicFilter] = useState<string>("all");
   const [generatedQuestions, setGeneratedQuestions] = useState<QuizQuestion[]>([]);
   const [generating, setGenerating] = useState(false);
+  const [weakDrillIds, setWeakDrillIds] = useState<string[] | null>(null);
   const [seed, setSeed] = useState(0);
   const [index, setIndex] = useState(0);
   const [answer, setAnswer] = useState("");
@@ -32,6 +33,9 @@ export default function PracticePage() {
   );
 
   const pool = useMemo(() => {
+    if (weakDrillIds && weakDrillIds.length > 0) {
+      return allQuestions.filter((q) => weakDrillIds.includes(q.id));
+    }
     const filtered = allQuestions.filter(
       (q) =>
         (difficulty === "all" || q.difficulty === difficulty) &&
@@ -44,7 +48,41 @@ export default function PracticePage() {
       [copy[i], copy[j]] = [copy[j], copy[i]];
     }
     return copy;
-  }, [allQuestions, difficulty, topicFilter, seed]);
+  }, [allQuestions, difficulty, topicFilter, seed, weakDrillIds]);
+
+  const handleStartWeakDrill = () => {
+    if (weakDrillIds) {
+      setWeakDrillIds(null);
+      setIndex(0);
+      resetCurrent();
+      return;
+    }
+    const stats = new Map<string, { right: number; total: number }>();
+    for (const a of progress.quizAttempts) {
+      const cur = stats.get(a.topic) ?? { right: 0, total: 0 };
+      stats.set(a.topic, { right: cur.right + (a.correct ? 1 : 0), total: cur.total + 1 });
+    }
+    const weakTopics = Array.from(stats.entries())
+      .map(([topic, s]) => ({ topic, acc: s.right / s.total }))
+      .filter((t) => t.acc < 0.85)
+      .sort((a, b) => a.acc - b.acc)
+      .map((t) => t.topic);
+
+    let picks = allQuestions.filter((q) => weakTopics.includes(q.topic)).slice(0, 5);
+    if (picks.length < 5) {
+      const realworldFallback = allQuestions.filter(
+        (q) =>
+          ["how-netflix-works", "how-amazon-works", "how-facebook-works"].includes(q.worldSlug) &&
+          !picks.some((p) => p.id === q.id)
+      );
+      picks = [...picks, ...realworldFallback].slice(0, 5);
+    }
+    if (picks.length > 0) {
+      setWeakDrillIds(picks.map((p) => p.id));
+      setIndex(0);
+      resetCurrent();
+    }
+  };
 
   const handleGenerateFresh = async () => {
     if (generating) return;
@@ -158,7 +196,17 @@ export default function PracticePage() {
               }}
               className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]"
             >
-              <Shuffle className="h-3.5 w-3.5 text-cyan-300" /> Shuffle
+              <Shuffle className="h-3.5 w-3.5 text-[var(--accent-text)]" /> Shuffle
+            </button>
+            <button
+              onClick={handleStartWeakDrill}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                weakDrillIds
+                  ? "border-[var(--text-primary)] bg-[var(--accent)] text-white"
+                  : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]"
+              }`}
+            >
+              {weakDrillIds ? "Exit Weak Drill" : "Drill Weak Spots (5)"}
             </button>
             <button
               onClick={handleGenerateFresh}
@@ -187,7 +235,7 @@ export default function PracticePage() {
           </div>
           <div className="cv-card p-4">
             <p className="text-[11px] text-[var(--text-muted)]">Accuracy</p>
-            <p className="mt-1 text-xl font-bold text-cyan-300">{accuracy}%</p>
+            <p className="mt-1 text-xl font-bold text-[var(--accent-text)]">{accuracy}%</p>
           </div>
         </div>
 
@@ -199,7 +247,7 @@ export default function PracticePage() {
               <DifficultyBadge level={current.difficulty} />
               <Badge variant="default">{current.topic}</Badge>
             </div>
-            <span className="text-xs font-semibold text-violet-300">
+            <span className="text-xs font-semibold text-[var(--accent-text)]">
               Question {(index % pool.length) + 1} / {pool.length} · +{current.xp} XP
             </span>
           </div>
@@ -268,7 +316,7 @@ export default function PracticePage() {
                         ? opt === current.correctAnswer
                           ? "border-emerald-500 bg-emerald-500/15 text-emerald-200"
                           : "border-rose-500 bg-rose-500/15 text-rose-200"
-                        : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-violet-500/50"
+                        : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] hover:border-[var(--accent)]"
                     }`}
                   >
                     {opt}
@@ -282,7 +330,7 @@ export default function PracticePage() {
                   value={answer}
                   onChange={(e) => setAnswer(e.target.value)}
                   placeholder="Type your answer..."
-                  className="flex-1 min-w-[200px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm focus:border-violet-500/60 focus:outline-none"
+                  className="flex-1 min-w-[200px] rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-sm focus:border-[var(--accent)] focus:outline-none"
                 />
                 <button onClick={() => evaluate()} className="cv-btn-primary px-5 py-2.5 text-sm">
                   Check Answer
