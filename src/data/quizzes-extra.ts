@@ -239,4 +239,130 @@ export const EXTRA_QUIZ_QUESTIONS: QuizQuestion[] = [
       "High training accuracy paired with poor validation/test accuracy is the classic signature of overfitting, mitigated via regularization, dropout, simpler models, or more data.",
     xp: 35,
   },
+  {
+    id: "q-nflx-1",
+    lessonId: "l-nflx-1",
+    worldSlug: "how-netflix-works",
+    topic: "CDN & Adaptive Bitrate",
+    type: "mcq",
+    difficulty: "Easy",
+    prompt: "You walk into an elevator on 4G and your Netflix video stays playing smoothly without buffering. What feature saved playback?",
+    options: [
+      "Adaptive Bitrate Streaming (ABR) switching the next chunk to a lower quality",
+      "Downloading the entire 4K movie before pressing Play",
+      "Increasing CPU clock speed on your phone",
+      "Switching from HTTPS to FTP",
+    ],
+    correctAnswer: "Adaptive Bitrate Streaming (ABR) switching the next chunk to a lower quality",
+    teluguExplanation:
+      "Network speed తగ్గినప్పుడు **ABR** తర్వాతి 2-second chunk ని 1080p బదులు 360p లో తెచ్చి playback freeze అవ్వకుండా కాపాడుతుంది.",
+    englishExplanation:
+      "ABR splits video into short segments at multiple bitrates so the player dynamically drops quality during bandwidth dips instead of stalling.",
+    xp: 30,
+  },
+  {
+    id: "q-nflx-2",
+    lessonId: "l-nflx-2",
+    worldSlug: "how-netflix-works",
+    topic: "Recommendation Systems",
+    type: "mcq",
+    difficulty: "Medium",
+    prompt: "A brand-new Netflix user signs up with zero watch history. What is this challenge called?",
+    options: [
+      "Cold Start Problem",
+      "Race Condition",
+      "Deadlock",
+      "Buffer Overflow",
+    ],
+    correctAnswer: "Cold Start Problem",
+    teluguExplanation:
+      "కొత్త user కి watch history లేకపోతే Collaborative Filtering పనిచేయదు — దీన్నే **Cold Start Problem** అంటారు. Trending / regional hits తో solve చేస్తారు.",
+    englishExplanation:
+      "Cold start happens when a new user or item lacks interaction data; systems mitigate it using onboarding picks, trending titles, and content metadata.",
+    xp: 30,
+  },
+  {
+    id: "q-amzn-1",
+    lessonId: "l-amzn-1",
+    worldSlug: "how-amazon-works",
+    topic: "Inverted Index",
+    type: "mcq",
+    difficulty: "Medium",
+    prompt: "Why does Amazon use an Inverted Index instead of SQL `LIKE '%earbuds%'` across 100M products?",
+    options: [
+      "LIKE '%x%' triggers an O(N) full scan, while Inverted Index jumps directly from token to product IDs",
+      "Inverted Index encrypts passwords faster",
+      "SQL cannot store strings longer than 20 characters",
+      "Inverted Index removes the need for servers",
+    ],
+    correctAnswer: "LIKE '%x%' triggers an O(N) full scan, while Inverted Index jumps directly from token to product IDs",
+    teluguExplanation:
+      "Book వెనకాల index లాగా **Inverted Index** word -> product IDs Hash Map లో పెట్టి milliseconds లో multi-word search ఇస్తుంది.",
+    englishExplanation:
+      "Leading-wildcard LIKE queries bypass standard B-tree indexes and scan every row, whereas inverted indexes intersect compact posting lists.",
+    xp: 35,
+  },
+  {
+    id: "q-amzn-2",
+    lessonId: "l-amzn-2",
+    worldSlug: "how-amazon-works",
+    topic: "Concurrency & Payments",
+    type: "mcq",
+    difficulty: "Medium",
+    prompt: "Two users click 'Buy Now' at the exact same millisecond for the last 1 phone in stock. Which SQL pattern prevents overselling?",
+    options: [
+      "UPDATE items SET stock = stock - 1 WHERE id = ? AND stock > 0",
+      "SELECT stock, wait 1 second, then UPDATE stock = 0",
+      "Store stock only inside browser localStorage",
+      "Retry the checkout request 5 times without a key",
+    ],
+    correctAnswer: "UPDATE items SET stock = stock - 1 WHERE id = ? AND stock > 0",
+    teluguExplanation:
+      "`WHERE stock > 0` check ని **single atomic UPDATE** లోపల చేస్తే ఒక్క user మాత్రమే win అవుతాడు — negative stock / oversell అస్సలు జరగదు!",
+    englishExplanation:
+      "Atomic conditional updates enforce the stock invariant inside the database engine, preventing check-then-act race conditions.",
+    xp: 35,
+  },
+  {
+    id: "q-fb-1",
+    lessonId: "l-fb-1",
+    worldSlug: "how-facebook-works",
+    topic: "Social Graph & BFS",
+    type: "mcq",
+    difficulty: "Medium",
+    prompt: "Which graph algorithm guarantees finding the shortest degree of separation (minimum hops) between two users?",
+    options: [
+      "Breadth-First Search (BFS)",
+      "Bubble Sort",
+      "Depth-First Search (DFS) without weights",
+      "Binary Search on unsorted IDs",
+    ],
+    correctAnswer: "Breadth-First Search (BFS)",
+    teluguExplanation:
+      "**BFS** queue తో ring-by-ring (1st hop -> 2nd hop) explore చేస్తుంది కాబట్టి unweighted social graph లో ఎప్పుడూ shortest hop path ఇస్తుంది!",
+    englishExplanation:
+      "BFS explores vertices level by level, so the first time it visits the target user it guarantees the minimum number of friendship edges.",
+    xp: 35,
+  },
+  {
+    id: "q-fb-2",
+    lessonId: "l-fb-2",
+    worldSlug: "how-facebook-works",
+    topic: "News Feed Fan-out",
+    type: "mcq",
+    difficulty: "Hard",
+    prompt: "How do social media feeds avoid crashing when a celebrity with 50M followers posts a photo?",
+    options: [
+      "Hybrid fan-out: Push posts for normal users, Pull celebrity posts at read time",
+      "Pure Push into all 50M caches synchronously inside the upload request",
+      "Disable feeds for everyone for 10 minutes",
+      "Store all posts in one CSV file",
+    ],
+    correctAnswer: "Hybrid fan-out: Push posts for normal users, Pull celebrity posts at read time",
+    teluguExplanation:
+      "Normal users = **Push** (fast read); Celebrities = **Pull** (read time లో merge). దీనివల్ల write storm ఆగిపోతుంది!",
+    englishExplanation:
+      "Hybrid fan-out prevents massive write amplification on high-fanout celebrity accounts while keeping normal timeline reads fast.",
+    xp: 40,
+  },
 ];

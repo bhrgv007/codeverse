@@ -9,6 +9,7 @@ import { LESSONS } from "@/data/lessons";
 import { WORLDS } from "@/data/worlds";
 import { ACHIEVEMENTS } from "@/data/gamification";
 import { REVISION_NOTES } from "@/data/revision";
+import { REALWORLD_EXAMPLES } from "@/data/realworld-examples";
 import { formatRelativeDate, getLevelInfo } from "@/lib/utils";
 import {
   ArrowRight,
@@ -19,6 +20,7 @@ import {
   AlertCircle,
   BookMarked,
   CheckCircle2,
+  Compass,
   Play,
 } from "lucide-react";
 
@@ -215,18 +217,56 @@ export default function DashboardPage() {
             </div>
             <Link
               href="/practice"
-              className="mt-5 block rounded-xl border border-violet-500/30 bg-violet-500/10 py-2.5 text-center text-xs font-semibold text-violet-300 hover:bg-violet-500/20"
+              className="mt-5 block rounded-xl border border-[var(--border-strong)] bg-[var(--accent-soft)] py-2.5 text-center text-xs font-semibold text-[var(--accent-text)] hover:brightness-95"
             >
               Go to Practice Arena
             </Link>
           </div>
         </section>
 
+        {/* Daily Real-World Teardown Banner */}
+        {(() => {
+          const dayIdx = new Date().getDate() % REALWORLD_EXAMPLES.length;
+          const featured = REALWORLD_EXAMPLES[dayIdx];
+          return (
+            <section className="cv-card flex flex-col gap-4 border-[var(--border-strong)] bg-[var(--bg-elevated)] p-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1 rounded-md border border-[var(--text-primary)]/20 bg-[var(--sage)] px-2 py-0.5 font-mono-code text-[10px] font-bold uppercase text-[var(--sage-ink)]">
+                    <Compass className="h-3 w-3" /> Daily Real-World Teardown
+                  </span>
+                  <span className="font-mono-code text-[11px] font-semibold text-[var(--accent-text)]">
+                    {featured.brand} · {featured.metric}
+                  </span>
+                </div>
+                <h2 className="mt-2 text-base font-bold text-[var(--text-primary)]">{featured.title}</h2>
+                <p className="font-telugu mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                  {featured.teluguExplanation}
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-wrap gap-2">
+                <Link
+                  href="/examples"
+                  className="cv-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs"
+                >
+                  Open Lab ({REALWORLD_EXAMPLES.length}) <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+                <Link
+                  href="/learn/how-netflix-works"
+                  className="inline-flex items-center gap-1 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] hover:bg-[var(--bg-surface-hover)]"
+                >
+                  Netflix / Amazon / FB
+                </Link>
+              </div>
+            </section>
+          );
+        })()}
+
         {/* Bottom 3 Cards: Weak Topics, Upcoming Revision, Recent Activity/Achievements */}
         <section className="grid gap-5 md:grid-cols-3">
           <div className="cv-card p-5">
             <div className="flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 text-amber-400" />
+              <AlertCircle className="h-4 w-4 text-[var(--accent)]" />
               <h2 className="text-sm font-bold">Weak Topics</h2>
             </div>
             {weakTopics.length === 0 ? (
@@ -239,7 +279,7 @@ export default function DashboardPage() {
                   <div key={t.topic} className="rounded-xl bg-[var(--bg-elevated)] p-3">
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-semibold">{t.topic}</span>
-                      <span className="text-amber-300">{t.accuracy}%</span>
+                      <span className="font-semibold text-[var(--accent-text)]">{t.accuracy}%</span>
                     </div>
                     <ProgressBar value={t.accuracy} className="mt-2 h-1.5" barClassName="from-amber-500 to-rose-500" />
                   </div>
@@ -250,7 +290,7 @@ export default function DashboardPage() {
 
           <div className="cv-card p-5">
             <div className="flex items-center gap-2">
-              <BookMarked className="h-4 w-4 text-cyan-400" />
+              <BookMarked className="h-4 w-4 text-[var(--accent)]" />
               <h2 className="text-sm font-bold">Upcoming Revision</h2>
             </div>
             <div className="mt-4 space-y-2.5">
@@ -271,7 +311,7 @@ export default function DashboardPage() {
 
           <div className="cv-card p-5">
             <div className="flex items-center gap-2">
-              <Trophy className="h-4 w-4 text-emerald-400" />
+              <Trophy className="h-4 w-4 text-emerald-600" />
               <h2 className="text-sm font-bold">Recent Wins</h2>
             </div>
             {recentAchievements.length === 0 && recentCompleted.length === 0 && progress.recentActivity.length === 0 ? (
@@ -283,7 +323,7 @@ export default function DashboardPage() {
                 {progress.recentActivity.slice(0, 4).map((act) => (
                   <div key={act.id} className="flex items-start justify-between gap-2 rounded-xl bg-[var(--bg-elevated)] p-2.5">
                     <span className="line-clamp-1 text-[var(--text-secondary)]">{act.label}</span>
-                    <span className="shrink-0 text-[10px] font-semibold text-cyan-300">
+                    <span className="shrink-0 text-[10px] font-semibold text-[var(--accent-text)]">
                       {formatRelativeDate(act.timestamp)}
                     </span>
                   </div>
@@ -296,8 +336,8 @@ export default function DashboardPage() {
         {/* Quick Worlds Strip */}
         <section>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-base font-bold">All 10 Core Worlds</h2>
-            <Link href="/learn" className="text-xs font-semibold text-cyan-300 hover:underline">
+            <h2 className="text-base font-bold">Core Worlds ({WORLDS.length} Total)</h2>
+            <Link href="/learn" className="text-xs font-semibold text-[var(--accent-text)] hover:underline">
               View all {WORLDS.length} worlds
             </Link>
           </div>

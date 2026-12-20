@@ -170,6 +170,41 @@ export function ConceptDiagram({
   const [bits, setBits] = useState<[number, number, number, number]>([0, 1, 0, 1]);
   const [bsStep, setBsStep] = useState(0);
   const [selectedPerson, setSelectedPerson] = useState<"You" | "Ravi" | "Anu" | "Kiran">("Kiran");
+  const [hashKey, setHashKey] = useState<"ravi" | "anu" | "kiran" | "sita">("ravi");
+  const [joinType, setJoinType] = useState<"INNER" | "LEFT" | "RIGHT">("INNER");
+  const [ragTopK, setRagTopK] = useState<1 | 2 | 3>(2);
+  const [attnIdx, setAttnIdx] = useState<number>(3);
+
+  const hashBuckets = {
+    ravi: { slot: 2, phone: "98480-11223", collision: false },
+    anu: { slot: 0, phone: "90001-44556", collision: false },
+    kiran: { slot: 2, phone: "94401-77889", collision: true },
+    sita: { slot: 1, phone: "97012-33445", collision: false },
+  };
+  const joinRows = {
+    INNER: [
+      { user: "Ravi", order: "#42 (₹999)" },
+      { user: "Anu", order: "#43 (₹499)" },
+    ],
+    LEFT: [
+      { user: "Ravi", order: "#42 (₹999)" },
+      { user: "Anu", order: "#43 (₹499)" },
+      { user: "Kiran", order: "NULL (no order)" },
+    ],
+    RIGHT: [
+      { user: "Ravi", order: "#42 (₹999)" },
+      { user: "Anu", order: "#43 (₹499)" },
+      { user: "NULL (guest)", order: "#44 (₹299)" },
+    ],
+  }[joinType];
+  const attnTokens = ["The", "server", "crashed", "it", "restarted"];
+  const attnWeights: number[][] = [
+    [0.5, 0.3, 0.1, 0.05, 0.05],
+    [0.1, 0.45, 0.3, 0.1, 0.05],
+    [0.05, 0.45, 0.3, 0.1, 0.1],
+    [0.05, 0.72, 0.12, 0.06, 0.05],
+    [0.05, 0.35, 0.25, 0.2, 0.15],
+  ];
 
   const netPresets = {
     "2g": { speed: "1.1 Mbps", quality: "360p", buf: "1.4s", cdn: "38 ms", note: "Weak signal! ABR drops to 360p chunk immediately to prevent buffering." },
@@ -535,6 +570,183 @@ export function ConceptDiagram({
           <p className="text-center font-mono-code text-[11px] text-[var(--text-secondary)]">
             Click bits to toggle → Decimal value: <span className="font-bold text-[var(--text-primary)]">{decimalVal}</span>
           </p>
+        </div>
+      )}
+
+      {/* Interactive Simulator: Hash Map Bucket Lookup */}
+      {type === "dict-map" && (
+        <div className="space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono-code text-[11px] font-bold text-[var(--text-primary)]">
+              Try Live: Hash Function → Bucket O(1) Lookup
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {(["ravi", "anu", "kiran", "sita"] as const).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setHashKey(k)}
+                  className={`rounded-md border px-2 py-0.5 font-mono-code text-[10px] font-bold ${
+                    hashKey === k
+                      ? "border-[var(--text-primary)] bg-[var(--accent)] text-white"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                  }`}
+                >
+                  &quot;{k}&quot;
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-2 font-mono-code text-[11px]">
+            {[0, 1, 2].map((slot) => {
+              const hit = hashBuckets[hashKey].slot === slot;
+              return (
+                <div
+                  key={slot}
+                  className={`rounded-lg border p-2 text-center ${
+                    hit
+                      ? "border-[var(--text-primary)] bg-[var(--sage)] text-[var(--sage-ink)]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)]"
+                  }`}
+                >
+                  <span className="block text-[10px]">bucket[{slot}]</span>
+                  <span className="font-bold">{hit ? hashBuckets[hashKey].phone : "—"}</span>
+                </div>
+              );
+            })}
+          </div>
+          <p className="text-center font-mono-code text-[10px] text-[var(--text-secondary)]">
+            hash(&quot;{hashKey}&quot;) % 3 = slot {hashBuckets[hashKey].slot}
+            {hashBuckets[hashKey].collision ? " (collision with 'ravi' — resolved via chaining!)" : " (direct O(1) hit!)"}
+          </p>
+        </div>
+      )}
+
+      {/* Interactive Simulator: SQL Join Switcher */}
+      {type === "sql-join" && (
+        <div className="space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono-code text-[11px] font-bold text-[var(--text-primary)]">
+              Try Live: SQL JOIN Result Preview
+            </span>
+            <div className="flex gap-1.5">
+              {(["INNER", "LEFT", "RIGHT"] as const).map((jt) => (
+                <button
+                  key={jt}
+                  type="button"
+                  onClick={() => setJoinType(jt)}
+                  className={`rounded-md border px-2.5 py-0.5 font-mono-code text-[10px] font-bold ${
+                    joinType === jt
+                      ? "border-[var(--text-primary)] bg-[var(--accent)] text-white"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                  }`}
+                >
+                  {jt}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="overflow-hidden rounded-lg border border-[var(--border-subtle)] font-mono-code text-[11px]">
+            <div className="grid grid-cols-2 bg-[var(--bg-elevated)] px-3 py-1.5 font-bold text-[var(--text-primary)]">
+              <span>users.name</span>
+              <span>orders.id</span>
+            </div>
+            {joinRows.map((row) => (
+              <div key={`${row.user}-${row.order}`} className="grid grid-cols-2 border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 text-[var(--text-secondary)]">
+                <span>{row.user}</span>
+                <span>{row.order}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* Interactive Simulator: RAG top-k Retrieval */}
+      {type === "rag-flow" && (
+        <div className="space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono-code text-[11px] font-bold text-[var(--text-primary)]">
+              Try Live: Vector DB top-k = {ragTopK} Chunks
+            </span>
+            <div className="flex gap-1.5">
+              {([1, 2, 3] as const).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => setRagTopK(k)}
+                  className={`rounded-md border px-2.5 py-0.5 font-mono-code text-[10px] font-bold ${
+                    ragTopK === k
+                      ? "border-[var(--text-primary)] bg-[var(--sage)] text-[var(--sage-ink)]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                  }`}
+                >
+                  k={k}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="space-y-1.5 font-mono-code text-[11px]">
+            {[
+              { id: "Chunk 1 (score 0.94)", text: "RAM is volatile working memory used by active apps." },
+              { id: "Chunk 2 (score 0.86)", text: "SSD stores files permanently even when power is off." },
+              { id: "Chunk 3 (score 0.71)", text: "CPU fetches instructions from L1 cache and RAM." },
+            ].map((c, idx) => (
+              <div
+                key={c.id}
+                className={`rounded-lg border px-3 py-2 transition ${
+                  idx < ragTopK
+                    ? "border-[var(--text-primary)]/50 bg-[var(--sage)]/55 text-[var(--text-primary)]"
+                    : "border-dashed border-[var(--border-subtle)] bg-transparent text-[var(--text-muted)] opacity-50"
+                }`}
+              >
+                <span className="font-bold">{c.id}:</span> {c.text}
+              </div>
+            ))}
+          </div>
+          <p className="font-mono-code text-[10px] text-[var(--text-secondary)]">
+            {ragTopK === 1
+              ? "Fastest & cheapest, but may miss context for multi-part questions."
+              : ragTopK === 2
+                ? "Balanced: strong grounding with low token cost."
+                : "Richest context, higher prompt token latency & cost."}
+          </p>
+        </div>
+      )}
+
+      {/* Interactive Simulator: Transformer Self-Attention */}
+      {type === "transformer" && (
+        <div className="space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono-code text-[11px] font-bold text-[var(--text-primary)]">
+              Click a Word: Self-Attention Focus Weights
+            </span>
+            <span className="font-mono-code text-[10px] text-[var(--accent-text)]">
+              &quot;{attnTokens[attnIdx]}&quot; attends strongest to &quot;
+              {attnTokens[attnWeights[attnIdx].indexOf(Math.max(...attnWeights[attnIdx]))]}&quot;
+            </span>
+          </div>
+          <div className="flex flex-wrap justify-center gap-2">
+            {attnTokens.map((tok, i) => {
+              const weight = attnWeights[attnIdx][i];
+              const isSel = i === attnIdx;
+              return (
+                <button
+                  key={tok}
+                  type="button"
+                  onClick={() => setAttnIdx(i)}
+                  className={`rounded-lg border px-3 py-2 font-mono-code text-xs transition ${
+                    isSel
+                      ? "border-[var(--text-primary)] bg-[var(--accent)] font-bold text-white"
+                      : "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
+                  }`}
+                  style={!isSel ? { backgroundColor: `rgba(207, 227, 178, ${Math.min(0.95, weight + 0.1)})` } : undefined}
+                >
+                  <span className="block">{tok}</span>
+                  <span className="block text-[9px] opacity-80">{Math.round(weight * 100)}%</span>
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
 
