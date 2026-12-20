@@ -67,3 +67,20 @@ test("mock interviews & dynamic quiz generator routes exist", () => {
   assert.ok(fs.existsSync(path.join(root, "src/app/interviews/page.tsx")));
   assert.ok(fs.existsSync(path.join(root, "src/app/api/ai/quiz/route.ts")));
 });
+
+test("real-world blueprints catalog covers 20+ examples across all 6 genres", () => {
+  assert.ok(fs.existsSync(path.join(root, "src/app/examples/page.tsx")));
+  const txt = fs.readFileSync(path.join(root, "src/data/realworld-examples.ts"), "utf8");
+  const ids = (txt.match(/id:\s*"rw-/g) || []).length;
+  assert.ok(ids >= 20, `Expected >= 20 real-world examples, found ${ids}`);
+  for (const cat of [
+    "CS & Programming",
+    "DSA & Algorithms",
+    "System Design",
+    "LLM & RAG",
+    "Agents & ADK",
+    "Neural Networks & NLP",
+  ]) {
+    assert.ok(txt.includes(`"${cat}"`), `Missing category ${cat}`);
+  }
+});

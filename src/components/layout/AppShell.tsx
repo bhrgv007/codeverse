@@ -30,6 +30,7 @@ import {
   LogIn,
   Clapperboard,
   Briefcase,
+  Compass,
 } from "lucide-react";
 import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
 import { BrandLogo, ProgressBar } from "@/components/ui/primitives";
@@ -40,6 +41,7 @@ import { LESSONS } from "@/data/lessons";
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/learn", label: "Learn Worlds", icon: Map },
+  { href: "/examples", label: "Real-World Lab", icon: Compass },
   { href: "/reels", label: "Concept Reels", icon: Clapperboard },
   { href: "/practice", label: "Practice", icon: Target },
   { href: "/interviews", label: "Mock Interviews", icon: Briefcase },

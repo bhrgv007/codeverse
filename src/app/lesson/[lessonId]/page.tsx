@@ -27,6 +27,7 @@ import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
 import { getLessonById, LESSONS } from "@/data/lessons";
 import { WORLDS } from "@/data/worlds";
 import { getQuestionsByIds } from "@/data/quizzes";
+import { REALWORLD_EXAMPLES } from "@/data/realworld-examples";
 
 type DeepTab = "practice" | "quiz" | "lines" | "mistakes" | "interview";
 
@@ -532,6 +533,47 @@ export default function LessonStudioPage() {
                 ))}
               </div>
             )}
+
+            {/* Dynamic Real-World Applications for this World */}
+            {(() => {
+              const related = REALWORLD_EXAMPLES.filter((ex) =>
+                ex.worldSlugs.includes(lesson.worldSlug)
+              ).slice(0, 3);
+              if (related.length === 0) return null;
+              return (
+                <div className="space-y-2.5 pt-3 border-t border-[var(--border-subtle)]">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono-code text-[11px] font-bold uppercase tracking-wider text-[var(--accent-text)]">
+                      Used in Real-World Systems
+                    </span>
+                    <Link
+                      href="/examples"
+                      className="inline-flex items-center gap-1 font-mono-code text-[11px] font-semibold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    >
+                      Explore all {REALWORLD_EXAMPLES.length} blueprints <ArrowRight className="h-3 w-3" />
+                    </Link>
+                  </div>
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    {related.map((ex) => (
+                      <Link
+                        key={ex.id}
+                        href="/examples"
+                        className="cv-card block p-3.5 transition hover:border-[var(--accent)]"
+                      >
+                        <div className="flex items-center justify-between gap-1 font-mono-code text-[10px]">
+                          <span className="font-bold text-[var(--accent-text)]">{ex.brand}</span>
+                          <span className="text-[var(--text-muted)]">{ex.genre}</span>
+                        </div>
+                        <p className="mt-1 text-xs font-bold text-[var(--text-primary)]">{ex.title}</p>
+                        <p className="font-telugu mt-1 line-clamp-2 text-[11px] text-[var(--text-secondary)]">
+                          {ex.teluguExplanation}
+                        </p>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
           </section>
         </div>
       </div>
@@ -547,7 +589,7 @@ export default function LessonStudioPage() {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between border-b border-[var(--border-subtle)] px-4 py-3">
-              <span className="font-mono-code text-xs font-bold">Course Tree (20 Worlds)</span>
+              <span className="font-mono-code text-xs font-bold">Course Tree ({WORLDS.length} Worlds)</span>
               <button onClick={() => setTreeOpen(false)} aria-label="Close course tree">
                 <X className="h-4 w-4" />
               </button>
