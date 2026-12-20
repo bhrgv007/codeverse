@@ -200,7 +200,7 @@ export default function ProjectsPage() {
                       {copiedKey === `${activeProject.id}-cmd` ? "Copied" : "Copy"}
                     </button>
                   </div>
-                  <pre className="max-w-full overflow-x-auto rounded-lg bg-[#1d1b18] p-2.5 font-mono-code text-[10px] leading-5 text-[#f4ebe0]">
+                  <pre className="max-w-full overflow-x-auto rounded-lg bg-[#0f172a] p-2.5 font-mono-code text-[10px] leading-5 text-slate-100">
                     <code>{guide.setupCommands.join("\n")}</code>
                   </pre>
                 </div>
@@ -209,7 +209,7 @@ export default function ProjectsPage() {
                   <span className="mb-2 inline-flex items-center gap-1.5 font-mono-code text-[10px] font-bold uppercase text-[var(--accent-text)]">
                     <FolderTree className="h-3 w-3" /> Recommended Structure
                   </span>
-                  <pre className="max-w-full overflow-x-auto rounded-lg bg-[#1d1b18] p-2.5 font-mono-code text-[10px] leading-5 text-[#cfe3b2]">
+                  <pre className="max-w-full overflow-x-auto rounded-lg bg-[#0f172a] p-2.5 font-mono-code text-[10px] leading-5 text-teal-300">
                     <code>{guide.folderTree}</code>
                   </pre>
                 </div>
@@ -295,7 +295,7 @@ export default function ProjectsPage() {
                     )}
                   </button>
                 </div>
-                <pre className="mt-2 max-w-full overflow-x-auto rounded-xl border border-[#2a2723] bg-[#1d1b18] p-3.5 font-mono-code text-[11px] leading-6 text-[#f4ebe0] sm:p-4 sm:text-xs">
+                <pre className="mt-2 max-w-full overflow-x-auto rounded-xl border border-slate-800 bg-[#0f172a] p-3.5 font-mono-code text-[11px] leading-6 text-slate-100 sm:p-4 sm:text-xs">
                   <code>{activeProject.starterCode}</code>
                 </pre>
               </div>

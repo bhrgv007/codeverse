@@ -6,32 +6,32 @@
   --font-telugu: "Noto Sans Telugu", "DM Sans", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* CodeVerse Signature Palette: Porcelain Slate & Electric Cobalt */
-  --bg-base: #f5f7fb;
-  --bg-elevated: #ffffff;
+  /* CodeVerse Signature Light Mode: Layered Porcelain & Electric Cobalt */
+  --bg-base: #eef1f7;
+  --bg-elevated: #f8fafc;
   --bg-surface: #ffffff;
-  --bg-surface-hover: #eef2ff;
+  --bg-surface-hover: #edf2ff;
 
-  --border-subtle: #e2e8f0;
-  --border-strong: #cbd5e1;
+  --border-subtle: #dbe2ee;
+  --border-strong: #c2cde0;
 
   --text-primary: #0f172a;
   --text-secondary: #334155;
-  --text-muted: #64748b;
+  --text-muted: #5b6b82;
 
-  --accent: #4338ca;
-  --accent-hover: #3730a3;
-  --accent-soft: rgba(67, 56, 202, 0.11);
-  --accent-text: #3730a3;
+  --accent: #3b47d6;
+  --accent-hover: #2f3ab5;
+  --accent-soft: rgba(59, 71, 214, 0.1);
+  --accent-text: #2f3ab5;
 
-  --sage: #ccfbf1;
-  --sage-hover: #99f6e4;
+  --sage: #e0f2fe;
+  --sage-hover: #bae6fd;
   --sage-ink: #0f172a;
 
-  --card-glass: rgba(255, 255, 255, 0.92);
+  --card-glass: rgba(255, 255, 255, 0.96);
   --code-bg: #0f172a;
 
-  --status-ok: #0f766e;
+  --status-ok: #047857;
   --status-warn: #b45309;
   --status-err: #b91c1c;
 }

@@ -118,19 +118,19 @@ export default function CertificationPrepPage() {
         </div>
 
         {/* Hero Card */}
-        <div className="rounded-[24px] border-[2.5px] border-[#1d1b18] bg-[#f9f2e8] p-5 text-[#1d1b18] shadow-[4px_5px_0_#1d1b18] sm:p-6">
+        <div className="rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 text-[var(--text-primary)] shadow-sm sm:p-6">
           <div className="flex flex-wrap items-center gap-2">
             <Badge variant="violet">{cert.vendor}</Badge>
-            <span className="rounded-md border border-[#1d1b18] bg-[#cfe3b2] px-2.5 py-0.5 font-mono-code text-[10px] font-extrabold">
+            <span className="rounded-md border border-[var(--accent)]/30 bg-[var(--accent-soft)] px-2.5 py-0.5 font-mono-code text-[10px] font-bold text-[var(--accent-text)]">
               {cert.code}
             </span>
-            <span className="font-mono-code text-[11px] text-[#625b52]">
+            <span className="font-mono-code text-[11px] text-[var(--text-muted)]">
               {cert.level} · {prep.passingScore}
             </span>
           </div>
           <h1 className="mt-3 text-2xl font-bold sm:text-3xl">{cert.title}</h1>
-          <p className="mt-1.5 text-sm text-[#4a443d]">{cert.focus}</p>
-          <p className="mt-2 font-mono-code text-[11px] text-[#625b52]">{prep.format}</p>
+          <p className="mt-1.5 text-sm text-[var(--text-secondary)]">{cert.focus}</p>
+          <p className="mt-2 font-mono-code text-[11px] text-[var(--text-muted)]">{prep.format}</p>
 
           {/* Readiness Bar */}
           <div className="mt-4 space-y-1.5">
@@ -140,8 +140,8 @@ export default function CertificationPrepPage() {
                 {doneCount}/{prep.checklist.length} ({pct}%)
               </span>
             </div>
-            <div className="h-3.5 w-full overflow-hidden rounded-full border-2 border-[#1d1b18] bg-[#ebe0d1]">
-              <div className="h-full bg-[#3a8f4d] transition-all duration-300" style={{ width: `${pct}%` }} />
+            <div className="h-3 w-full overflow-hidden rounded-full border border-[var(--border-strong)] bg-[var(--bg-base)]">
+              <div className="h-full bg-[var(--status-ok)] transition-all duration-300" style={{ width: `${pct}%` }} />
             </div>
           </div>
         </div>
@@ -166,7 +166,7 @@ export default function CertificationPrepPage() {
                   </li>
                 ))}
               </ul>
-              <div className="overflow-hidden rounded-xl border border-[#1d1b18] bg-[#1d1b18] text-[#f4ebe0]">
+              <div className="overflow-hidden rounded-xl border border-[var(--border-strong)] bg-[#0f172a] text-slate-100">
                 <div className="flex items-center justify-between border-b border-white/10 px-3.5 py-2 font-mono-code text-[10px] text-[#c7bdb0]">
                   <span>{mod.codeTitle}</span>
                   <button
@@ -216,7 +216,7 @@ export default function CertificationPrepPage() {
                           !answered
                             ? "border-[var(--border-strong)] bg-[var(--bg-elevated)] hover:border-[var(--accent)]"
                             : isCorrect
-                              ? "border-2 border-[#1d1b18] bg-[#cfe3b2] font-bold text-[#1d1b18]"
+                              ? "border border-[var(--status-ok)] bg-[var(--sage)] font-bold text-[var(--sage-ink)]"
                               : isPicked
                                 ? "border-2 border-[var(--status-err)] bg-[var(--bg-elevated)] text-[var(--status-err)]"
                                 : "border-[var(--border-subtle)] bg-[var(--bg-surface)] opacity-60"

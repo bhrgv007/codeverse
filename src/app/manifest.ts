@@ -8,8 +8,8 @@ export default function manifest(): MetadataRoute.Manifest {
       "Learn Visually. Think in Code. Build AI. 23 Worlds, 37 animated isometric icons, AI Certifications Hub, 4 Arcade games, 6 native languages & zero-dependency Rust core.",
     start_url: "/dashboard",
     display: "standalone",
-    background_color: "#f4ebe0",
-    theme_color: "#d0683a",
+    background_color: "#eef1f7",
+    theme_color: "#3b47d6",
     icons: [
       {
         src: "/icon.svg",

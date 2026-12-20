@@ -10,11 +10,11 @@ import { getLessonById } from "@/data/lessons";
 import { Award, CheckCircle2, ExternalLink, ArrowRight } from "lucide-react";
 
 const VENDOR_BADGE: Record<string, string> = {
-  Anthropic: "bg-[#f4d8c8] text-[#6d2c10] border-[#1d1b18]",
-  Google: "bg-[#cfe3b2] text-[#1d1b18] border-[#1d1b18]",
-  Microsoft: "bg-[#d7d0f3] text-[#1d1b18] border-[#1d1b18]",
-  NVIDIA: "bg-[#d8ece6] text-[#1d1b18] border-[#1d1b18]",
-  Meta: "bg-[#efe4d5] text-[#1d1b18] border-[#1d1b18]",
+  Anthropic: "bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/50 dark:text-amber-200 dark:border-amber-800",
+  Google: "bg-sky-50 text-sky-900 border-sky-200 dark:bg-sky-950/50 dark:text-sky-200 dark:border-sky-800",
+  Microsoft: "bg-indigo-50 text-indigo-900 border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-200 dark:border-indigo-800",
+  NVIDIA: "bg-emerald-50 text-emerald-900 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-800",
+  Meta: "bg-slate-100 text-slate-900 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700",
 };
 
 export default function CertificationsPage() {
@@ -53,8 +53,8 @@ export default function CertificationsPage() {
               onClick={() => setVendor(v)}
               className={`cv-press rounded-full border-2 px-3.5 py-1.5 font-mono-code text-xs font-bold transition ${
                 vendor === v
-                  ? "border-[#1d1b18] bg-[#cfe3b2] text-[#1d1b18] shadow-[2px_2px_0_#1d1b18]"
-                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--text-primary)]"
+                  ? "border-[var(--accent)] bg-[var(--accent)] text-white shadow-xs"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--accent)]"
               }`}
             >
               {v}
@@ -67,7 +67,7 @@ export default function CertificationsPage() {
           {filtered.map((cert) => (
             <article
               key={cert.id}
-              className="flex flex-col justify-between gap-4 rounded-[20px] border-2 border-[#1d1b18] bg-[var(--bg-surface)] p-5 shadow-[3px_4px_0_#1d1b18]"
+              className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-surface)] p-5 shadow-xs transition hover:border-[var(--accent)]/60"
             >
               <div className="space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -124,7 +124,7 @@ export default function CertificationsPage() {
                 {getPrepForCert(cert.id) ? (
                   <Link
                     href={`/certifications/${cert.id}`}
-                    className="cv-press inline-flex w-full items-center justify-between gap-2 rounded-xl border-2 border-[#1d1b18] bg-[#cfe3b2] px-3.5 py-2 font-mono-code text-xs font-extrabold text-[#1d1b18] shadow-[2px_2px_0_#1d1b18]"
+                    className="cv-press inline-flex w-full items-center justify-between gap-2 rounded-xl bg-[var(--accent)] px-3.5 py-2 font-mono-code text-xs font-bold text-white shadow-xs hover:bg-[var(--accent-hover)]"
                   >
                     <span>Start Exam Prep Lab &amp; Mock Quiz</span>
                     <ArrowRight className="h-3.5 w-3.5 shrink-0" />

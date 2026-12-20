@@ -126,9 +126,11 @@ export default function CareerPathsPage() {
                 {active.title}
               </h2>
               <p className="mt-1 text-sm text-[var(--text-secondary)]">{active.fitSummary}</p>
-              <p className="font-telugu mt-1.5 text-sm font-medium text-[var(--text-primary)]">
-                {active.teluguFit}
-              </p>
+              {(progress.settings.language ?? "en") === "te" && (
+                <p className="font-telugu mt-1.5 text-sm font-medium text-[var(--text-primary)]">
+                  {active.teluguFit}
+                </p>
+              )}
             </div>
             {activeStats.nextLesson && (
               <Link
@@ -269,7 +271,7 @@ export default function CareerPathsPage() {
                   rel="noopener noreferrer"
                   className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3 text-xs hover:border-[var(--accent)]"
                 >
-                  <span className="font-semibold text-[var(--text-primary)]">{res.label}</span>
+                  <span className="min-w-0 break-words font-semibold text-[var(--text-primary)]">{res.label}</span>
                   <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)]" />
                 </a>
               ))}
