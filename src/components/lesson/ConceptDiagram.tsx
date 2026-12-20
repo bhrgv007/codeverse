@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { motion } from "framer-motion";
 import type { Lesson } from "@/types/codeverse";
 
@@ -9,49 +9,147 @@ interface DiagramNodeInfo {
   stat: string;
   telugu: string;
   english: string;
+  example: string;
 }
 
 const NODE_DETAILS: Record<string, DiagramNodeInfo[]> = {
   "cpu-ram": [
-    { label: "SSD Storage", stat: "512 GB · ~100k ns", telugu: "Power off అయినా files, OS, code permanently ఉండే cupboard.", english: "Non-volatile persistent storage." },
-    { label: "RAM Memory", stat: "16 GB · ~100 ns", telugu: "ప్రస్తుతం open చేసిన apps ఉండే fast temporary working desk.", english: "Volatile primary memory for active data." },
-    { label: "CPU Brain", stat: "3.2 GHz · ~1 ns", telugu: "Instructions fetch → decode → execute చేసే core engine.", english: "Executes instructions from L1 cache & registers." },
+    { label: "SSD Storage", stat: "512 GB · ~100k ns", telugu: "Power off అయినా files, OS, code permanently ఉండే cupboard.", english: "Non-volatile persistent storage.", example: "Photos, Python files, installed apps" },
+    { label: "RAM Memory", stat: "16 GB · ~100 ns", telugu: "ప్రస్తుతం open చేసిన apps ఉండే fast temporary working desk.", english: "Volatile primary memory for active data.", example: "Chrome tabs, running game state" },
+    { label: "CPU Brain", stat: "3.2 GHz · ~1 ns", telugu: "Instructions fetch → decode → execute చేసే core engine.", english: "Executes instructions from L1 cache & registers.", example: "25 + 17 = 42 in nanoseconds" },
+  ],
+  "memory-box": [
+    { label: "Variable Name", stat: "label", telugu: "Value కి మనం పెట్టే friendly sticker name (e.g. `age`).", english: "Symbolic identifier referencing memory.", example: "user_age = 21" },
+    { label: "RAM Box", stat: "typed slot", telugu: "RAM లో value store అయ్యే tiny box (int, str, bool).", english: "Allocated memory address storing the value.", example: "0x7f1a -> 21" },
+    { label: "Reassign / Read", stat: "O(1) access", telugu: "Name పిలిచి వెంటనే value read లేదా update చేయవచ్చు.", english: "Constant-time lookup or update.", example: "user_age = user_age + 1 -> 22" },
+  ],
+  "binary": [
+    { label: "Bit Switch", stat: "0 or 1", telugu: "Transistor OFF = 0, ON = 1 — computer language యొక్క atom.", english: "Smallest unit of digital information.", example: "Light switch off/on" },
+    { label: "Place Weights", stat: "8 · 4 · 2 · 1", telugu: "ప్రతి position value double అవుతూ left కి వెళ్తుంది.", english: "Base-2 powers of two.", example: "2³=8, 2²=4, 2¹=2, 2⁰=1" },
+    { label: "Byte & Text", stat: "8 bits = 1 byte", telugu: "8 bits కలిపి letters, emojis & pixels represent చేస్తాయి.", english: "Encodings like ASCII and UTF-8.", example: "01000001 -> 'A' (65)" },
+  ],
+  "compiler-interpreter": [
+    { label: "Source Code", stat: "human-readable", telugu: "మనం రాసే Python / C / JS code.", english: "High-level programming language text.", example: "print('Namaskaram')" },
+    { label: "Translator", stat: "compile / exec", telugu: "Compiler మొత్తం ఒకేసారి translate చేస్తుంది; Interpreter line-by-line.", english: "Converts source to machine/bytecode.", example: "Python VM vs GCC" },
+    { label: "CPU Output", stat: "machine ops", telugu: "Final binary instructions CPU run చేసి output చూపిస్తుంది.", english: "Executable result on screen.", example: "Namaskaram" },
+  ],
+  "flowchart": [
+    { label: "Start / Input", stat: "entry", telugu: "Problem లో మనకు వచ్చే raw data / inputs.", english: "Initial inputs and preconditions.", example: "bill_amount = 1000" },
+    { label: "Decision", stat: "yes / no", telugu: "Condition check చేసి path A లేదా path B pick చేస్తాం.", english: "Conditional branch diamond.", example: "is_member?" },
+    { label: "Process / End", stat: "result", telugu: "Action పూర్తి చేసి clear final output ఇస్తాం.", english: "Termination with computed output.", example: "final_bill = 850" },
+  ],
+  "if-else": [
+    { label: "Condition", stat: "True / False", telugu: "Question ask చేసి Boolean answer తెచ్చుకుంటాం.", english: "Boolean expression evaluated at runtime.", example: "marks >= 40" },
+    { label: "if Branch", stat: "when True", telugu: "Condition True అయితే ఈ block run అవుతుంది.", english: "Executed when predicate holds.", example: "print('Pass')" },
+    { label: "else Branch", stat: "fallback", telugu: "Condition False అయితే ఈ safe backup block run అవుతుంది.", english: "Fallback path when predicate is false.", example: "print('Retry')" },
+  ],
+  "loop": [
+    { label: "Initialize", stat: "i = 0", telugu: "Starting counter లేదా collection first item set చేస్తాం.", english: "Sets initial loop state.", example: "for item in cart:" },
+    { label: "Check & Body", stat: "repeat × N", telugu: "Condition True ఉన్నంతసేపు work repeat అవుతుంది.", english: "Executes loop body per iteration.", example: "total += item.price" },
+    { label: "Exit", stat: "done", telugu: "Condition False అవ్వగానే loop clean గా stop అవుతుంది.", english: "Avoids infinite loops cleanly.", example: "print(total)" },
+  ],
+  "function": [
+    { label: "Parameters", stat: "inputs", telugu: "Function కి పంపే ingredients (arguments).", english: "Input values passed by caller.", example: "def add(a, b):" },
+    { label: "Reusable Body", stat: "DRY logic", telugu: "ఒక్కసారి రాసి వంద సార్లు reuse చేసే mini-machine.", english: "Encapsulated, testable logic unit.", example: "return a + b" },
+    { label: "Return Value", stat: "output", telugu: "Computed result caller కి తిరిగి వెళ్తుంది.", english: "Value handed back to call site.", example: "sum_val = add(4, 6)" },
+  ],
+  "list-grid": [
+    { label: "Contiguous Slots", stat: "index 0..n-1", telugu: "Train coaches లాగా వరుసగా numbered boxes.", english: "Ordered, indexed mutable sequence.", example: "['a', 'b', 'c']" },
+    { label: "Direct Lookup", stat: "O(1) by index", telugu: "Index number ఇస్తే straight గా jump చేసి తెస్తుంది.", english: "Constant-time random access.", example: "items[1] -> 'b'" },
+    { label: "Search / Insert", stat: "O(n) scan", telugu: "మధ్యలో insert లేదా linear search చేస్తే items shift అవుతాయి.", english: "Linear time in worst case.", example: "if 'x' in items:" },
+  ],
+  "dict-map": [
+    { label: "Key", stat: "unique label", telugu: "Phone contact name లాంటి unique identifier.", english: "Immutable hashable key.", example: "'ravi'" },
+    { label: "Hash Function", stat: "O(1) jump", telugu: "Key ని instant memory slot number గా మారుస్తుంది.", english: "Maps key directly to bucket index.", example: "hash('ravi') -> slot 7" },
+    { label: "Value", stat: "instant fetch", telugu: "Loop లేకుండానే million items లో కూడా instantaneous read!", english: "Direct value retrieval.", example: "contacts['ravi']" },
+  ],
+  "oop-blueprint": [
+    { label: "Class Blueprint", stat: "design plan", telugu: "House architectural plan లాంటి reusable template.", english: "Defines attributes and methods.", example: "class Phone:" },
+    { label: "Object Instances", stat: "new copy", telugu: "ఒకే plan నుండి కట్టిన separate phones/houses.", english: "Concrete runtime instances.", example: "p1 = Phone('Pixel')" },
+    { label: "Methods & State", stat: "encapsulated", telugu: "Data + behavior రెండూ ఒకే object లో clean గా ఉంటాయి.", english: "Bundled state and operations.", example: "p1.call('Amma')" },
+  ],
+  "big-o": [
+    { label: "O(1) Constant", stat: "1 step", telugu: "List ఎంత పెద్దదైనా ఒకే single step!", english: "Independent of input size n.", example: "dict[key] lookup" },
+    { label: "O(log n) Binary", stat: "~10 steps @ 1K", telugu: "ప్రతి step లో search space సగం అవుతుంది.", english: "Halves remaining work each step.", example: "Binary Search" },
+    { label: "O(n) Linear", stat: "1,000 steps @ 1K", telugu: "ప్రతి item ని ఒకసారి check చేస్తుంది.", english: "Grows proportionally with n.", example: "Single for loop" },
+    { label: "O(n²) Nested", stat: "1M steps @ 1K", telugu: "Loop inside loop — large data లో slow అవుతుంది.", english: "Quadratic growth — watch out!", example: "Nested loops" },
+  ],
+  "sql-join": [
+    { label: "Left Table", stat: "users", telugu: "Primary table (e.g. Users with `user_id`).", english: "Source relation with primary key.", example: "users(id, name)" },
+    { label: "Match Key", stat: "ON u.id = o.uid", telugu: "రెండు tables ని link చేసే common ID column.", english: "Foreign-key join predicate.", example: "u.id = o.user_id" },
+    { label: "Joined Output", stat: "combined rows", telugu: "Matching user + order details ఒకే clean table లో!", english: "INNER keeps matches; LEFT keeps all users.", example: "Ravi | Order #42" },
+  ],
+  "netflix-stream": [
+    { label: "Play Click (AWS)", stat: "~35 ms API", telugu: "Control Plane: మీ auth, profile & movie metadata check చేసి nearest CDN URLs ఇస్తుంది.", english: "Control plane handles catalog, auth & CDN routing.", example: "POST /play -> cdn-hyd-03" },
+    { label: "Open Connect CDN", stat: "~8 ms edge", telugu: "మీ ISP (Jio/Airtel) లోపలే cached ఉన్న movie shelf నుండి bytes వస్తాయి — USA వెళ్ళదు!", english: "Edge servers inside ISPs eliminate cross-ocean latency.", example: "Pre-cached overnight at 3 AM" },
+    { label: "2s Video Chunks", stat: "360p → 4K", telugu: "Movie ని ఒకే 4GB file కాకుండా 2–4 second chunks గా multi-quality లో store చేస్తారు.", english: "HLS/DASH segmented bitrate ladder.", example: "chunk_014_1080p.m4s" },
+    { label: "ABR Player Switch", stat: "0 rebuffers", telugu: "Network slow అయితే next chunk ని auto గా 360p కి మార్చి playback smooth గా ఉంచుతుంది.", english: "Adaptive Bitrate reacts to real-time bandwidth & buffer.", example: "4G drops -> auto 360p" },
+  ],
+  "amazon-scale": [
+    { label: "Search Query", stat: "100M+ items", telugu: "User 'wireless earbuds' type చేస్తే full table scan (O(N)) చేయదు!", english: "Incoming multi-word product query.", example: "query = 'wireless earbuds'" },
+    { label: "Inverted Index", stat: "~15 ms HIT", telugu: "Book వెనక index లాగా ప్రతి word -> product IDs Hash Map లో ready గా ఉంటుంది.", english: "Token -> posting list intersected in milliseconds.", example: "{'earbuds': [101, 205]}" },
+    { label: "Atomic Stock Lock", stat: "0 oversells", telugu: "Flash sale లో 1 phone కి 10k clicks వచ్చినా `WHERE stock > 0` single winner ని pick చేస్తుంది.", english: "Conditional atomic update prevents race conditions.", example: "stock = 1 -> 1 winner, 9,999 Sold Out" },
+    { label: "Idempotent + Queue", stat: "async safe", telugu: "Retry అయినా double charge అవ్వదు; email/shipping background queue లో run అవుతాయి.", english: "Idempotency keys guard payments; queues decouple fulfillment.", example: "SQS -> Warehouse -> SMS" },
+  ],
+  "facebook-graph": [
+    { label: "Social Graph", stat: "2B+ nodes", telugu: "ప్రతి user ఒక Node, ప్రతి friendship ఒక Edge — Adjacency List లో save చేస్తారు.", english: "Undirected sparse graph stored as neighbor sets.", example: "You -> {Ravi, Anu}" },
+    { label: "BFS Mutual Hops", stat: "2nd degree", telugu: "Queue తో ring-by-ring traverse చేసి common friends count (People You May Know) తీస్తారు.", english: "Level-order BFS finds shortest path & mutuals.", example: "Kiran: 2 mutual friends" },
+    { label: "Hybrid Fan-out", stat: "Push + Pull", telugu: "Normal users posts = Push cache; Celebrities (50M followers) = Pull on read!", english: "Avoids write amplification on viral celebrity posts.", example: "Friends push, Stars pull" },
+    { label: "TAO Graph Cache", stat: "~3 ms read", telugu: "Hot feeds & friend graphs distributed memory cache లో milliseconds లో serve అవుతాయి.", english: "Write-through graph cache absorbs read storms.", example: "Feed load < 200ms" },
+  ],
+  "algorithm-visual": [
+    { label: "Sorted Array", stat: "n = 7 items", telugu: "Binary Search కోసం elements ఎప్పుడూ sorted order లో ఉండాలి.", english: "Monotonic sorted sequence enables halving.", example: "[10, 22, 35, 48, 59, 71, 88]" },
+    { label: "Pick Middle", stat: "O(log n)", telugu: "Middle value (`mid`) ని target తో compare చేసి half discard చేస్తాం.", english: "mid = (low + high) // 2.", example: "1M items -> max 20 steps!" },
+    { label: "LRU Cache", stat: "O(1) evict", telugu: "Memory full అయితే చాలా కాలంగా వాడని old item ని evict చేస్తుంది (Redis / CDN).", english: "Hash Map + Doubly Linked List.", example: "Evict oldest untouched movie" },
   ],
   "adk-agent": [
-    { label: "Runner", stat: "1 orchestrator", telugu: "User prompt తీసుకుని మొత్తం multi-agent lifecycle ని drive చేసే engine.", english: "Executes root agent & streams events." },
-    { label: "Parallel / LlmAgent", stat: "2+ concurrent", telugu: "Specialist agents ఒకేసారి concurrent గా పనిచేస్తాయి.", english: "Runs independent LlmAgents in parallel." },
-    { label: "SequentialAgent", stat: "deterministic", telugu: "Outputs ని strict order లో Summarizer కి pass చేస్తుంది.", english: "Guarantees predictable step ordering." },
-    { label: "SessionService", stat: "shared state", telugu: "అన్ని agents share చేసుకునే memory (`output_key`).", english: "Stores history, state, & adk web traces." },
+    { label: "Runner", stat: "1 orchestrator", telugu: "User prompt తీసుకుని మొత్తం multi-agent lifecycle ని drive చేసే engine.", english: "Executes root agent & streams events.", example: "runner.run_async(prompt)" },
+    { label: "Parallel / LlmAgent", stat: "2+ concurrent", telugu: "Specialist agents ఒకేసారి concurrent గా పనిచేస్తాయి.", english: "Runs independent LlmAgents in parallel.", example: "Researcher + FactChecker" },
+    { label: "SequentialAgent", stat: "deterministic", telugu: "Outputs ని strict order లో Summarizer కి pass చేస్తుంది.", english: "Guarantees predictable step ordering.", example: "Draft -> Review -> Publish" },
+    { label: "SessionService", stat: "shared state", telugu: "అన్ని agents share చేసుకునే memory (`output_key`).", english: "Stores history, state, & adk web traces.", example: "state['telugu_summary']" },
   ],
   "neural-net": [
-    { label: "Input Layer (x)", stat: "features vector", telugu: "Raw features లేదా text embeddings numbers గా లోపలికి వస్తాయి.", english: "Normalized numeric feature vector." },
-    { label: "Hidden Layer (ReLU)", stat: "Wx + b → max(0,z)", telugu: "Non-linear patterns నేర్చుకుంటుంది.", english: "Weighted sum + nonlinear activation." },
-    { label: "Output (ŷ) & Loss", stat: "error score", telugu: "Prediction బయటికి వచ్చి error measure అవుతుంది.", english: "Compares prediction against target." },
-    { label: "Backpropagation", stat: "∇W update", telugu: "Error తగ్గేలా ప్రతి weight update అవుతుంది.", english: "Chain rule gradients for optimizer." },
+    { label: "Input Layer (x)", stat: "features vector", telugu: "Raw features లేదా text embeddings numbers గా లోపలికి వస్తాయి.", english: "Normalized numeric feature vector.", example: "[age, income, watch_hrs]" },
+    { label: "Hidden Layer (ReLU)", stat: "Wx + b → max(0,z)", telugu: "Non-linear patterns నేర్చుకుంటుంది.", english: "Weighted sum + nonlinear activation.", example: "Combines pixel edges -> face" },
+    { label: "Output (ŷ) & Loss", stat: "error score", telugu: "Prediction బయటికి వచ్చి error measure అవుతుంది.", english: "Compares prediction against target.", example: "Predicted 0.8 vs True 1.0" },
+    { label: "Backpropagation", stat: "∇W update", telugu: "Error తగ్గేలా ప్రతి weight update అవుతుంది.", english: "Chain rule gradients for optimizer.", example: "W = W - lr * gradient" },
+  ],
+  "transformer": [
+    { label: "Tokens", stat: "subwords", telugu: "Sentence ని smaller token pieces & integer IDs గా split చేస్తుంది.", english: "BPE tokenization into vocabulary IDs.", example: "'CodeVerse' -> ['Code', 'Verse']" },
+    { label: "Embeddings", stat: "dense vector", telugu: "ప్రతి word meaning ని hundreds of numbers లో capture చేస్తుంది.", english: "Semantic vectors in embedding space.", example: "King ≈ Queen direction" },
+    { label: "Self-Attention", stat: "Q · Kᵀ / √d", telugu: "Sentence లో ఏ word ఏ word కి connect అయిందో attention weights తో నేర్చుకుంటుంది.", english: "Parallel context mixing across all tokens.", example: "'it' attends to 'server'" },
+    { label: "Next Token", stat: "softmax", telugu: "Highest probability next word ని predict చేసి response stream చేస్తుంది.", english: "Autoregressive sampling loop.", example: "P('works') = 0.84" },
   ],
   "system-design": [
-    { label: "Users", stat: "100k+ req/s", telugu: "Web & mobile traffic incoming.", english: "Global client requests." },
-    { label: "Load Balancer", stat: "429 guard", telugu: "Traffic split చేసి abusive bursts block చేస్తుంది.", english: "Routes traffic & enforces rate limits." },
-    { label: "API Servers", stat: "stateless × N", telugu: "Auto-scale అవుతూ logic execute చేస్తాయి.", english: "Horizontally scalable compute." },
-    { label: "Redis Cache", stat: "~2 ms HIT", telugu: "Hot queries ని fast memory లో serve చేస్తుంది.", english: "In-memory cache with TTL expiry." },
-    { label: "Postgres + Queue", stat: "ACID + async", telugu: "Persistent data + background job queue.", english: "Durable store & decoupled workers." },
+    { label: "Users", stat: "100k+ req/s", telugu: "Web & mobile traffic incoming.", english: "Global client requests.", example: "Mobile app, Browser" },
+    { label: "Load Balancer", stat: "429 guard", telugu: "Traffic split చేసి abusive bursts block చేస్తుంది.", english: "Routes traffic & enforces rate limits.", example: "Nginx / Cloudflare" },
+    { label: "API Servers", stat: "stateless × N", telugu: "Auto-scale అవుతూ logic execute చేస్తాయి.", english: "Horizontally scalable compute.", example: "Node / FastAPI pods" },
+    { label: "Redis Cache", stat: "~2 ms HIT", telugu: "Hot queries ని fast memory లో serve చేస్తుంది.", english: "In-memory cache with TTL expiry.", example: "Top 100 products" },
+    { label: "Postgres + Queue", stat: "ACID + async", telugu: "Persistent data + background job queue.", english: "Durable store & decoupled workers.", example: "Orders DB + Kafka/SQS" },
   ],
   "rag-flow": [
-    { label: "User Query", stat: "raw prompt", telugu: "User అడిగిన Telugu / English question.", english: "Incoming natural-language query." },
-    { label: "Embed Vector", stat: "768–1536 dims", telugu: "Question meaning ని numbers array గా మారుస్తుంది.", english: "Dense semantic representation." },
-    { label: "Vector DB", stat: "top-k = 3", telugu: "Meaning తో similar chunks retrieve చేస్తుంది.", english: "Nearest-neighbor similarity search." },
-    { label: "LLM + Context", stat: "grounded", telugu: "Retrieved chunks తో accurate answer రాస్తుంది.", english: "Minimizes hallucinations with citations." },
+    { label: "User Query", stat: "raw prompt", telugu: "User అడిగిన Telugu / English question.", english: "Incoming natural-language query.", example: "'Explain RAM in Telugu'" },
+    { label: "Embed Vector", stat: "768–1536 dims", telugu: "Question meaning ని numbers array గా మారుస్తుంది.", english: "Dense semantic representation.", example: "[0.12, -0.44, 0.91, ...]" },
+    { label: "Vector DB", stat: "top-k = 3", telugu: "Meaning తో similar chunks retrieve చేస్తుంది.", english: "Nearest-neighbor similarity search.", example: "Matches Lesson 1 chunk" },
+    { label: "LLM + Context", stat: "grounded", telugu: "Retrieved chunks తో accurate answer రాస్తుంది.", english: "Minimizes hallucinations with citations.", example: "Cited, accurate reply" },
   ],
 };
 
 function getNodesForType(type: Lesson["diagramType"]): DiagramNodeInfo[] {
   if (NODE_DETAILS[type]) return NODE_DETAILS[type];
   return [
-    { label: "Input / State", stat: "step 1", telugu: "Program తీసుకునే raw values.", english: "Initial inputs or arguments." },
-    { label: "Core Logic", stat: "step 2", telugu: "Condition, loop, లేదా function transformation.", english: "Executes main algorithm." },
-    { label: "Output / Result", stat: "step 3", telugu: "Result print లేదా caller కి return అవుతుంది.", english: "Verified final output." },
+    { label: "Input / State", stat: "step 1", telugu: "Program తీసుకునే raw values.", english: "Initial inputs or arguments.", example: "x = 10" },
+    { label: "Core Logic", stat: "step 2", telugu: "Condition, loop, లేదా function transformation.", english: "Executes main algorithm.", example: "result = x * 2" },
+    { label: "Output / Result", stat: "step 3", telugu: "Result print లేదా caller కి return అవుతుంది.", english: "Verified final output.", example: "20" },
   ];
 }
+
+const BIN_SEARCH_ARRAY = [10, 22, 35, 48, 59, 71, 88];
+const BIN_SEARCH_STEPS = [
+  { low: 0, high: 6, mid: 3, note: "mid=3 -> value 48 < 59, so discard left half [10, 22, 35, 48]!" },
+  { low: 4, high: 6, mid: 5, note: "mid=5 -> value 71 > 59, so discard right half [71, 88]!" },
+  { low: 4, high: 4, mid: 4, note: "mid=4 -> value 59 == 59! Found in just 3 steps (O(log n))." },
+];
 
 export function ConceptDiagram({
   type,
@@ -64,6 +162,23 @@ export function ConceptDiagram({
 }) {
   const nodes = getNodesForType(type);
   const clampedStep = Math.min(nodes.length - 1, Math.max(0, activeStep));
+  const activeNode = nodes[clampedStep];
+
+  // Interactive micro-simulator states
+  const [netTier, setNetTier] = useState<"2g" | "4g" | "fiber">("fiber");
+  const [lockMode, setLockMode] = useState<"unsafe" | "atomic">("atomic");
+  const [bits, setBits] = useState<[number, number, number, number]>([0, 1, 0, 1]);
+  const [bsStep, setBsStep] = useState(0);
+  const [selectedPerson, setSelectedPerson] = useState<"You" | "Ravi" | "Anu" | "Kiran">("Kiran");
+
+  const netPresets = {
+    "2g": { speed: "1.1 Mbps", quality: "360p", buf: "1.4s", cdn: "38 ms", note: "Weak signal! ABR drops to 360p chunk immediately to prevent buffering." },
+    "4g": { speed: "6.4 Mbps", quality: "1080p", buf: "6.2s", cdn: "16 ms", note: "Stable 4G! Smooth 1080p chunks served from your city ISP edge." },
+    fiber: { speed: "85 Mbps", quality: "4K HDR", buf: "14.0s", cdn: "8 ms", note: "Fast Fiber! Open Connect CDN delivers crisp 4K chunks with zero lag." },
+  }[netTier];
+
+  const decimalVal = bits[0] * 8 + bits[1] * 4 + bits[2] * 2 + bits[3] * 1;
+  const bs = BIN_SEARCH_STEPS[bsStep];
 
   return (
     <div className="space-y-4 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:p-5">
@@ -92,7 +207,7 @@ export function ConceptDiagram({
       </div>
 
       {/* Progressive Build-Up Diagram Stage */}
-      <div className="flex min-h-[160px] flex-wrap items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-4 sm:gap-3 sm:p-6">
+      <div className="flex min-h-[140px] flex-wrap items-center justify-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-4 sm:gap-3 sm:p-5">
         {nodes.map((node, i) => {
           const isActive = i === clampedStep;
           const isRevealed = i <= clampedStep;
@@ -102,24 +217,24 @@ export function ConceptDiagram({
                 type="button"
                 initial={{ opacity: 0.3, scale: 0.96 }}
                 animate={{
-                  opacity: isRevealed ? 1 : 0.32,
+                  opacity: isRevealed ? 1 : 0.36,
                   scale: isActive ? 1.04 : 1,
                 }}
-                transition={{ duration: 0.25, ease: "easeOut" }}
+                transition={{ duration: 0.22, ease: "easeOut" }}
                 onClick={() => onSelectStep?.(i)}
-                className={`min-w-[105px] rounded-xl border px-3.5 py-3 text-left transition ${
+                className={`min-w-[108px] max-w-[160px] rounded-xl border px-3.5 py-3 text-left transition ${
                   isActive
                     ? "border-[var(--text-primary)] bg-[var(--accent)] text-white shadow-sm"
                     : isRevealed
-                      ? "border-[var(--text-primary)]/40 bg-[var(--sage)]/50 text-[var(--text-primary)]"
+                      ? "border-[var(--text-primary)]/40 bg-[var(--sage)]/55 text-[var(--text-primary)]"
                       : "border-dashed border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-muted)]"
                 }`}
               >
-                <span className={`block font-mono-code text-[10px] ${isActive ? "text-white/80" : "text-[var(--text-muted)]"}`}>
+                <span className={`block font-mono-code text-[10px] ${isActive ? "text-white/85" : "text-[var(--text-muted)]"}`}>
                   {String(i + 1).padStart(2, "0")}
                 </span>
                 <span className="mt-0.5 block text-xs font-bold leading-tight">{node.label}</span>
-                <span className={`mt-1 block font-mono-code text-[10px] ${isActive ? "text-white/90" : "text-[var(--text-secondary)]"}`}>
+                <span className={`mt-1 block font-mono-code text-[10px] ${isActive ? "text-white/95" : "text-[var(--text-secondary)]"}`}>
                   {isRevealed ? node.stat : "next →"}
                 </span>
               </motion.button>
@@ -137,6 +252,229 @@ export function ConceptDiagram({
           );
         })}
       </div>
+
+      {/* Real-World Micro Explanation Callout for Active Block */}
+      <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-3.5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="font-mono-code text-[11px] font-bold uppercase tracking-wider text-[var(--accent-text)]">
+            Active Block: {activeNode.label}
+          </span>
+          <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 font-mono-code text-[10px] text-[var(--text-secondary)]">
+            {activeNode.example}
+          </span>
+        </div>
+        <p className="font-telugu mt-1.5 text-xs leading-relaxed text-[var(--text-primary)]">
+          {activeNode.telugu}
+        </p>
+        <p className="mt-1 text-[11px] text-[var(--text-muted)]">{activeNode.english}</p>
+      </div>
+
+      {/* Interactive Simulator: Netflix Adaptive Bitrate */}
+      {type === "netflix-stream" && (
+        <div className="space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono-code text-[11px] font-bold text-[var(--text-primary)]">
+              Try Live: Adaptive Bitrate (ABR) Simulator
+            </span>
+            <div className="flex gap-1.5">
+              {(["2g", "4g", "fiber"] as const).map((tier) => (
+                <button
+                  key={tier}
+                  type="button"
+                  onClick={() => setNetTier(tier)}
+                  className={`rounded-md border px-2.5 py-1 font-mono-code text-[10px] font-bold uppercase transition ${
+                    netTier === tier
+                      ? "border-[var(--text-primary)] bg-[var(--accent)] text-white"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                  }`}
+                >
+                  {tier}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2 font-mono-code text-[11px] sm:grid-cols-4">
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2">
+              <span className="block text-[10px] text-[var(--text-muted)]">Speed</span>
+              <span className="font-bold text-[var(--text-primary)]">{netPresets.speed}</span>
+            </div>
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--sage)]/70 p-2">
+              <span className="block text-[10px] text-[var(--sage-ink)]/70">Chunk Quality</span>
+              <span className="font-bold text-[var(--sage-ink)]">{netPresets.quality}</span>
+            </div>
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2">
+              <span className="block text-[10px] text-[var(--text-muted)]">Buffer</span>
+              <span className="font-bold text-[var(--text-primary)]">{netPresets.buf}</span>
+            </div>
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2">
+              <span className="block text-[10px] text-[var(--text-muted)]">CDN Edge</span>
+              <span className="font-bold text-[var(--text-primary)]">{netPresets.cdn}</span>
+            </div>
+          </div>
+          <p className="text-[11px] text-[var(--text-secondary)]">{netPresets.note}</p>
+        </div>
+      )}
+
+      {/* Interactive Simulator: Amazon Flash Sale Locking */}
+      {type === "amazon-scale" && (
+        <div className="space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono-code text-[11px] font-bold text-[var(--text-primary)]">
+              Try Live: Flash Sale (1 Phone Left, 2 Buyers at Same ms)
+            </span>
+            <div className="flex gap-1.5">
+              <button
+                type="button"
+                onClick={() => setLockMode("unsafe")}
+                className={`rounded-md border px-2.5 py-1 font-mono-code text-[10px] font-bold transition ${
+                  lockMode === "unsafe"
+                    ? "border-[var(--text-primary)] bg-[var(--accent)] text-white"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                }`}
+              >
+                No Lock (Bug)
+              </button>
+              <button
+                type="button"
+                onClick={() => setLockMode("atomic")}
+                className={`rounded-md border px-2.5 py-1 font-mono-code text-[10px] font-bold transition ${
+                  lockMode === "atomic"
+                    ? "border-[var(--text-primary)] bg-[var(--sage)] text-[var(--sage-ink)]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                }`}
+              >
+                Atomic SQL Lock
+              </button>
+            </div>
+          </div>
+          <div className="grid gap-2 font-mono-code text-[11px] sm:grid-cols-3">
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
+              <span className="block text-[10px] text-[var(--text-muted)]">Ravi (t = 0.0ms)</span>
+              <span className="font-bold text-[var(--text-primary)]">ORDER CONFIRMED</span>
+            </div>
+            <div className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2.5">
+              <span className="block text-[10px] text-[var(--text-muted)]">Anu (t = 0.1ms)</span>
+              <span className={`font-bold ${lockMode === "unsafe" ? "text-[var(--accent-text)]" : "text-[var(--text-primary)]"}`}>
+                {lockMode === "unsafe" ? "OVER-SOLD! (BUG)" : "SOLD OUT (SAFE)"}
+              </span>
+            </div>
+            <div className={`rounded-lg border p-2.5 ${lockMode === "unsafe" ? "border-[var(--accent)] bg-[var(--accent-soft)]" : "border-[var(--text-primary)] bg-[var(--sage)]/70"}`}>
+              <span className="block text-[10px] text-[var(--text-secondary)]">Final DB Stock</span>
+              <span className="font-bold text-[var(--text-primary)]">{lockMode === "unsafe" ? "-1 (Broken!)" : "0 (Consistent)"}</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Interactive Simulator: Facebook Social Graph BFS */}
+      {type === "facebook-graph" && (
+        <div className="space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono-code text-[11px] font-bold text-[var(--text-primary)]">
+              Click a Node: BFS Hop Distance &amp; Mutual Friends
+            </span>
+            <span className="font-mono-code text-[10px] text-[var(--accent-text)]">
+              {selectedPerson === "You" && "Hop 0 (Start)"}
+              {selectedPerson === "Ravi" && "Hop 1 (Direct Friend)"}
+              {selectedPerson === "Anu" && "Hop 1 (Direct Friend)"}
+              {selectedPerson === "Kiran" && "Hop 2 · 2 Mutual Friends (Ravi, Anu)"}
+            </span>
+          </div>
+          <div className="overflow-x-auto">
+            <svg viewBox="0 0 460 120" className="mx-auto w-full min-w-[300px] max-w-md" role="img" aria-label="Social Graph BFS diagram">
+              <line x1="70" y1="60" x2="195" y2="28" stroke="#1d1b18" strokeWidth={selectedPerson === "Ravi" || selectedPerson === "Kiran" ? "2.5" : "1.2"} strokeOpacity={selectedPerson === "Ravi" || selectedPerson === "Kiran" ? "0.9" : "0.35"} />
+              <line x1="70" y1="60" x2="195" y2="92" stroke="#1d1b18" strokeWidth={selectedPerson === "Anu" || selectedPerson === "Kiran" ? "2.5" : "1.2"} strokeOpacity={selectedPerson === "Anu" || selectedPerson === "Kiran" ? "0.9" : "0.35"} />
+              <line x1="195" y1="28" x2="345" y2="60" stroke="#d0683a" strokeWidth={selectedPerson === "Kiran" ? "2.5" : "1.2"} strokeOpacity={selectedPerson === "Kiran" ? "0.95" : "0.35"} />
+              <line x1="195" y1="92" x2="345" y2="60" stroke="#d0683a" strokeWidth={selectedPerson === "Kiran" ? "2.5" : "1.2"} strokeOpacity={selectedPerson === "Kiran" ? "0.95" : "0.35"} />
+              {[
+                { name: "You" as const, x: 70, y: 60, hop: "0" },
+                { name: "Ravi" as const, x: 195, y: 28, hop: "1" },
+                { name: "Anu" as const, x: 195, y: 92, hop: "1" },
+                { name: "Kiran" as const, x: 345, y: 60, hop: "2" },
+              ].map((p) => {
+                const isSel = selectedPerson === p.name;
+                return (
+                  <g key={p.name} className="cursor-pointer" onClick={() => setSelectedPerson(p.name)}>
+                    <circle
+                      cx={p.x}
+                      cy={p.y}
+                      r="20"
+                      fill={isSel ? "#d0683a" : p.hop === "1" ? "#cfe3b2" : "#f9f2e8"}
+                      stroke="#1d1b18"
+                      strokeWidth="1.8"
+                    />
+                    <text x={p.x} y={p.y + 4} textAnchor="middle" fontSize="10" fontWeight="700" fill={isSel ? "#ffffff" : "#1d1b18"}>
+                      {p.name}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
+        </div>
+      )}
+
+      {/* Interactive Simulator: Binary Search Step-Through */}
+      {type === "algorithm-visual" && (
+        <div className="space-y-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="font-mono-code text-[11px] font-bold text-[var(--text-primary)]">
+              Try Live: Binary Search for target = 59
+            </span>
+            <button
+              type="button"
+              onClick={() => setBsStep((s) => (s + 1) % BIN_SEARCH_STEPS.length)}
+              className="rounded-md border border-[var(--text-primary)] bg-[var(--sage)] px-2.5 py-1 font-mono-code text-[10px] font-bold text-[var(--sage-ink)]"
+            >
+              {bsStep < BIN_SEARCH_STEPS.length - 1 ? "Next Step →" : "Restart"}
+            </button>
+          </div>
+          <div className="flex flex-wrap justify-center gap-1.5 font-mono-code">
+            {BIN_SEARCH_ARRAY.map((val, idx) => {
+              const inRange = idx >= bs.low && idx <= bs.high;
+              const isMid = idx === bs.mid;
+              return (
+                <div
+                  key={val}
+                  className={`flex h-12 w-11 flex-col items-center justify-center rounded-lg border text-xs transition ${
+                    isMid
+                      ? "border-[var(--text-primary)] bg-[var(--accent)] font-bold text-white"
+                      : inRange
+                        ? "border-[var(--border-strong)] bg-[var(--bg-surface)] text-[var(--text-primary)]"
+                        : "border-dashed border-[var(--border-subtle)] bg-transparent text-[var(--text-muted)] opacity-45"
+                  }`}
+                >
+                  <span className="text-[9px] opacity-75">[{idx}]</span>
+                  <span>{val}</span>
+                </div>
+              );
+            })}
+          </div>
+          <p className="text-center font-mono-code text-[11px] text-[var(--text-secondary)]">{bs.note}</p>
+        </div>
+      )}
+
+      {/* Big-O Comparison Bars */}
+      {type === "big-o" && (
+        <div className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3.5 font-mono-code text-[11px]">
+          {[
+            { label: "O(1) Hash Map", ops: "1 op", pct: 4, color: "bg-[var(--sage)]" },
+            { label: "O(log n) Binary", ops: "10 ops", pct: 12, color: "bg-[var(--sage)]" },
+            { label: "O(n) Linear", ops: "1,000 ops", pct: 42, color: "bg-[var(--accent)]/70" },
+            { label: "O(n²) Nested", ops: "1,000,000 ops", pct: 100, color: "bg-[var(--accent)]" },
+          ].map((row) => (
+            <div key={row.label} className="space-y-1">
+              <div className="flex justify-between text-[10px]">
+                <span className="font-semibold text-[var(--text-primary)]">{row.label}</span>
+                <span className="text-[var(--text-muted)]">{row.ops} @ n=1,000</span>
+              </div>
+              <div className="h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-elevated)]">
+                <div className={`h-full rounded-full ${row.color}`} style={{ width: `${row.pct}%` }} />
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
 
       {/* Neural Network mini live visual */}
       {type === "neural-net" && (
@@ -165,32 +503,43 @@ export function ConceptDiagram({
         </div>
       )}
 
-      {/* Binary interactive bit grid */}
+      {/* Interactive Binary Bit Toggle Grid */}
       {type === "binary" && (
-        <div className="flex justify-center gap-2.5">
-          {[
-            { weight: "8", bit: "0", on: false },
-            { weight: "4", bit: "1", on: true },
-            { weight: "2", bit: "0", on: false },
-            { weight: "1", bit: "1", on: true },
-          ].map((c) => (
-            <div
-              key={c.weight}
-              className={`w-14 rounded-xl border p-2 text-center font-mono-code ${
-                c.on
-                  ? "border-[var(--text-primary)] bg-[var(--sage)] text-[var(--sage-ink)]"
-                  : "border-[var(--border-subtle)] bg-[var(--bg-base)] text-[var(--text-muted)]"
-              }`}
-            >
-              <p className="text-[10px]">w:{c.weight}</p>
-              <p className="tabular-nums text-lg font-bold">{c.bit}</p>
-            </div>
-          ))}
+        <div className="space-y-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-base)] p-3.5">
+          <div className="flex flex-wrap items-center justify-center gap-2.5">
+            {([8, 4, 2, 1] as const).map((weight, i) => {
+              const on = bits[i] === 1;
+              return (
+                <button
+                  key={weight}
+                  type="button"
+                  onClick={() =>
+                    setBits((prev) => {
+                      const next = [...prev] as [number, number, number, number];
+                      next[i] = prev[i] === 1 ? 0 : 1;
+                      return next;
+                    })
+                  }
+                  className={`w-14 rounded-xl border p-2 text-center font-mono-code transition ${
+                    on
+                      ? "border-[var(--text-primary)] bg-[var(--sage)] text-[var(--sage-ink)]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-muted)]"
+                  }`}
+                >
+                  <p className="text-[10px]">w:{weight}</p>
+                  <p className="tabular-nums text-lg font-bold">{bits[i]}</p>
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-center font-mono-code text-[11px] text-[var(--text-secondary)]">
+            Click bits to toggle → Decimal value: <span className="font-bold text-[var(--text-primary)]">{decimalVal}</span>
+          </p>
         </div>
       )}
 
       <p className="text-center font-mono-code text-[11px] text-[var(--text-muted)]">
-        Click any block or press ← / → arrow keys to build up the diagram
+        Click any block or press ← / → arrow keys to step through the real-world flow
       </p>
     </div>
   );

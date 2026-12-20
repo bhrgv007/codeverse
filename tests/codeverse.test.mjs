@@ -5,10 +5,17 @@ import path from "node:path";
 
 const root = process.cwd();
 
-test("all 20 worlds exist in worlds.ts", () => {
+test("all 23 worlds exist in worlds.ts", () => {
   const txt = fs.readFileSync(path.join(root, "src/data/worlds.ts"), "utf8");
   const count = (txt.match(/id:\s*"w-/g) || []).length;
-  assert.equal(count, 20, `Expected 20 worlds, found ${count}`);
+  assert.equal(count, 23, `Expected 23 worlds, found ${count}`);
+});
+
+test("real-world system teardown diagrams exist in ConceptDiagram", () => {
+  const txt = fs.readFileSync(path.join(root, "src/components/lesson/ConceptDiagram.tsx"), "utf8");
+  for (const key of ["netflix-stream", "amazon-scale", "facebook-graph", "algorithm-visual"]) {
+    assert.ok(txt.includes(`"${key}"`), `Missing diagram type ${key}`);
+  }
 });
 
 test("every world slug has at least one interactive lesson", () => {

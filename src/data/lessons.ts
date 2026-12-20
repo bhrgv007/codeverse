@@ -3,6 +3,7 @@ import { EXTRA_LESSONS } from "@/data/lessons-extra";
 import { ADVANCED_LESSONS } from "@/data/lessons-advanced";
 import { PRO_LESSONS } from "@/data/lessons-pro";
 import { SYSTEMS_LESSONS } from "@/data/lessons-systems";
+import { REALWORLD_LESSONS } from "@/data/lessons-realworld";
 
 const CORE_LESSONS: Lesson[] = [
   {
@@ -1231,6 +1232,7 @@ export const LESSONS: Lesson[] = [
   ...ADVANCED_LESSONS,
   ...PRO_LESSONS,
   ...SYSTEMS_LESSONS,
+  ...REALWORLD_LESSONS,
 ];
 
 export function getLessonById(id: string): Lesson | undefined {

@@ -85,7 +85,29 @@ export interface Lesson {
     teluguStory: string;
     mapping: { realWorld: string; programming: string }[];
   };
-  diagramType: "memory-box" | "cpu-ram" | "binary" | "compiler-interpreter" | "flowchart" | "if-else" | "loop" | "function" | "list-grid" | "dict-map" | "oop-blueprint" | "big-o" | "sql-join" | "rag-flow" | "adk-agent" | "neural-net" | "transformer" | "system-design";
+  diagramType:
+    | "memory-box"
+    | "cpu-ram"
+    | "binary"
+    | "compiler-interpreter"
+    | "flowchart"
+    | "if-else"
+    | "loop"
+    | "function"
+    | "list-grid"
+    | "dict-map"
+    | "oop-blueprint"
+    | "big-o"
+    | "sql-join"
+    | "rag-flow"
+    | "adk-agent"
+    | "neural-net"
+    | "transformer"
+    | "system-design"
+    | "netflix-stream"
+    | "amazon-scale"
+    | "facebook-graph"
+    | "algorithm-visual";
   stepByStep: { step: number; title: string; telugu: string }[];
   codeExample: {
     language: "python" | "sql" | "javascript";
