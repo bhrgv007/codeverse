@@ -246,11 +246,25 @@ export default function LessonStudioPage() {
                   <Badge variant="violet">
                     Step {step + 1} / {steps.length}
                   </Badge>
+                  <span className="cv-stamp rounded px-2 py-0.5 text-[10px]">
+                    ~{Math.min(lesson.durationMinutes, 6)} Min Intuitive
+                  </span>
                   {completed && <Badge variant="emerald">Completed</Badge>}
                 </div>
                 <span className="font-mono-code text-[11px] text-[var(--text-muted)]">
                   ← / → keys work
                 </span>
+              </div>
+
+              {/* 5-Min Intuitive Hook (No overwhelming math — analogy + 1-line intuition first) */}
+              <div className="rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--accent-text)]">
+                  <span>In 1 Line · {lesson.realLifeAnalogy.title}</span>
+                  <span className="text-[var(--text-muted)]">Intuition first · Zero bloat</span>
+                </div>
+                <p className="font-telugu mt-1 text-sm font-medium leading-relaxed text-[var(--text-primary)]">
+                  {lesson.memoryNotes.oneLineTelugu}
+                </p>
               </div>
 
               {/* Progressive Animated Diagram */}
