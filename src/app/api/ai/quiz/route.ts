@@ -55,7 +55,7 @@ async function callOpenSourceJson(url: string, apiKey: string, model: string, to
         {
           role: "system",
           content:
-            'Return ONLY valid JSON with keys: prompt, options (array of exactly 4 strings), correctAnswer (must match one option exactly), teluguExplanation (natural conversational Telugu + English technical terms), englishExplanation (concise interview-ready English). No markdown fences.',
+            'Return ONLY valid JSON with keys: prompt, options (array of exactly 4 strings), correctAnswer (must match one option exactly), teluguExplanation (1-2 crisp, intuitive conversational Telugu lines + English technical terms, NO overwhelming math, real-life analogy preferred), englishExplanation (1 concise interview-ready English sentence). No markdown fences.',
         },
         {
           role: "user",
