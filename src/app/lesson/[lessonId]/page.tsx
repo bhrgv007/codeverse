@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { BrandLogo, Badge, DifficultyBadge, EmptyState } from "@/components/ui/primitives";
 import { ConceptDiagram } from "@/components/lesson/ConceptDiagram";
+import { MicroLoopBlock } from "@/components/lesson/MicroLoopBlock";
 import { GlossaryText } from "@/components/lesson/GlossaryText";
 import { TeluguAudioPlayer } from "@/components/lesson/TeluguAudioPlayer";
 import { ReelModeModal } from "@/components/lesson/ReelModeModal";
@@ -402,6 +403,9 @@ export default function LessonStudioPage() {
                   </button>
                 )}
               </div>
+
+              {/* 6-Step Micro-Loop: Predict → Spot Bug → Reorder BEFORE full explanation */}
+              <MicroLoopBlock lesson={lesson} />
 
               {/* MLCrunch Isometric Diamond-Grid Diagram */}
               <ConceptDiagram

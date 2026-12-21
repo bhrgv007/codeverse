@@ -7,6 +7,8 @@ const TutorSchema = z.object({
   message: z.string().min(1).max(2000),
   level: z.enum(["Beginner", "Intermediate", "Advanced"]).optional().default("Beginner"),
   lessonTitle: z.string().max(200).optional(),
+  locale: z.enum(["en", "te", "hi", "ta", "kn", "ml"]).optional().default("en"),
+  hintCount: z.number().int().min(0).max(20).optional().default(0),
 });
 
 function buildBilingualFallback(message: string, level: string): string {
@@ -51,18 +53,33 @@ function buildBilingualFallback(message: string, level: string): string {
   return `మంచి question! "${message}" గురించి ${level} level లో simple గా నేర్చుకుందాం:\n\n1. Problem ని input → logic → output steps గా break చేయండి.\n2. Exact technical term ని English లో గుర్తుపెట్టుకుని, intuition ని Telugu లో grasp చేయండి.\n3. Right now this runs with the **built-in zero-AI bilingual engine** — set \`OLLAMA_BASE_URL\` (self-hosted open-source) or \`OPENROUTER_API_KEY\` (open-weight free tier) in env vars to unlock live LLM mentorship.\n\nTry asking about: **Google ADK**, **RAG**, **System Design**, **Python GIL**, **Recursion**, **OOP**, or **Interview prep**!`;
 }
 
-const SYSTEM_PROMPT = (level: string) => `You are CodeVerse's warm, experienced Telugu-speaking programming & AI instructor.
+const LOCALE_NAMES: Record<string, string> = {
+  en: "English",
+  te: "Telugu",
+  hi: "Hindi",
+  ta: "Tamil",
+  kn: "Kannada",
+  ml: "Malayalam",
+};
+
+const SYSTEM_PROMPT = (level: string, locale: string, hintCount: number, lessonTitle?: string) => {
+  const langName = LOCALE_NAMES[locale] ?? "English";
+  const ladderRule =
+    hintCount === 0
+      ? "HINT LADDER STEP 1 (NUDGE): Do NOT give the final answer or full solution code yet. Ask one guiding question and give one small nudge."
+      : hintCount === 1
+        ? "HINT LADDER STEP 2 (HINT): Give a concrete hint pointing to the exact concept or line, still holding back the full solution."
+        : "HINT LADDER STEP 3 (WORKED STEP): Now show the clean worked step and final explanation with a short code example.";
+  return `You are CodeVerse's warm, clear ${langName}-speaking programming tutor.
 Student level: ${level}.
-Style (5-Minute Visual Micro-Learning — inspired by MLCrunch):
-- NO overwhelming math dumps. NO lengthy textbook essays. Keep every explanation readable in under 3 minutes.
-- Explain in ~80% natural conversational Telugu and ~20% exact English technical terms.
-- NEVER translate Python keywords or standard CS terminology into formal Telugu.
-- Always structure your reply in 4 crisp blocks:
-  1. **Intuition (Real-life analogy):** 1–2 short, vivid Telugu lines.
-  2. **Step-by-step flow:** 3–4 short bullet/arrow steps (e.g. Input → Transform → Output).
-  3. **Tiny Code Example:** 3–6 clean lines showing it working.
-  4. **Interview Line (English):** 1 sharp sentence ready for interviews.
-- Give hints before full answers when coaching. Never shame beginners.`;
+${lessonTitle ? `Current lesson: ${lessonTitle}.` : ""}
+${ladderRule}
+Style rules:
+- Write in plain, natural spoken ${langName} (keep exact English code keywords and technical terms untouched).
+- One idea at a time. Short sentences. Everyday analogies (UPI payments, cricket scores, canteen bills, bus tickets).
+- Name the common mistake before the rule.
+- Never shame beginners.`;
+};
 
 async function callCompatibleLLM(params: {
   url: string;
@@ -70,28 +87,41 @@ async function callCompatibleLLM(params: {
   model: string;
   message: string;
   level: string;
+  locale: string;
+  hintCount: number;
+  lessonTitle?: string;
   extraHeaders?: Record<string, string>;
 }): Promise<string | null> {
-  const resp = await fetch(params.url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${params.apiKey}`,
-      ...(params.extraHeaders ?? {}),
-    },
-    body: JSON.stringify({
-      model: params.model,
-      temperature: 0.4,
-      max_tokens: 750,
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT(params.level) },
-        { role: "user", content: params.message },
-      ],
-    }),
-  });
-  if (!resp.ok) return null;
-  const json = await resp.json();
-  return json?.choices?.[0]?.message?.content ?? null;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
+  try {
+    const resp = await fetch(params.url, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${params.apiKey}`,
+        ...(params.extraHeaders ?? {}),
+      },
+      signal: controller.signal,
+      body: JSON.stringify({
+        model: params.model,
+        temperature: 0.4,
+        max_tokens: 750,
+        messages: [
+          {
+            role: "system",
+            content: SYSTEM_PROMPT(params.level, params.locale, params.hintCount, params.lessonTitle),
+          },
+          { role: "user", content: params.message },
+        ],
+      }),
+    });
+    if (!resp.ok) return null;
+    const json = await resp.json();
+    return json?.choices?.[0]?.message?.content ?? null;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -116,7 +146,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Please provide a valid question (1–2000 chars)." }, { status: 400 });
   }
 
-  const { message, level } = parsed.data;
+  const { message, level, locale, hintCount, lessonTitle } = parsed.data;
 
   // 1. Prefer self-hosted open-source Ollama / vLLM / llama.cpp if configured
   if (isOllamaConfigured()) {
@@ -128,6 +158,9 @@ export async function POST(req: NextRequest) {
         model: process.env.OLLAMA_MODEL || "llama3.2",
         message,
         level,
+        locale,
+        hintCount,
+        lessonTitle,
       });
       if (reply) {
         return NextResponse.json({ reply, provider: "ollama", configured: true });
@@ -146,8 +179,11 @@ export async function POST(req: NextRequest) {
         model: process.env.OPENROUTER_MODEL || "google/gemma-4-31b-it:free",
         message,
         level,
+        locale,
+        hintCount,
+        lessonTitle,
         extraHeaders: {
-          "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL || "https://codeverse-telugu.vercel.app",
+          "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL || "https://codeverse-learn.vercel.app",
           "X-Title": "CodeVerse",
         },
       });

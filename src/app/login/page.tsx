@@ -31,25 +31,31 @@ export default function LoginPage() {
 
     const supabase = createSupabaseBrowserClient();
     if (supabase) {
-      const { data, error: authErr } = await supabase.auth.signInWithPassword({
-        email,
-        password,
-      });
-      if (authErr) {
+      try {
+        const { data, error: authErr } = await supabase.auth.signInWithPassword({
+          email,
+          password,
+        });
+        if (authErr || !data?.user) {
+          setSubmitting(false);
+          setError(authErr?.message || "Invalid email or password. Please try again.");
+          return;
+        }
+        const displayName =
+          (data.user.user_metadata?.full_name as string | undefined) ||
+          email.split("@")[0].replace(/[._-]/g, " ");
+        loginSupabase(data.user.id, displayName, email, "student");
+        router.push("/dashboard");
+        return;
+      } catch (err) {
         setSubmitting(false);
-        setError(authErr.message);
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Unable to sign in right now. Please check your connection and retry."
+        );
         return;
       }
-      const displayName =
-        (data.user?.user_metadata?.full_name as string | undefined) ||
-        email.split("@")[0].replace(/[._-]/g, " ");
-      if (data.user?.id) {
-        loginSupabase(data.user.id, displayName, email, "student");
-      } else {
-        loginDemo("student", displayName, email);
-      }
-      router.push("/dashboard");
-      return;
     }
 
     const derivedName = email.split("@")[0].replace(/[._-]/g, " ");
@@ -58,7 +64,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="cv-ambient flex min-h-screen items-center justify-center bg-[var(--bg-base)] px-4 py-12">
+    <main className="cv-ambient flex min-h-screen items-center justify-center bg-[var(--bg-base)] px-4 py-12">
       <div className="w-full max-w-md">
         <div className="mb-8 flex justify-center">
           <Link href="/">
@@ -157,6 +163,6 @@ export default function LoginPage() {
           </p>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

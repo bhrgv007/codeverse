@@ -75,23 +75,21 @@ export default function HomePage() {
     <div className="cv-ambient min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)]">
       <PublicNavbar />
 
+      <main>
       {/* Editorial Hero */}
       <section className="mx-auto max-w-6xl px-4 pt-16 pb-20 sm:px-6 sm:pt-24">
         <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
           <div className="lg:col-span-6">
-            <h1 className="cv-spring-in text-4xl font-bold leading-[1.08] tracking-[-0.035em] sm:text-5xl lg:text-[3.5rem]">
-              English-First UI.
+            <h1 className="cv-spring-in text-4xl font-bold leading-[1.1] tracking-[-0.03em] sm:text-5xl lg:text-[3.25rem]">
+              Learn to code in your language.
               <br />
-              Native <span className="text-[var(--accent-text)]">Explanations</span>.
-              <br />
-              Built to Ship.
+              <span className="text-[var(--accent-text)]">Run real Python</span> from lesson one.
             </h1>
 
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-[var(--text-secondary)]">
-              CodeVerse is a visual Computer Science, Python, DSA, System Design, and Agentic AI
-              fieldbook. Switch explanations between English, full conversational Telugu (with audio),
-              and dynamic Indian languages — backed by 23 worlds, 10 career paths, 34 real-world
-              blueprints, interactive simulators, and a retro learning arcade.
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-[var(--text-secondary)]">
+              Short interactive lessons with audio in English, Telugu, Hindi, Tamil, Kannada, and
+              Malayalam. Predict what code does, run it in your browser, spot common mistakes, and
+              practice interview questions.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3">
@@ -117,13 +115,13 @@ export default function HomePage() {
 
             <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-[var(--border-subtle)] pt-5 text-xs text-[var(--text-muted)]">
               <span className="inline-flex items-center gap-1.5">
-                <Check className="h-3.5 w-3.5 text-[var(--status-ok)]" /> 23 Worlds · 50+ Interactive Lessons
+                <Check className="h-3.5 w-3.5 text-[var(--status-ok)]" /> 50+ interactive lessons
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="h-3.5 w-3.5 text-[var(--status-ok)]" /> 10 Career Paths · 34 Blueprints
+                <Check className="h-3.5 w-3.5 text-[var(--status-ok)]" /> Run Python in the browser
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="h-3.5 w-3.5 text-[var(--status-ok)]" /> Live Rust Core + Multi-Language
+                <Check className="h-3.5 w-3.5 text-[var(--status-ok)]" /> Free audio in 6 languages
               </span>
             </div>
           </div>
@@ -340,6 +338,7 @@ print(f"{student_name} earned {xp} XP")`}</code>
           </div>
         </div>
       </section>
+      </main>
 
       <PublicFooter />
     </div>

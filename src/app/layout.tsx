@@ -2,9 +2,15 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { CodeVerseProvider } from "@/components/providers/CodeVerseProvider";
 
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://codeverse-learn.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(APP_URL),
+  alternates: {
+    canonical: "/",
+  },
   title: {
-    default: "CodeVerse — Learn Visually. Think in Code. Build AI.",
+    default: "CodeVerse — Learn to code in your language",
     template: "%s | CodeVerse",
   },
   icons: {
@@ -13,7 +19,7 @@ export const metadata: Metadata = {
     apple: "/icon.svg",
   },
   description:
-    "The interactive multilingual Programming, Computer Science, Python, DSA, System Design, Certifications & AI/ML learning platform. 37 animated isometric icons, 6 native languages, AI tutor, Arcade games, and a zero-dependency Rust core.",
+    "Learn Python, data structures and AI with narration in English, Telugu, Hindi, Tamil, Kannada, and Malayalam. Write code in your browser, get stuck, get hints, and build small projects. Free.",
   keywords: [
     "CodeVerse",
     "Learn programming in Telugu",
@@ -23,9 +29,9 @@ export const metadata: Metadata = {
     "Computer Science Telugu",
   ],
   openGraph: {
-    title: "CodeVerse — Learn Visually. Think in Code. Build AI.",
+    title: "CodeVerse — Learn to code in your language",
     description:
-      "Master Computer Science, Python, DSA, System Design, Certifications & AI in English, Telugu, Hindi, Tamil, Kannada & Malayalam.",
+      "Learn Python, data structures and AI with narration in 6 languages. Write code in your browser and build small projects.",
     type: "website",
     locale: "en_IN",
     siteName: "CodeVerse",

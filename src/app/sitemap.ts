@@ -3,12 +3,13 @@ import { WORLDS } from "@/data/worlds";
 import { LESSONS } from "@/data/lessons";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://codeverse-telugu.vercel.app";
+  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://codeverse-learn.vercel.app";
 
   const staticRoutes = [
     "",
     "/features",
     "/curriculum",
+    "/certifications",
     "/login",
     "/signup",
     "/dashboard",

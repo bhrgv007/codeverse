@@ -70,7 +70,7 @@ export function PublicFooter() {
         <div>
           <BrandLogo />
           <p className="mt-2 text-xs text-[var(--text-muted)]">
-            Learn Visually. Think in Code. Build AI — English, Telugu, Hindi, Tamil, Kannada &amp; Malayalam.
+            Interactive coding lessons with audio in English, Telugu, Hindi, Tamil, Kannada &amp; Malayalam.
           </p>
         </div>
         <div className="flex flex-wrap gap-5 text-xs text-[var(--text-secondary)]">
