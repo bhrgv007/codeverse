@@ -3,6 +3,8 @@
 import React, { useState } from "react";
 import { Play, RotateCcw, CheckCircle2, AlertTriangle, Terminal, Sparkles } from "lucide-react";
 import { runPythonInBrowserSandbox } from "@/lib/python-sandbox";
+import { explainErrorInLocale } from "@/data/native-errors";
+import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
 import { Badge } from "@/components/ui/primitives";
 
 export function PythonEditor({
@@ -29,6 +31,10 @@ export function PythonEditor({
   const [execMs, setExecMs] = useState<number | null>(null);
   const [passed, setPassed] = useState<boolean | null>(null);
   const [running, setRunning] = useState(false);
+
+  const { progress } = useCodeVerse();
+  const activeLang = progress.settings.language ?? "en";
+  const friendlyErr = stderr ? explainErrorInLocale(stderr, activeLang) : null;
 
   const lines = code.split("\n");
 
@@ -153,9 +159,23 @@ export function PythonEditor({
             )}
           </div>
           {stderr ? (
-            <pre className="whitespace-pre-wrap rounded-lg border border-rose-500/30 bg-rose-500/10 p-2.5 font-mono-code text-xs text-rose-300">
-              {stderr}
-            </pre>
+            <div className="space-y-2">
+              <pre className="whitespace-pre-wrap rounded-lg border border-rose-500/30 bg-rose-500/10 p-2.5 font-mono-code text-xs text-rose-300">
+                {stderr}
+              </pre>
+              {friendlyErr && (
+                <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-2.5 text-xs text-amber-100">
+                  <p className="font-semibold text-amber-300">What this means</p>
+                  <p className={activeLang === "te" ? "font-telugu mt-0.5" : "mt-0.5"}>
+                    {friendlyErr.meaning}
+                  </p>
+                  <p className="mt-1.5 font-semibold text-teal-300">Fix it</p>
+                  <p className={activeLang === "te" ? "font-telugu mt-0.5" : "mt-0.5"}>
+                    {friendlyErr.fixHint}
+                  </p>
+                </div>
+              )}
+            </div>
           ) : (
             <pre className="min-h-[68px] whitespace-pre-wrap rounded-lg border border-slate-800 bg-slate-950/70 p-2.5 font-mono-code text-xs text-emerald-300">
               {stdout || "Press Run to see what your code prints."}
