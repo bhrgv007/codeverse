@@ -176,3 +176,58 @@ test("isometric icon library provides 35+ unique shapes across all domains", () 
   assert.ok(shapes.length >= 35, `Expected 35+ isometric shapes, got ${shapes.length}`);
   assert.equal(new Set(shapes).size, shapes.length, "All ISO_SHAPES must be unique");
 });
+
+test("pyodide Web Worker exists and initializes loadPyodide off main thread", () => {
+  const workerPath = path.join(root, "public/pyodide-worker.js");
+  assert.ok(fs.existsSync(workerPath), "Missing public/pyodide-worker.js");
+  const txt = fs.readFileSync(workerPath, "utf8");
+  assert.ok(txt.includes("loadPyodide"), "pyodide-worker.js should call loadPyodide");
+  assert.ok(txt.includes("self.onmessage"), "pyodide-worker.js should handle messages");
+
+  const editorTxt = fs.readFileSync(path.join(root, "src/components/playground/PythonEditor.tsx"), "utf8");
+  assert.ok(editorTxt.includes("/pyodide-worker.js"), "PythonEditor should spawn /pyodide-worker.js");
+  assert.ok(editorTxt.includes("worker.terminate()"), "PythonEditor should enforce worker kill guard");
+  assert.ok(editorTxt.includes("Blocked import:"), "PythonEditor should enforce import allow-list guard");
+});
+
+test("offline service worker exists and registers a named cache", () => {
+  const swPath = path.join(root, "public/sw.js");
+  assert.ok(fs.existsSync(swPath), "Missing public/sw.js");
+  const txt = fs.readFileSync(swPath, "utf8");
+  assert.ok(/CACHE_NAME\s*=|caches\.open\(/.test(txt), "sw.js should define/open a named cache");
+});
+
+test("native error explainer covers 10+ error types across all 6 teaching locales", () => {
+  const errTxt = fs.readFileSync(path.join(root, "src/data/native-errors.ts"), "utf8");
+  const patterns = errTxt.match(/pattern:\s*\//g) || [];
+  assert.ok(patterns.length >= 10, `Expected 10+ native error rules, found ${patterns.length}`);
+  for (const locale of ["en", "te", "hi", "ta", "kn", "ml"]) {
+    const count = (errTxt.match(new RegExp(`\\b${locale}:\\s*"`, "g")) || []).length;
+    assert.ok(
+      count >= 20,
+      `Locale '${locale}' has only ${count} localized error strings; expected >= 20 (meaning + fixHint for 10+ errors)`
+    );
+  }
+});
+
+test("Supabase v2 migration enables Row-Level Security on every created table", () => {
+  const migPath = path.join(root, "supabase/migrations/20261221_codeverse_v2.sql");
+  assert.ok(fs.existsSync(migPath), "Missing 20261221_codeverse_v2.sql migration");
+  const sql = fs.readFileSync(migPath, "utf8");
+  const tables = [...sql.matchAll(/create\s+table\s+(?:if\s+not\s+exists\s+)?(?:public\.)?([a-z0-9_]+)/gi)].map(
+    (m) => m[1].toLowerCase()
+  );
+  assert.ok(tables.length >= 8, `Expected v2 tables, found ${tables.length}`);
+  for (const tbl of tables) {
+    const rlsRe = new RegExp(`alter\\s+table\\s+(?:public\\.)?${tbl}\\s+enable\\s+row\\s+level\\s+security`, "i");
+    assert.ok(rlsRe.test(sql), `Table '${tbl}' is missing ENABLE ROW LEVEL SECURITY`);
+  }
+});
+
+test("Section 19 block contract exports LessonBlock and SAMPLE_PREDICT_BLOCK", () => {
+  const contractPath = path.join(root, "src/lib/block-contract.ts");
+  assert.ok(fs.existsSync(contractPath), "Missing src/lib/block-contract.ts");
+  const txt = fs.readFileSync(contractPath, "utf8");
+  assert.ok(txt.includes("export interface LessonBlock"), "Should export LessonBlock");
+  assert.ok(txt.includes("export const SAMPLE_PREDICT_BLOCK"), "Should export SAMPLE_PREDICT_BLOCK");
+});

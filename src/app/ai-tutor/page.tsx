@@ -4,10 +4,12 @@ import React, { useState } from "react";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/primitives";
 import type { ChatMessage } from "@/types/codeverse";
-import { Bot, Send, Sparkles, Volume2, User } from "lucide-react";
+import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
+import { TEACHING_LOCALES } from "@/lib/locales";
+import { Bot, Send, Sparkles, ThumbsDown, ThumbsUp, Volume2, User } from "lucide-react";
 
 const SUGGESTED_PROMPTS = [
-  "Explain variables in simple Telugu.",
+  "Explain variables with a UPI example.",
   "Give me a real-life example of OOP.",
   "Explain this Python code line by line: for i in range(5): print(i)",
   "Ask me five questions about inheritance.",
@@ -16,26 +18,32 @@ const SUGGESTED_PROMPTS = [
 ];
 
 export default function AiTutorPage() {
+  const { progress } = useCodeVerse();
+  const activeLang = progress.settings.language ?? "en";
+  const activeLocale = TEACHING_LOCALES.find((l) => l.code === activeLang) ?? TEACHING_LOCALES[0];
+
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "welcome",
       role: "assistant",
       content:
-        "నమస్కారం! నేను మీ CodeVerse AI Telugu Teacher.\n\nమీరు ఏ programming concept అయినా zero level నుండి అడగవచ్చు — Python, OOP, DSA, SQL, లేదా AI/ML. మనం simple conversational Telugu లో అర్థం చేసుకుని, interview-ready English definitions కూడా నేర్చుకుందాం!\n\nTry clicking one of the suggested prompts below.",
-      timestamp: new Date().toISOString(),
+        "Hi! I am your CodeVerse tutor. Ask any programming, DSA, SQL, or AI question.\n\nI follow a Hint Ladder: first a nudge, then a hint, and then a worked step — so you learn instead of copying.",
+      timestamp: "2026-01-01T00:00:00.000Z",
       provider: "local-fallback",
     },
   ]);
   const [input, setInput] = useState("");
   const [level, setLevel] = useState<"Beginner" | "Intermediate" | "Advanced">("Beginner");
+  const [hintCount, setHintCount] = useState(0);
+  const [ratings, setRatings] = useState<Record<string, "up" | "down">>({});
   const [loading, setLoading] = useState(false);
 
   const speakTelugu = (text: string) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    u.lang = "te-IN";
-    u.rate = 1;
+    u.lang = activeLocale.ttsLocale;
+    u.rate = progress.settings.playbackSpeed || 1;
     window.speechSynthesis.speak(u);
   };
 
@@ -57,8 +65,14 @@ export default function AiTutorPage() {
       const res = await fetch("/api/ai/tutor", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: prompt, level }),
+        body: JSON.stringify({
+          message: prompt,
+          level,
+          locale: activeLang,
+          hintCount,
+        }),
       });
+      setHintCount((c) => Math.min(3, c + 1));
       const data = await res.json();
       if (!res.ok) {
         throw new Error(data.error || "Unable to reach AI Tutor.");
@@ -139,12 +153,30 @@ export default function AiTutorPage() {
                           ? "Powered by OpenRouter (Open-Weight)"
                           : "Built-in Study Guide (offline mode)"}
                     </span>
-                    <button
-                      onClick={() => speakTelugu(m.content)}
-                      className="inline-flex items-center gap-1 text-[var(--accent-text)] hover:underline"
-                    >
-                      <Volume2 className="h-3 w-3" /> Listen
-                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        aria-label="Helpful reply"
+                        onClick={() => setRatings((r) => ({ ...r, [m.id]: "up" }))}
+                        className={`rounded p-1 hover:bg-[var(--bg-surface-hover)] ${ratings[m.id] === "up" ? "text-[var(--status-ok)]" : ""}`}
+                      >
+                        <ThumbsUp className="h-3 w-3" />
+                      </button>
+                      <button
+                        type="button"
+                        aria-label="Unhelpful reply"
+                        onClick={() => setRatings((r) => ({ ...r, [m.id]: "down" }))}
+                        className={`rounded p-1 hover:bg-[var(--bg-surface-hover)] ${ratings[m.id] === "down" ? "text-[var(--status-err)]" : ""}`}
+                      >
+                        <ThumbsDown className="h-3 w-3" />
+                      </button>
+                      <button
+                        onClick={() => speakTelugu(m.content)}
+                        className="inline-flex items-center gap-1 text-[var(--accent-text)] hover:underline"
+                      >
+                        <Volume2 className="h-3 w-3" /> Listen
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>

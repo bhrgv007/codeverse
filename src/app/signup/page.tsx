@@ -10,7 +10,7 @@ import { ArrowRight } from "lucide-react";
 
 export default function SignupPage() {
   const router = useRouter();
-  const { loginDemo } = useCodeVerse();
+  const { loginDemo, loginSupabase } = useCodeVerse();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -24,14 +24,25 @@ export default function SignupPage() {
 
     const supabase = createSupabaseBrowserClient();
     if (supabase) {
-      const { error: authErr } = await supabase.auth.signUp({
-        email,
-        password,
-        options: { data: { full_name: name || "Learner" } },
-      });
-      if (authErr) {
+      try {
+        const { data, error: authErr } = await supabase.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name: name || "Learner" } },
+        });
+        if (authErr) {
+          setSubmitting(false);
+          setError(authErr.message);
+          return;
+        }
+        if (data?.user?.id) {
+          loginSupabase(data.user.id, name || "Learner", email, "student");
+          router.push("/dashboard");
+          return;
+        }
+      } catch (err) {
         setSubmitting(false);
-        setError(authErr.message);
+        setError(err instanceof Error ? err.message : "Unable to create account right now.");
         return;
       }
     }
@@ -41,7 +52,7 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="cv-ambient flex min-h-screen items-center justify-center bg-[var(--bg-base)] px-4 py-12">
+    <main className="cv-ambient flex min-h-screen items-center justify-center bg-[var(--bg-base)] px-4 py-12">
       <div className="w-full max-w-md">
         <div className="mb-8 flex justify-center">
           <Link href="/">
@@ -118,6 +129,6 @@ export default function SignupPage() {
           </p>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

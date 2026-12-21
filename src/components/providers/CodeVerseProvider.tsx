@@ -27,6 +27,7 @@ const DEFAULT_SETTINGS: UserSettings = {
   reminderTime: "19:30",
   leaderboardVisibility: "public",
   rightPanelOpen: true,
+  lowDataMode: false,
 };
 
 function createDefaultWeeklyHistory() {
@@ -147,10 +148,11 @@ export function CodeVerseProvider({ children }: { children: React.ReactNode }) {
     }
   }, [user, hydrated]);
 
-  // Persist progress & apply theme
+  // Persist progress & apply theme + low-data mode
   useEffect(() => {
     if (!hydrated) return;
     document.documentElement.dataset.theme = progress.settings.theme;
+    document.documentElement.dataset.lowData = progress.settings.lowDataMode ? "true" : "false";
     try {
       localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(progress));
     } catch {

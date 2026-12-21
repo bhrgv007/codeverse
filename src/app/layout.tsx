@@ -54,7 +54,15 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen antialiased selection:bg-[var(--accent-soft)] selection:text-[var(--text-primary)]">
-        <CodeVerseProvider>{children}</CodeVerseProvider>
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:rounded-lg focus:bg-[var(--accent)] focus:px-4 focus:py-2 focus:text-xs focus:font-bold focus:text-white focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
+        <CodeVerseProvider>
+          <div id="main-content">{children}</div>
+        </CodeVerseProvider>
       </body>
     </html>
   );

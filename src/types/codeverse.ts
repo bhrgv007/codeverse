@@ -236,6 +236,7 @@ export interface UserSettings {
   reminderTime: string;
   leaderboardVisibility: "public" | "friends" | "private";
   rightPanelOpen: boolean;
+  lowDataMode?: boolean;
 }
 
 export interface FlashcardReviewState {

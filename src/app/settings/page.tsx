@@ -64,6 +64,32 @@ export default function SettingsPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-4">
             <div>
+              <p className="text-sm font-medium">Low-Data Mode</p>
+              <p className="text-xs text-[var(--text-muted)]">
+                Disables animations and transitions for smoother learning on slower phones and mobile data.
+              </p>
+            </div>
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold">
+              <input
+                type="checkbox"
+                checked={Boolean(s.lowDataMode)}
+                onChange={(e) => {
+                  updateSettings({ lowDataMode: e.target.checked });
+                  pushToast(
+                    e.target.checked ? "Low-Data Mode enabled" : "Low-Data Mode disabled",
+                    e.target.checked ? "Animations and transitions turned off." : "Full motion restored.",
+                    "info"
+                  );
+                }}
+                aria-label="Toggle Low-Data Mode"
+                className="h-4 w-4 accent-indigo-600"
+              />
+              <span>{s.lowDataMode ? "On" : "Off"}</span>
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-4">
+            <div>
               <p className="text-sm font-medium">Daily XP Goal</p>
               <p className="text-xs text-[var(--text-muted)]">Controls your daily mission ring and streak target.</p>
             </div>

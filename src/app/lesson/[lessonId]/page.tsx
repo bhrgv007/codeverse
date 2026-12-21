@@ -348,7 +348,7 @@ export default function LessonStudioPage() {
         </aside>
 
         {/* Center + Right Panes */}
-        <div className="flex min-w-0 flex-1 flex-col">
+        <main id="main-content" className="flex min-w-0 flex-1 flex-col">
           <div className="grid flex-1 gap-5 p-4 sm:p-6 xl:grid-cols-12">
             {/* Center Stage: Diagram + Code + Stepper */}
             <div className="flex min-w-0 flex-col gap-4 xl:col-span-7">
@@ -822,7 +822,7 @@ export default function LessonStudioPage() {
               );
             })()}
           </section>
-        </div>
+        </main>
       </div>
 
       {/* Mobile Course Tree Drawer */}
