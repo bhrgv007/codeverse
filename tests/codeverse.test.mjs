@@ -245,3 +245,13 @@ test("Explore India hub, Portfolio, Teacher CSV Export, Daily Puzzle & Duck Mode
   const tutorRoute = fs.readFileSync(path.join(root, "src/app/api/ai/tutor/route.ts"), "utf8");
   assert.ok(tutorRoute.includes("duckMode"), "Tutor API should support Duck Mode");
 });
+
+test("Daily Dabba bot API, certificate verify API & Employer Board preview exist", () => {
+  for (const rel of [
+    "src/app/api/bot/daily/route.ts",
+    "src/app/api/verify/route.ts",
+    "src/app/jobs/page.tsx",
+  ]) {
+    assert.ok(fs.existsSync(path.join(root, rel)), `Missing ${rel}`);
+  }
+});

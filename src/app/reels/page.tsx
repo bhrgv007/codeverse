@@ -23,6 +23,7 @@ export default function ReelsFeedPage() {
   const [index, setIndex] = useState(0);
   const [loadingAudio, setLoadingAudio] = useState(false);
   const [playingId, setPlayingId] = useState<string | null>(null);
+  const [commuteMode, setCommuteMode] = useState(false);
 
   const lesson = LESSONS[index % LESSONS.length];
   const bookmarked = progress.bookmarkedLessonIds.includes(lesson.id);
@@ -58,6 +59,7 @@ export default function ReelsFeedPage() {
         audio.onended = () => {
           URL.revokeObjectURL(url);
           setPlayingId(null);
+          if (commuteMode) setIndex((i) => (i + 1) % LESSONS.length);
         };
         audio.onerror = () => {
           URL.revokeObjectURL(url);
@@ -74,7 +76,10 @@ export default function ReelsFeedPage() {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(script);
       u.lang = activeLocale.ttsLocale;
-      u.onend = () => setPlayingId(null);
+      u.onend = () => {
+        setPlayingId(null);
+        if (commuteMode) setIndex((i) => (i + 1) % LESSONS.length);
+      };
       u.onerror = () => setPlayingId(null);
       window.speechSynthesis.speak(u);
     } else {
@@ -97,9 +102,24 @@ export default function ReelsFeedPage() {
               Short, intuitive explanations in {activeLocale.name} with everyday analogies, code snippets, and native voiceover.
             </p>
           </div>
-          <span className="tabular-nums font-mono-code text-xs text-[var(--text-muted)]">
-            {String((index % LESSONS.length) + 1).padStart(2, "0")} / {String(LESSONS.length).padStart(2, "0")}
-          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCommuteMode((c) => !c)}
+              aria-pressed={commuteMode}
+              className={`rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+                commuteMode
+                  ? "border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent-text)]"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+              }`}
+              title="Auto-advance to the next reel when audio finishes"
+            >
+              {commuteMode ? "Commute Audio: ON" : "Commute Audio"}
+            </button>
+            <span className="tabular-nums font-mono-code text-xs text-[var(--text-muted)]">
+              {String((index % LESSONS.length) + 1).padStart(2, "0")} / {String(LESSONS.length).padStart(2, "0")}
+            </span>
+          </div>
         </div>
 
         {/* Progress Track */}

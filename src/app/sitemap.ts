@@ -21,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/mistakes",
     "/portfolio",
     "/teacher",
+    "/jobs",
     "/reels",
     "/practice",
     "/interviews",

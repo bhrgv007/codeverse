@@ -106,6 +106,9 @@ export default function PortfolioPage() {
             <h2 className="inline-flex items-center gap-2 text-base font-bold">
               <FolderGit2 className="h-4 w-4 text-[var(--accent-text)]" /> Completed Projects
             </h2>
+            <Link href="/jobs" className="text-xs font-semibold text-[var(--accent-text)] hover:underline">
+              Employer board →
+            </Link>
             <Link href="/projects" className="text-xs font-semibold text-[var(--accent-text)] hover:underline">
               Browse projects →
             </Link>
