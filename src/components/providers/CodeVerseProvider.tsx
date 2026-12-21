@@ -112,8 +112,11 @@ export function CodeVerseProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
-  // Hydrate from localStorage
+  // Hydrate from localStorage & register offline service worker
   useEffect(() => {
+    if (typeof window !== "undefined" && "serviceWorker" in navigator) {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    }
     try {
       const savedUser = localStorage.getItem(STORAGE_KEY_USER);
       if (savedUser) setUser(JSON.parse(savedUser));

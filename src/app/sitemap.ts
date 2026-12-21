@@ -17,6 +17,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/learn",
     "/examples",
     "/arcade",
+    "/mistakes",
     "/reels",
     "/practice",
     "/interviews",

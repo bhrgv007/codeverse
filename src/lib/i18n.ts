@@ -25,6 +25,7 @@ export interface UIStrings {
     learn: string;
     examples: string;
     arcade: string;
+    mistakes: string;
     reels: string;
     practice: string;
     interviews: string;
@@ -73,6 +74,7 @@ const EN: UIStrings = {
     learn: "Learn Worlds",
     examples: "Real-World Lab",
     arcade: "Code Arcade",
+    mistakes: "Mistake Museum",
     reels: "Concept Reels",
     practice: "Practice",
     interviews: "Mock Interviews",
@@ -115,6 +117,7 @@ const TE: UIStrings = {
     learn: "వరల్డ్స్ నేర్చుకోండి",
     examples: "రియల్-వరల్డ్ ల్యాబ్",
     arcade: "కోడ్ ఆర్కేడ్",
+    mistakes: "తప్పుల మ్యూజియం",
     reels: "కాన్సెప్ట్ రీల్స్",
     practice: "ప్రాక్టీస్",
     interviews: "మాక్ ఇంటర్వ్యూలు",
@@ -157,6 +160,7 @@ const HI: UIStrings = {
     learn: "लर्न वर्ल्ड्स",
     examples: "रियल-वर्ल्ड लैब",
     arcade: "कोड आर्केड",
+    mistakes: "गलती संग्रहालय",
     reels: "कॉन्सेप्ट रील्स",
     practice: "प्रैक्टिस",
     interviews: "मॉक इंटरव्यू",
@@ -199,6 +203,7 @@ const TA: UIStrings = {
     learn: "உலகங்கள்",
     examples: "ரியல்-வேர்ல்டு லேப்",
     arcade: "கோட் ஆர்கேட்",
+    mistakes: "தவறு அருங்காட்சியகம்",
     reels: "கான்செப்ட் ரீல்ஸ்",
     practice: "பயிற்சி",
     interviews: "நேர்காணல்கள்",
@@ -241,6 +246,7 @@ const KN: UIStrings = {
     learn: "ಲರ್ನ್ ವರ್ಲ್ಡ್ಸ್",
     examples: "ರಿಯಲ್-ವರ್ಲ್ಡ್ ಲ್ಯಾಬ್",
     arcade: "ಕೋಡ್ ಆರ್ಕೇಡ್",
+    mistakes: "ತಪ್ಪುಗಳ ಮ್ಯೂಸಿಯಂ",
     reels: "ಕಾನ್ಸೆಪ್ಟ್ ರೀಲ್ಸ್",
     practice: "ಅಭ್ಯಾಸ",
     interviews: "ಮಾಕ್ ಇಂಟರ್ವ್ಯೂ",
@@ -283,6 +289,7 @@ const ML: UIStrings = {
     learn: "വേൾഡ്സ് പഠിക്കാം",
     examples: "റിയൽ-വേൾഡ് ലാബ്",
     arcade: "കോഡ് ആർക്കേഡ്",
+    mistakes: "തെറ്റ് മ്യൂസിയം",
     reels: "കോൺസെപ്റ്റ് റീൽസ്",
     practice: "പ്രാക്ടീസ്",
     interviews: "മോക്ക് ഇന്റർവ്യൂ",

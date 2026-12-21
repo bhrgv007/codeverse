@@ -48,6 +48,7 @@ const NAV_ITEMS = [
   { href: "/learn", key: "learn" as const, icon: Map },
   { href: "/examples", key: "examples" as const, icon: Compass },
   { href: "/arcade", key: "arcade" as const, icon: Gamepad2 },
+  { href: "/mistakes", key: "mistakes" as const, icon: ShieldCheck },
   { href: "/reels", key: "reels" as const, icon: Clapperboard },
   { href: "/practice", key: "practice" as const, icon: Target },
   { href: "/interviews", key: "interviews" as const, icon: Briefcase },

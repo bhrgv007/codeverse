@@ -7,6 +7,7 @@ import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
 import { QUIZ_QUESTIONS } from "@/data/quizzes";
 import { ChefHat, Gamepad2, MapPin, Play, RotateCcw, Server, ShieldCheck, Sparkles, Trophy } from "lucide-react";
 import { BuildTheCityGame } from "@/components/arcade/BuildTheCityGame";
+import { SortRaceGame } from "@/components/arcade/SortRaceGame";
 
 const BUG_LABELS = ["SyntaxError", "NaN Loss", "Race Bug", "OOM", "429 Burst"];
 
@@ -46,7 +47,7 @@ const PROMPT_INGREDIENTS: PromptIngredient[] = [
 
 export default function ArcadePage() {
   const { pushToast, recordQuizAttempt } = useCodeVerse();
-  const [gameTab, setGameTab] = useState<"city" | "runner" | "binary" | "cache" | "prompt">("city");
+  const [gameTab, setGameTab] = useState<"city" | "sort" | "runner" | "binary" | "cache" | "prompt">("city");
 
   // --- Game 1: ByteRunner (Mario-style jump & collect) ---
   const [running, setRunning] = useState(false);
@@ -290,6 +291,15 @@ export default function ArcadePage() {
             </button>
             <button
               type="button"
+              onClick={() => setGameTab("sort")}
+              className={`cv-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 ${
+                gameTab === "sort" ? "bg-[var(--accent)] text-white" : "text-[var(--text-secondary)]"
+              }`}
+            >
+              <Sparkles className="h-3.5 w-3.5" /> Sort Race
+            </button>
+            <button
+              type="button"
               onClick={() => setGameTab("runner")}
               className={`cv-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 ${
                 gameTab === "runner" ? "bg-[var(--accent)] text-white" : "text-[var(--text-secondary)]"
@@ -334,6 +344,8 @@ export default function ArcadePage() {
             }
           />
         )}
+
+        {gameTab === "sort" && <SortRaceGame />}
 
         {gameTab === "runner" && (
           <div className="cv-card space-y-4 overflow-hidden p-4 sm:p-6">

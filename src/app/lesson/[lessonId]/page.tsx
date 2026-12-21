@@ -574,6 +574,36 @@ export default function LessonStudioPage() {
                       {currentStep.interview}
                     </p>
                   </div>
+
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const note = window.prompt(
+                          `Report a confusing line or error in "${currentStep.title}":`
+                        );
+                        if (!note || note.trim().length < 3) return;
+                        try {
+                          await fetch("/api/report", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              lessonId: lesson.id,
+                              lineRef: currentStep.title,
+                              lang: activeLang,
+                              note: note.trim(),
+                            }),
+                          });
+                          window.alert("Thanks — added to the review queue.");
+                        } catch {
+                          window.alert("Could not send report right now.");
+                        }
+                      }}
+                      className="font-mono-code text-[10px] font-semibold text-[var(--text-muted)] underline-offset-2 hover:text-[var(--accent-text)] hover:underline"
+                    >
+                      Report this line
+                    </button>
+                  </div>
                 </div>
               )}
 

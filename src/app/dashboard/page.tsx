@@ -70,26 +70,39 @@ export default function DashboardPage() {
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
             <div className="max-w-xl">
               <p className="text-xs font-medium text-[var(--accent-text)]">
-                Level {levelInfo.level} · {levelInfo.title}
+                {completedCount === 0
+                  ? "Day 1 · Start here"
+                  : `Day ${Math.max(1, progress.streak.current)} · Level ${levelInfo.level} (${levelInfo.title})`}
               </p>
               <h1 className="mt-1 text-2xl font-bold tracking-[-0.025em] sm:text-3xl">
-                Welcome back, {displayName}
+                {completedCount === 0
+                  ? `Start lesson 1: ${nextLesson.title} (${nextLesson.durationMinutes} min)`
+                  : `${displayName}, next up: ${nextLesson.title} (${nextLesson.durationMinutes} min)`}
               </h1>
               <p className="mt-2 text-sm text-[var(--text-secondary)]">
-                Continue learning in conversational Telugu while building interview-ready English mastery.
+                {completedCount === 0
+                  ? "Nothing here yet. Finish your first lesson and your progress, streak, and city will appear."
+                  : `${completedCount} of ${totalLessons} lessons done · Predict, run code in your browser, and check recall.`}
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <Link
                   href={`/lesson/${nextLesson.id}`}
                   className="cv-btn-primary inline-flex items-center gap-2 px-5 py-2.5 text-sm"
                 >
-                  <Play className="h-4 w-4" /> Continue Learning
+                  <Play className="h-4 w-4" />{" "}
+                  {completedCount === 0 ? "Start lesson 1" : "Continue Learning"}
                 </Link>
                 <Link
-                  href="/playground"
+                  href="/arcade"
                   className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-semibold hover:bg-[var(--bg-surface-hover)]"
                 >
-                  Open Playground
+                  Build the City
+                </Link>
+                <Link
+                  href="/mistakes"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-semibold hover:bg-[var(--bg-surface-hover)]"
+                >
+                  Mistake Museum
                 </Link>
               </div>
             </div>
