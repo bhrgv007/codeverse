@@ -231,3 +231,17 @@ test("Section 19 block contract exports LessonBlock and SAMPLE_PREDICT_BLOCK", (
   assert.ok(txt.includes("export interface LessonBlock"), "Should export LessonBlock");
   assert.ok(txt.includes("export const SAMPLE_PREDICT_BLOCK"), "Should export SAMPLE_PREDICT_BLOCK");
 });
+
+test("Explore India hub, Portfolio, Teacher CSV Export, Daily Puzzle & Duck Mode exist", () => {
+  for (const rel of [
+    "src/data/realworld-hub.ts",
+    "src/app/explore/page.tsx",
+    "src/components/arcade/DailyPuzzleCard.tsx",
+    "src/app/portfolio/page.tsx",
+    "src/app/teacher/page.tsx",
+  ]) {
+    assert.ok(fs.existsSync(path.join(root, rel)), `Missing ${rel}`);
+  }
+  const tutorRoute = fs.readFileSync(path.join(root, "src/app/api/ai/tutor/route.ts"), "utf8");
+  assert.ok(tutorRoute.includes("duckMode"), "Tutor API should support Duck Mode");
+});

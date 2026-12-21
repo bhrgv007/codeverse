@@ -781,6 +781,20 @@ export default function LessonStudioPage() {
               </div>
             )}
 
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-4 py-2.5 text-[11px] text-[var(--text-muted)]">
+              <span>
+                Reviewed status: <strong className="text-[var(--text-primary)]">Draft · Pending native-speaker review</strong>
+              </span>
+              <a
+                href={`https://github.com/bhrgv007/codeverse/issues/new?title=${encodeURIComponent(`Lesson feedback: ${lesson.title}`)}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[var(--accent-text)] hover:underline"
+              >
+                Propose a fix on GitHub →
+              </a>
+            </div>
+
             {/* Dynamic Real-World Applications for this World */}
             {(() => {
               const related = REALWORLD_EXAMPLES.filter((ex) =>

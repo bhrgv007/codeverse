@@ -90,6 +90,65 @@ export default function SettingsPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-4">
             <div>
+              <p className="text-sm font-medium">Dyslexia-Friendly Spacing</p>
+              <p className="text-xs text-[var(--text-muted)]">
+                Wider letter/word spacing and taller line height for easier reading.
+              </p>
+            </div>
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold">
+              <input
+                type="checkbox"
+                checked={Boolean(s.dyslexiaFont)}
+                onChange={(e) => updateSettings({ dyslexiaFont: e.target.checked })}
+                aria-label="Toggle dyslexia-friendly spacing"
+                className="h-4 w-4 accent-indigo-600"
+              />
+              <span>{s.dyslexiaFont ? "On" : "Off"}</span>
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-4">
+            <div>
+              <p className="text-sm font-medium">High-Contrast Borders</p>
+              <p className="text-xs text-[var(--text-muted)]">
+                Strengthens card and control outlines for bright outdoor screens.
+              </p>
+            </div>
+            <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-semibold">
+              <input
+                type="checkbox"
+                checked={Boolean(s.highContrast)}
+                onChange={(e) => updateSettings({ highContrast: e.target.checked })}
+                aria-label="Toggle high contrast borders"
+                className="h-4 w-4 accent-indigo-600"
+              />
+              <span>{s.highContrast ? "On" : "Off"}</span>
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-4">
+            <div>
+              <p className="text-sm font-medium">Festival Accent (Cosmetic)</p>
+              <p className="text-xs text-[var(--text-muted)]">
+                Optional accent palette swap — zero pay-to-win.
+              </p>
+            </div>
+            <select
+              value={s.festivalTheme ?? "none"}
+              onChange={(e) =>
+                updateSettings({ festivalTheme: e.target.value as "none" | "sankranti" | "diwali" })
+              }
+              aria-label="Festival accent theme"
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] px-3 py-2 text-xs font-semibold"
+            >
+              <option value="none">Classic Cobalt</option>
+              <option value="sankranti">Sankranti Teal</option>
+              <option value="diwali">Diwali Amber</option>
+            </select>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--border-subtle)] pt-4">
+            <div>
               <p className="text-sm font-medium">Daily XP Goal</p>
               <p className="text-xs text-[var(--text-muted)]">Controls your daily mission ring and streak target.</p>
             </div>

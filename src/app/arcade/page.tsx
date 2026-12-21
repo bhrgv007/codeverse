@@ -8,6 +8,7 @@ import { QUIZ_QUESTIONS } from "@/data/quizzes";
 import { ChefHat, Gamepad2, MapPin, Play, RotateCcw, Server, ShieldCheck, Sparkles, Trophy } from "lucide-react";
 import { BuildTheCityGame } from "@/components/arcade/BuildTheCityGame";
 import { SortRaceGame } from "@/components/arcade/SortRaceGame";
+import { DailyPuzzleCard } from "@/components/arcade/DailyPuzzleCard";
 
 const BUG_LABELS = ["SyntaxError", "NaN Loss", "Race Bug", "OOM", "429 Burst"];
 
@@ -338,11 +339,14 @@ export default function ArcadePage() {
         </div>
 
         {gameTab === "city" && (
-          <BuildTheCityGame
-            onDistrictCleared={(name) =>
-              pushToast(`${name} powered!`, "New district unlocked in your city.", "success")
-            }
-          />
+          <div className="space-y-6">
+            <DailyPuzzleCard />
+            <BuildTheCityGame
+              onDistrictCleared={(name) =>
+                pushToast(`${name} powered!`, "New district unlocked in your city.", "success")
+              }
+            />
+          </div>
         )}
 
         {gameTab === "sort" && <SortRaceGame />}

@@ -47,6 +47,7 @@ const NAV_ITEMS = [
   { href: "/certifications", key: "certifications" as const, icon: Award },
   { href: "/learn", key: "learn" as const, icon: Map },
   { href: "/examples", key: "examples" as const, icon: Compass },
+  { href: "/explore", key: "explore" as const, icon: Compass },
   { href: "/arcade", key: "arcade" as const, icon: Gamepad2 },
   { href: "/mistakes", key: "mistakes" as const, icon: ShieldCheck },
   { href: "/reels", key: "reels" as const, icon: Clapperboard },
@@ -62,6 +63,8 @@ const NAV_ITEMS = [
 ];
 
 const SECONDARY_ITEMS = [
+  { href: "/portfolio", key: "portfolio" as const, icon: Award },
+  { href: "/teacher", key: "teacher" as const, icon: ShieldCheck },
   { href: "/profile", key: "profile" as const, icon: User },
   { href: "/settings", key: "settings" as const, icon: Settings },
   { href: "/admin", key: "admin" as const, icon: ShieldCheck },

@@ -24,6 +24,7 @@ export interface UIStrings {
     certifications: string;
     learn: string;
     examples: string;
+    explore: string;
     arcade: string;
     mistakes: string;
     reels: string;
@@ -37,6 +38,8 @@ export interface UIStrings {
     leaderboard: string;
     achievements: string;
     profile: string;
+    portfolio: string;
+    teacher: string;
     settings: string;
     admin: string;
   };
@@ -73,6 +76,7 @@ const EN: UIStrings = {
     certifications: "Certifications",
     learn: "Learn Worlds",
     examples: "Real-World Lab",
+    explore: "Explore India",
     arcade: "Code Arcade",
     mistakes: "Mistake Museum",
     reels: "Concept Reels",
@@ -86,6 +90,8 @@ const EN: UIStrings = {
     leaderboard: "Leaderboard",
     achievements: "Achievements",
     profile: "Profile",
+    portfolio: "Portfolio",
+    teacher: "Teacher View",
     settings: "Settings",
     admin: "Admin CMS",
   },
@@ -116,6 +122,7 @@ const TE: UIStrings = {
     certifications: "సర్టిఫికేషన్లు",
     learn: "వరల్డ్స్ నేర్చుకోండి",
     examples: "రియల్-వరల్డ్ ల్యాబ్",
+    explore: "ఇండియా ఎక్స్‌ప్లోర్",
     arcade: "కోడ్ ఆర్కేడ్",
     mistakes: "తప్పుల మ్యూజియం",
     reels: "కాన్సెప్ట్ రీల్స్",
@@ -129,6 +136,8 @@ const TE: UIStrings = {
     leaderboard: "లీడర్‌బోర్డ్",
     achievements: "సాధనలు",
     profile: "ప్రొఫైల్",
+    portfolio: "పోర్ట్‌ఫోలియో",
+    teacher: "టీచర్ వ్యూ",
     settings: "సెట్టింగ్‌లు",
     admin: "అడ్మిన్ CMS",
   },
@@ -159,6 +168,7 @@ const HI: UIStrings = {
     certifications: "सर्टिफिकेशन",
     learn: "लर्न वर्ल्ड्स",
     examples: "रियल-वर्ल्ड लैब",
+    explore: "इंडिया एक्सप्लोर",
     arcade: "कोड आर्केड",
     mistakes: "गलती संग्रहालय",
     reels: "कॉन्सेप्ट रील्स",
@@ -172,6 +182,8 @@ const HI: UIStrings = {
     leaderboard: "लीडरबोर्ड",
     achievements: "उपलब्धियाँ",
     profile: "प्रोफ़ाइल",
+    portfolio: "पोर्टफोलियो",
+    teacher: "टीचर व्यू",
     settings: "सेटिंग्स",
     admin: "एडमिन CMS",
   },
@@ -202,6 +214,7 @@ const TA: UIStrings = {
     certifications: "சான்றிதழ்கள்",
     learn: "உலகங்கள்",
     examples: "ரியல்-வேர்ல்டு லேப்",
+    explore: "இந்தியா எக்ஸ்ப்ளோர்",
     arcade: "கோட் ஆர்கேட்",
     mistakes: "தவறு அருங்காட்சியகம்",
     reels: "கான்செப்ட் ரீல்ஸ்",
@@ -215,6 +228,8 @@ const TA: UIStrings = {
     leaderboard: "முன்னிலை பட்டியல்",
     achievements: "சாதனைகள்",
     profile: "சுயவிவரம்",
+    portfolio: "போர்ட்ஃபோலியோ",
+    teacher: "ஆசிரியர் பார்வை",
     settings: "அமைப்புகள்",
     admin: "நிர்வாகம் CMS",
   },
@@ -245,6 +260,7 @@ const KN: UIStrings = {
     certifications: "ಸರ್ಟಿಫಿಕೇಷನ್ಸ್",
     learn: "ಲರ್ನ್ ವರ್ಲ್ಡ್ಸ್",
     examples: "ರಿಯಲ್-ವರ್ಲ್ಡ್ ಲ್ಯಾಬ್",
+    explore: "ಇಂಡಿಯಾ ಎಕ್ಸ್‌ಪ್ಲೋರ್",
     arcade: "ಕೋಡ್ ಆರ್ಕೇಡ್",
     mistakes: "ತಪ್ಪುಗಳ ಮ್ಯೂಸಿಯಂ",
     reels: "ಕಾನ್ಸೆಪ್ಟ್ ರೀಲ್ಸ್",
@@ -258,6 +274,8 @@ const KN: UIStrings = {
     leaderboard: "ಲೀಡರ್‌ಬೋರ್ಡ್",
     achievements: "ಸಾಧನೆಗಳು",
     profile: "ಪ್ರೊಫೈಲ್",
+    portfolio: "ಪೋರ್ಟ್‌ಫೋಲಿಯೋ",
+    teacher: "ಶಿಕ್ಷಕರ ವೀಕ್ಷಣೆ",
     settings: "ಸೆಟ್ಟಿಂಗ್ಸ್",
     admin: "ಅಡ್ಮಿನ್ CMS",
   },
@@ -288,6 +306,7 @@ const ML: UIStrings = {
     certifications: "സർട്ടിഫിക്കേഷനുകൾ",
     learn: "വേൾഡ്സ് പഠിക്കാം",
     examples: "റിയൽ-വേൾഡ് ലാബ്",
+    explore: "ഇന്ത്യ എക്സ്പ്ലോർ",
     arcade: "കോഡ് ആർക്കേഡ്",
     mistakes: "തെറ്റ് മ്യൂസിയം",
     reels: "കോൺസെപ്റ്റ് റീൽസ്",
@@ -301,6 +320,8 @@ const ML: UIStrings = {
     leaderboard: "ലീഡർബോർഡ്",
     achievements: "നേട്ടങ്ങൾ",
     profile: "പ്രൊഫൈൽ",
+    portfolio: "പോർട്ട്‌ഫോളിയോ",
+    teacher: "ടീച്ചർ വ്യൂ",
     settings: "സെറ്റിംഗ്സ്",
     admin: "അഡ്മിൻ CMS",
   },

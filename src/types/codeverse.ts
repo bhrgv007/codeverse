@@ -237,6 +237,9 @@ export interface UserSettings {
   leaderboardVisibility: "public" | "friends" | "private";
   rightPanelOpen: boolean;
   lowDataMode?: boolean;
+  dyslexiaFont?: boolean;
+  highContrast?: boolean;
+  festivalTheme?: "none" | "sankranti" | "diwali";
 }
 
 export interface FlashcardReviewState {

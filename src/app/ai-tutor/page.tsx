@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/primitives";
 import type { ChatMessage } from "@/types/codeverse";
 import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
 import { TEACHING_LOCALES } from "@/lib/locales";
-import { Bot, Send, Sparkles, ThumbsDown, ThumbsUp, Volume2, User } from "lucide-react";
+import { Bot, Mic, MicOff, Send, Sparkles, ThumbsDown, ThumbsUp, Volume2, User } from "lucide-react";
 
 const SUGGESTED_PROMPTS = [
   "Explain variables with a UPI example.",
@@ -35,8 +35,32 @@ export default function AiTutorPage() {
   const [input, setInput] = useState("");
   const [level, setLevel] = useState<"Beginner" | "Intermediate" | "Advanced">("Beginner");
   const [hintCount, setHintCount] = useState(0);
+  const [duckMode, setDuckMode] = useState(false);
+  const [listening, setListening] = useState(false);
   const [ratings, setRatings] = useState<Record<string, "up" | "down">>({});
   const [loading, setLoading] = useState(false);
+
+  const toggleVoiceInput = () => {
+    if (typeof window === "undefined") return;
+    const SR =
+      (window as unknown as { SpeechRecognition?: new () => SpeechRecognitionLike; webkitSpeechRecognition?: new () => SpeechRecognitionLike }).SpeechRecognition ||
+      (window as unknown as { webkitSpeechRecognition?: new () => SpeechRecognitionLike }).webkitSpeechRecognition;
+    if (!SR) {
+      setInput((prev) => prev || "Voice input is not supported in this browser.");
+      return;
+    }
+    const rec = new SR();
+    rec.lang = activeLocale.ttsLocale;
+    rec.interimResults = false;
+    setListening(true);
+    rec.onresult = (event) => {
+      const transcript = event.results?.[0]?.[0]?.transcript ?? "";
+      if (transcript) setInput((prev) => (prev ? `${prev} ${transcript}` : transcript));
+    };
+    rec.onerror = () => setListening(false);
+    rec.onend = () => setListening(false);
+    rec.start();
+  };
 
   const speakTelugu = (text: string) => {
     if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
@@ -70,6 +94,7 @@ export default function AiTutorPage() {
           level,
           locale: activeLang,
           hintCount,
+          duckMode,
         }),
       });
       setHintCount((c) => Math.min(3, c + 1));
@@ -112,16 +137,31 @@ export default function AiTutorPage() {
             </Badge>
             <h1 className="text-xl font-bold sm:text-2xl">AI Telugu Teacher</h1>
           </div>
-          <select
-            value={level}
-            onChange={(e) => setLevel(e.target.value as "Beginner" | "Intermediate" | "Advanced")}
-            aria-label="Student knowledge level"
-            className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium"
-          >
-            <option value="Beginner">Level: Beginner</option>
-            <option value="Intermediate">Level: Intermediate</option>
-            <option value="Advanced">Level: Advanced</option>
-          </select>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setDuckMode((d) => !d)}
+              aria-pressed={duckMode}
+              className={`rounded-xl border px-3 py-2 text-xs font-semibold transition ${
+                duckMode
+                  ? "border-amber-500/60 bg-amber-500/15 text-amber-700 dark:text-amber-200"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+              }`}
+              title="Pair with a Duck: tutor asks guiding questions only"
+            >
+              {duckMode ? "Duck Mode: Questions Only" : "Pair with a Duck"}
+            </button>
+            <select
+              value={level}
+              onChange={(e) => setLevel(e.target.value as "Beginner" | "Intermediate" | "Advanced")}
+              aria-label="Student knowledge level"
+              className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-medium"
+            >
+              <option value="Beginner">Level: Beginner</option>
+              <option value="Intermediate">Level: Intermediate</option>
+              <option value="Advanced">Level: Advanced</option>
+            </select>
+          </div>
         </div>
 
         {/* Chat Area */}
@@ -224,6 +264,19 @@ export default function AiTutorPage() {
             className="flex-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3 text-sm focus:border-[var(--accent)] focus:outline-none"
           />
           <button
+            type="button"
+            onClick={toggleVoiceInput}
+            aria-label="Voice input"
+            className={`inline-flex items-center justify-center rounded-xl border px-3 py-3 transition ${
+              listening
+                ? "border-rose-500/60 bg-rose-500/15 text-rose-500"
+                : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+            }`}
+            title="Speak your question in your selected language"
+          >
+            {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+          </button>
+          <button
             type="submit"
             disabled={loading || !input.trim()}
             className="cv-btn-primary inline-flex items-center gap-1.5 px-5 py-3 text-sm disabled:opacity-50"
@@ -234,4 +287,13 @@ export default function AiTutorPage() {
       </div>
     </AppShell>
   );
+}
+
+interface SpeechRecognitionLike {
+  lang: string;
+  interimResults: boolean;
+  onresult: ((ev: { results?: ArrayLike<ArrayLike<{ transcript?: string }>> }) => void) | null;
+  onerror: (() => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
 }

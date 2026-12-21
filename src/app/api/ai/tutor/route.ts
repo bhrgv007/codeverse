@@ -9,6 +9,7 @@ const TutorSchema = z.object({
   lessonTitle: z.string().max(200).optional(),
   locale: z.enum(["en", "te", "hi", "ta", "kn", "ml"]).optional().default("en"),
   hintCount: z.number().int().min(0).max(20).optional().default(0),
+  duckMode: z.boolean().optional().default(false),
 });
 
 function buildBilingualFallback(message: string, level: string): string {
@@ -62,10 +63,11 @@ const LOCALE_NAMES: Record<string, string> = {
   ml: "Malayalam",
 };
 
-const SYSTEM_PROMPT = (level: string, locale: string, hintCount: number, lessonTitle?: string) => {
+const SYSTEM_PROMPT = (level: string, locale: string, hintCount: number, lessonTitle?: string, duckMode?: boolean) => {
   const langName = LOCALE_NAMES[locale] ?? "English";
-  const ladderRule =
-    hintCount === 0
+  const ladderRule = duckMode
+    ? "DUCK MODE (SOCRATIC): Reply with 1 to 2 short guiding questions ONLY. Do NOT explain the answer or write solution code."
+    : hintCount === 0
       ? "HINT LADDER STEP 1 (NUDGE): Do NOT give the final answer or full solution code yet. Ask one guiding question and give one small nudge."
       : hintCount === 1
         ? "HINT LADDER STEP 2 (HINT): Give a concrete hint pointing to the exact concept or line, still holding back the full solution."
@@ -90,6 +92,7 @@ async function callCompatibleLLM(params: {
   locale: string;
   hintCount: number;
   lessonTitle?: string;
+  duckMode?: boolean;
   extraHeaders?: Record<string, string>;
 }): Promise<string | null> {
   const controller = new AbortController();
@@ -110,7 +113,7 @@ async function callCompatibleLLM(params: {
         messages: [
           {
             role: "system",
-            content: SYSTEM_PROMPT(params.level, params.locale, params.hintCount, params.lessonTitle),
+            content: SYSTEM_PROMPT(params.level, params.locale, params.hintCount, params.lessonTitle, params.duckMode),
           },
           { role: "user", content: params.message },
         ],
@@ -146,7 +149,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Please provide a valid question (1–2000 chars)." }, { status: 400 });
   }
 
-  const { message, level, locale, hintCount, lessonTitle } = parsed.data;
+  const { message, level, locale, hintCount, lessonTitle, duckMode } = parsed.data;
 
   // 1. Prefer self-hosted open-source Ollama / vLLM / llama.cpp if configured
   if (isOllamaConfigured()) {
@@ -161,6 +164,7 @@ export async function POST(req: NextRequest) {
         locale,
         hintCount,
         lessonTitle,
+        duckMode,
       });
       if (reply) {
         return NextResponse.json({ reply, provider: "ollama", configured: true });
@@ -182,6 +186,7 @@ export async function POST(req: NextRequest) {
         locale,
         hintCount,
         lessonTitle,
+        duckMode,
         extraHeaders: {
           "HTTP-Referer": process.env.NEXT_PUBLIC_APP_URL || "https://codeverse-learn.vercel.app",
           "X-Title": "CodeVerse",
@@ -196,8 +201,11 @@ export async function POST(req: NextRequest) {
   }
 
   // 3. Zero-AI built-in bilingual fallback
+  const fallbackReply = duckMode
+    ? `Rubber Duck mode: Let's think it through together!\n\n1. What exact input are you giving "${message.slice(0, 80)}"?\n2. What output did you expect vs. what actually happened?`
+    : buildBilingualFallback(message, level);
   return NextResponse.json({
-    reply: buildBilingualFallback(message, level),
+    reply: fallbackReply,
     provider: "local-fallback",
     configured: false,
   });

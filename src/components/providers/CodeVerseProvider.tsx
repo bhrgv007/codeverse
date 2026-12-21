@@ -28,6 +28,9 @@ const DEFAULT_SETTINGS: UserSettings = {
   leaderboardVisibility: "public",
   rightPanelOpen: true,
   lowDataMode: false,
+  dyslexiaFont: false,
+  highContrast: false,
+  festivalTheme: "none",
 };
 
 function createDefaultWeeklyHistory() {
@@ -148,11 +151,14 @@ export function CodeVerseProvider({ children }: { children: React.ReactNode }) {
     }
   }, [user, hydrated]);
 
-  // Persist progress & apply theme + low-data mode
+  // Persist progress & apply theme + accessibility + festival cosmetic settings
   useEffect(() => {
     if (!hydrated) return;
     document.documentElement.dataset.theme = progress.settings.theme;
     document.documentElement.dataset.lowData = progress.settings.lowDataMode ? "true" : "false";
+    document.documentElement.dataset.dyslexia = progress.settings.dyslexiaFont ? "true" : "false";
+    document.documentElement.dataset.contrast = progress.settings.highContrast ? "high" : "normal";
+    document.documentElement.dataset.festival = progress.settings.festivalTheme ?? "none";
     try {
       localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(progress));
     } catch {
