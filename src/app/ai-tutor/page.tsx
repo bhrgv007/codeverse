@@ -137,7 +137,7 @@ export default function AiTutorPage() {
                         ? "Powered by Ollama (Open-Source)"
                         : m.provider === "openrouter"
                           ? "Powered by OpenRouter (Open-Weight)"
-                          : "Zero-AI Built-in Bilingual Tutor (set OLLAMA_BASE_URL or OPENROUTER_API_KEY for live LLM)"}
+                          : "Built-in Study Guide (offline mode)"}
                     </span>
                     <button
                       onClick={() => speakTelugu(m.content)}

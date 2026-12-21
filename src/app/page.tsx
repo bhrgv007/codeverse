@@ -319,7 +319,7 @@ print(f"{student_name} earned {xp} XP")`}</code>
         <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-8 sm:flex-row sm:items-center sm:p-10">
           <div>
             <h2 className="text-xl font-bold tracking-[-0.02em] sm:text-2xl">
-              Start your first interactive lesson today
+              Start lesson 1 (5 minutes)
             </h2>
             <p className="mt-1.5 max-w-lg text-sm text-[var(--text-secondary)]">
               No setup required. Explore the dashboard, watch 60-second Concept Reels, and run Python right in your browser.

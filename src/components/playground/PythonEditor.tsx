@@ -158,7 +158,7 @@ export function PythonEditor({
             </pre>
           ) : (
             <pre className="min-h-[68px] whitespace-pre-wrap rounded-lg border border-slate-800 bg-slate-950/70 p-2.5 font-mono-code text-xs text-emerald-300">
-              {stdout || "Click 'Run Code' to see output here."}
+              {stdout || "Press Run to see what your code prints."}
             </pre>
           )}
         </div>
@@ -167,7 +167,7 @@ export function PythonEditor({
       <div className="flex items-center gap-2 border-t border-slate-800/80 bg-slate-950/70 px-4 py-2 text-[10px] text-slate-500">
         <Sparkles className="h-3 w-3 text-cyan-400" />
         <span>
-          Runs safely inside your browser sandbox (supports core Python syntax). Never executes arbitrary code on the Next.js server; set <code className="text-slate-400">CODE_EXECUTION_API_KEY</code> for full external CPython sandbox.
+          Runs safely inside your browser sandbox. Your code never leaves your device.
         </span>
       </div>
     </div>

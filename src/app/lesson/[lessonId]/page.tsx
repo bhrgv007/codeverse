@@ -147,7 +147,7 @@ export default function LessonStudioPage() {
 
     lesson.teluguExplanationParagraphs.forEach((p, idx) => {
       list.push({
-        title: idx === 0 ? "Core Idea" : lesson.stepByStep[idx - 1]?.title ?? `Concept ${idx + 1}`,
+        title: idx === 0 ? "The idea" : lesson.stepByStep[idx - 1]?.title ?? `Concept ${idx + 1}`,
         telugu: p,
         takeaway: lesson.memoryNotes.oneLineTelugu,
         interview: lesson.englishDefinition,
@@ -568,7 +568,7 @@ export default function LessonStudioPage() {
 
                   <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-3.5">
                     <p className="font-mono-code text-[10px] font-bold text-[var(--text-muted)] uppercase">
-                      Interview Angle (English)
+                      If an interviewer asks
                     </p>
                     <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
                       {currentStep.interview}

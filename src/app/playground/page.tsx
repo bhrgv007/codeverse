@@ -49,7 +49,7 @@ export default function PlaygroundPage() {
             <Badge variant="cyan" className="mb-2">Interactive Coding</Badge>
             <h1 className="text-2xl font-bold sm:text-3xl">Python Coding Playground</h1>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Experiment safely right in your browser. For full CPython/NumPy/PyTorch workloads, configure an external sandbox provider via <code className="font-mono-code text-xs text-[var(--accent-text)]">CODE_EXECUTION_API_KEY</code>.
+              Write and run Python safely right in your browser — no install needed.
             </p>
           </div>
           <div className="flex flex-wrap gap-2">

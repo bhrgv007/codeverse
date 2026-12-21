@@ -5,7 +5,8 @@ import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/primitives";
 import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
 import { QUIZ_QUESTIONS } from "@/data/quizzes";
-import { ChefHat, Gamepad2, Play, RotateCcw, Server, ShieldCheck, Sparkles, Trophy } from "lucide-react";
+import { ChefHat, Gamepad2, MapPin, Play, RotateCcw, Server, ShieldCheck, Sparkles, Trophy } from "lucide-react";
+import { BuildTheCityGame } from "@/components/arcade/BuildTheCityGame";
 
 const BUG_LABELS = ["SyntaxError", "NaN Loss", "Race Bug", "OOM", "429 Burst"];
 
@@ -45,7 +46,7 @@ const PROMPT_INGREDIENTS: PromptIngredient[] = [
 
 export default function ArcadePage() {
   const { pushToast, recordQuizAttempt } = useCodeVerse();
-  const [gameTab, setGameTab] = useState<"runner" | "binary" | "cache" | "prompt">("runner");
+  const [gameTab, setGameTab] = useState<"city" | "runner" | "binary" | "cache" | "prompt">("city");
 
   // --- Game 1: ByteRunner (Mario-style jump & collect) ---
   const [running, setRunning] = useState(false);
@@ -274,10 +275,19 @@ export default function ArcadePage() {
             </Badge>
             <h1 className="text-2xl font-bold sm:text-3xl">CodeVerse Arcade</h1>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Learn CS, DSA, System Design &amp; Prompt Engineering by playing retro Warm Paper mini-games.
+              Play through CS, DSA, System Design, and Prompt Engineering — light up districts in Build the City or beat the clock in mini-games.
             </p>
           </div>
           <div className="flex flex-wrap gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-1 text-xs font-semibold">
+            <button
+              type="button"
+              onClick={() => setGameTab("city")}
+              className={`cv-press inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 ${
+                gameTab === "city" ? "bg-[var(--accent)] text-white" : "text-[var(--text-secondary)]"
+              }`}
+            >
+              <MapPin className="h-3.5 w-3.5" /> Build the City
+            </button>
             <button
               type="button"
               onClick={() => setGameTab("runner")}
@@ -316,6 +326,14 @@ export default function ArcadePage() {
             </button>
           </div>
         </div>
+
+        {gameTab === "city" && (
+          <BuildTheCityGame
+            onDistrictCleared={(name) =>
+              pushToast(`${name} powered!`, "New district unlocked in your city.", "success")
+            }
+          />
+        )}
 
         {gameTab === "runner" && (
           <div className="cv-card space-y-4 overflow-hidden p-4 sm:p-6">

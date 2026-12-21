@@ -59,7 +59,7 @@ const EN: UIStrings = {
   stepOf: (s, t) => `STEP ${s} OF ${t}`,
   minBadge: (m) => `${m} min`,
   stepsCount: (c) => `${c} steps`,
-  takeaway: "Takeaway",
+  takeaway: "Remember this",
   inOneLine: "In 1 Line",
   backToDashboard: "Back to Dashboard",
   reelBtn: "60s Reel",
