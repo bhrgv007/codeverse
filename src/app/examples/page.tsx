@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AppShell } from "@/components/layout/AppShell";
 import { Badge } from "@/components/ui/primitives";
@@ -52,6 +52,54 @@ export default function RealWorldExamplesPage() {
 
   const active: RealWorldExample | null =
     filtered.find((ex) => ex.id === selectedId) ?? filtered[0] ?? null;
+
+  // Automatically translate the active real-world micro-explanation on language switch
+  useEffect(() => {
+    if (!active || activeLang === "en" || activeLang === "te") return;
+    const key = `${activeLang}:${active.id}`;
+    if (translatedNotes[key]) return;
+    const cacheKey = `cv_ex_i18n_v1:${key}`;
+    try {
+      const cached = window.localStorage.getItem(cacheKey);
+      if (cached) {
+        setTranslatedNotes((p) => ({ ...p, [key]: cached }));
+        return;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    let cancelled = false;
+    setTranslatingNote(true);
+    fetch("/api/translate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text: active.englishSummary,
+        targetLanguage: activeLocale.name,
+      }),
+    })
+      .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+      .then(({ ok, data }) => {
+        if (cancelled || !ok || !data.translated) return;
+        const out = String(data.translated);
+        setTranslatedNotes((p) => ({ ...p, [key]: out }));
+        try {
+          window.localStorage.setItem(cacheKey, out);
+        } catch {
+          // ignore quota
+        }
+      })
+      .catch(() => {
+        // leave English summary visible silently
+      })
+      .finally(() => {
+        if (!cancelled) setTranslatingNote(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [activeLang, active?.id, activeLocale.name]);
 
   const handleSelectExample = (id: string) => {
     setSelectedId(id);
@@ -291,51 +339,11 @@ export default function RealWorldExamplesPage() {
                   <h3 className="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--accent-text)]">
                     {activeLocale.name} Micro-Explanation
                   </h3>
-                  {activeLang !== "en" && activeLang !== "te" && !translatedNotes[`${activeLang}:${active.id}`] && (
-                    <button
-                      type="button"
-                      disabled={translatingNote}
-                      onClick={async () => {
-                        const key = `${activeLang}:${active.id}`;
-                        const cacheKey = `cv_ex_i18n_v1:${key}`;
-                        try {
-                          const cached = window.localStorage.getItem(cacheKey);
-                          if (cached) {
-                            setTranslatedNotes((p) => ({ ...p, [key]: cached }));
-                            return;
-                          }
-                        } catch {
-                          // ignore
-                        }
-                        setTranslatingNote(true);
-                        try {
-                          const res = await fetch("/api/translate", {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({
-                              text: active.englishSummary,
-                              targetLanguage: activeLocale.name,
-                            }),
-                          });
-                          const data = await res.json();
-                          if (res.ok && data.translated) {
-                            const out = String(data.translated);
-                            setTranslatedNotes((p) => ({ ...p, [key]: out }));
-                            try {
-                              window.localStorage.setItem(cacheKey, out);
-                            } catch {
-                              // ignore
-                            }
-                          }
-                        } finally {
-                          setTranslatingNote(false);
-                        }
-                      }}
-                      className="inline-flex items-center gap-1 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-1 text-[10px] font-semibold text-[var(--accent-text)] hover:bg-[var(--bg-surface-hover)] disabled:opacity-60"
-                    >
-                      {translatingNote ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
-                      Translate to {activeLocale.nativeName}
-                    </button>
+                  {translatingNote && (
+                    <span className="inline-flex items-center gap-1 font-mono-code text-[10px] text-[var(--accent-text)]">
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                      Updating to {activeLocale.nativeName}...
+                    </span>
                   )}
                 </div>
                 <p

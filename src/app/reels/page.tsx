@@ -203,6 +203,15 @@ export default function ReelsFeedPage() {
     }
   };
 
+  // Automatically translate All-Lessons reels when switching to hi/ta/kn/ml
+  useEffect(() => {
+    if (source !== "lessons" || activeLang === "en" || activeLang === "te") return;
+    const key = `${activeLang}:${reel.id}`;
+    if (translatedReelMap[key]) return;
+    void translateLessonReel();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [source, activeLang, reel.id]);
+
   // Auto-advance beats during 60s playback mode
   useEffect(() => {
     if (!autoPlay) return;
@@ -476,16 +485,11 @@ export default function ReelsFeedPage() {
                 >
                   {activeHook}
                 </p>
-                {source === "lessons" && activeLang !== "en" && activeLang !== "te" && !translatedOverride && (
-                  <button
-                    type="button"
-                    onClick={translateLessonReel}
-                    disabled={translatingReel}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-[11px] font-semibold text-[var(--accent-text)] hover:bg-[var(--bg-surface-hover)] disabled:opacity-60"
-                  >
-                    {translatingReel ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
-                    {translatingReel ? `Translating to ${activeLocale.name}...` : `Translate to ${activeLocale.nativeName}`}
-                  </button>
+                {translatingReel && (
+                  <p className="inline-flex items-center gap-1.5 font-mono-code text-[11px] text-[var(--accent-text)]">
+                    <Loader2 className="h-3 w-3 animate-spin" />
+                    Updating to {activeLocale.nativeName}...
+                  </p>
                 )}
                 <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.08] p-4">
                   <p className="flex items-center gap-1.5 text-xs font-semibold text-[var(--status-warn)]">
