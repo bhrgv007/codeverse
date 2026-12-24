@@ -826,8 +826,8 @@ export default function LessonStudioPage() {
                           <span className="text-[var(--text-muted)]">{ex.genre}</span>
                         </div>
                         <p className="mt-1 text-xs font-bold text-[var(--text-primary)]">{ex.title}</p>
-                        <p className="font-telugu mt-1 line-clamp-2 text-[11px] text-[var(--text-secondary)]">
-                          {ex.teluguExplanation}
+                        <p className={`mt-1 line-clamp-2 text-[11px] text-[var(--text-secondary)] ${activeLang === "te" ? "font-telugu" : ""}`}>
+                          {activeLang === "te" ? ex.teluguExplanation : ex.englishSummary}
                         </p>
                       </Link>
                     ))}

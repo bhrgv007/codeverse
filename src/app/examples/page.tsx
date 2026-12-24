@@ -11,13 +11,21 @@ import {
   type RealWorldExample,
 } from "@/data/realworld-examples";
 import { LESSONS } from "@/data/lessons";
+import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
+import { TEACHING_LOCALES } from "@/lib/locales";
 import { ArrowRight, Check, Compass, Copy, Loader2, Search, Shuffle, Sparkles } from "lucide-react";
 
 export default function RealWorldExamplesPage() {
+  const { progress } = useCodeVerse();
+  const activeLang = progress.settings.language ?? "en";
+  const activeLocale = TEACHING_LOCALES.find((l) => l.code === activeLang) ?? TEACHING_LOCALES[0];
+
   const [category, setCategory] = useState<"All" | ExampleCategory>("All");
   const [query, setQuery] = useState("");
   const [selectedId, setSelectedId] = useState<string>(REALWORLD_EXAMPLES[0].id);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [translatedNotes, setTranslatedNotes] = useState<Record<string, string>>({});
+  const [translatingNote, setTranslatingNote] = useState(false);
   const detailRef = useRef<HTMLDivElement>(null);
 
   // Dynamic AI / Local generator
@@ -82,7 +90,7 @@ export default function RealWorldExamplesPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          message: `Explain how this real-world system works as a crisp micro-lesson in ~80% natural conversational Telugu + ~20% English tech terms. Include: (1) Architecture flow steps, (2) Core DSA / Algorithms / AI concepts used, (3) A tiny Python example, and (4) Interview angle. Topic: ${prompt}`,
+          message: `Explain how this real-world system works as a crisp micro-lesson in natural conversational ${activeLocale.name} (keeping standard English technical terms untouched). Include: (1) Architecture flow steps, (2) Core DSA / Algorithms / AI concepts used, (3) A tiny Python example, and (4) Interview angle. Topic: ${prompt}`,
           lessonTitle: "Real-World Systems Lab",
         }),
       });
@@ -130,7 +138,7 @@ export default function RealWorldExamplesPage() {
               <Sparkles className="h-3.5 w-3.5" /> Generate Any Real-World Example Dynamically
             </span>
             <span className="font-mono-code text-[10px] text-[var(--text-muted)]">
-              Uses Ollama → OpenRouter → Built-in Telugu fallback
+              Uses Ollama → OpenRouter → Built-in {activeLocale.name} fallback
             </span>
           </div>
           <div className="flex flex-col gap-2 sm:flex-row">
@@ -147,7 +155,7 @@ export default function RealWorldExamplesPage() {
               className="cv-btn-primary inline-flex shrink-0 items-center justify-center gap-1.5 px-5 py-2.5 text-xs disabled:opacity-60"
             >
               {generating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Compass className="h-3.5 w-3.5" />}
-              {generating ? "Generating..." : "Explain in Telugu"}
+              {generating ? "Generating..." : `Explain in ${activeLocale.name}`}
             </button>
           </div>
           {customResult && (
@@ -277,13 +285,67 @@ export default function RealWorldExamplesPage() {
                 </div>
               </div>
 
-              {/* Telugu + English Explanation */}
+              {/* Dynamic Native + English Explanation */}
               <div className="space-y-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-4">
-                <h3 className="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--accent-text)]">
-                  Telugu Micro-Explanation
-                </h3>
-                <p className="font-telugu break-words text-sm leading-relaxed text-[var(--text-primary)]">
-                  {active.teluguExplanation}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-mono-code text-[10px] font-bold uppercase tracking-wider text-[var(--accent-text)]">
+                    {activeLocale.name} Micro-Explanation
+                  </h3>
+                  {activeLang !== "en" && activeLang !== "te" && !translatedNotes[`${activeLang}:${active.id}`] && (
+                    <button
+                      type="button"
+                      disabled={translatingNote}
+                      onClick={async () => {
+                        const key = `${activeLang}:${active.id}`;
+                        const cacheKey = `cv_ex_i18n_v1:${key}`;
+                        try {
+                          const cached = window.localStorage.getItem(cacheKey);
+                          if (cached) {
+                            setTranslatedNotes((p) => ({ ...p, [key]: cached }));
+                            return;
+                          }
+                        } catch {
+                          // ignore
+                        }
+                        setTranslatingNote(true);
+                        try {
+                          const res = await fetch("/api/translate", {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                              text: active.englishSummary,
+                              targetLanguage: activeLocale.name,
+                            }),
+                          });
+                          const data = await res.json();
+                          if (res.ok && data.translated) {
+                            const out = String(data.translated);
+                            setTranslatedNotes((p) => ({ ...p, [key]: out }));
+                            try {
+                              window.localStorage.setItem(cacheKey, out);
+                            } catch {
+                              // ignore
+                            }
+                          }
+                        } finally {
+                          setTranslatingNote(false);
+                        }
+                      }}
+                      className="inline-flex items-center gap-1 rounded-md border border-[var(--border-strong)] bg-[var(--bg-surface)] px-2 py-1 text-[10px] font-semibold text-[var(--accent-text)] hover:bg-[var(--bg-surface-hover)] disabled:opacity-60"
+                    >
+                      {translatingNote ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
+                      Translate to {activeLocale.nativeName}
+                    </button>
+                  )}
+                </div>
+                <p
+                  className={`break-words text-sm leading-relaxed text-[var(--text-primary)] ${
+                    activeLang === "te" ? "font-telugu" : ""
+                  }`}
+                >
+                  {activeLang === "te"
+                    ? active.teluguExplanation
+                    : translatedNotes[`${activeLang}:${active.id}`] ?? active.englishSummary}
                 </p>
                 <p className="border-t border-[var(--border-subtle)] pt-2 text-xs text-[var(--text-secondary)]">
                   <strong className="text-[var(--text-primary)]">Interview summary:</strong> {active.englishSummary}

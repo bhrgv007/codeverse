@@ -9,6 +9,7 @@ import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
 import { getWorldBySlug } from "@/data/worlds";
 import { getLessonsByWorld } from "@/data/lessons";
 import { BOSS_BATTLES } from "@/data/gamification";
+import { TEACHING_LOCALES } from "@/lib/locales";
 import { ArrowLeft, ArrowRight, CheckCircle2, Clock, Swords, BookOpen, Headphones } from "lucide-react";
 
 export default function WorldDetailPage() {
@@ -16,6 +17,8 @@ export default function WorldDetailPage() {
   const slug = params?.courseSlug ?? "fundamentals";
   const world = getWorldBySlug(slug);
   const { progress } = useCodeVerse();
+  const activeLang = progress.settings.language ?? "en";
+  const activeLocale = TEACHING_LOCALES.find((l) => l.code === activeLang) ?? TEACHING_LOCALES[0];
 
   if (!world) {
     return (
@@ -87,7 +90,7 @@ export default function WorldDetailPage() {
                 </Link>{" "}
                 or generated with the{" "}
                 <Link href="/ai-tutor" className="text-[var(--accent-text)] hover:underline">
-                  AI Telugu Tutor
+                  AI {activeLocale.name} Tutor
                 </Link>
                 .
               </p>
@@ -122,7 +125,7 @@ export default function WorldDetailPage() {
                             <Clock className="h-3 w-3" /> {lesson.durationMinutes} min
                           </span>
                           <span className="flex items-center gap-1 text-[var(--accent-text)]">
-                            <Headphones className="h-3 w-3" /> Telugu Audio
+                            <Headphones className="h-3 w-3" /> {activeLocale.name} Audio
                           </span>
                           <span className="font-semibold text-[var(--accent-text)]">+{lesson.xpReward} XP</span>
                         </div>

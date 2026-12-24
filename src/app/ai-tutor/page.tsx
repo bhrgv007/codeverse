@@ -133,9 +133,11 @@ export default function AiTutorPage() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <Badge variant="violet" className="mb-1.5">
-              <Sparkles className="h-3 w-3" /> Conversational Telugu Mentor
+              <Sparkles className="h-3 w-3" /> Conversational {activeLocale.name} Mentor
             </Badge>
-            <h1 className="text-xl font-bold sm:text-2xl">AI Telugu Teacher</h1>
+            <h1 className="text-xl font-bold sm:text-2xl">
+              {activeLang === "en" ? "AI Coding Tutor" : `AI ${activeLocale.name} Teacher`}
+            </h1>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button
@@ -230,7 +232,7 @@ export default function AiTutorPage() {
           {loading && (
             <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
               <Bot className="h-4 w-4 animate-pulse text-[var(--accent-text)]" />
-              Preparing Telugu explanation...
+              Preparing {activeLocale.name} explanation...
             </div>
           )}
         </div>

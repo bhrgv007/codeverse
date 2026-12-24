@@ -118,6 +118,8 @@ export default function InterviewsPage() {
     resetCard(idx + 1);
   };
 
+  const { progress } = useCodeVerse();
+  const activeLang = progress.settings.language ?? "en";
   const mm = Math.floor(seconds / 60);
   const ss = String(seconds % 60).padStart(2, "0");
 
@@ -130,7 +132,7 @@ export default function InterviewsPage() {
               Mock Interview Arena
             </h1>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              Practice answering real English engineering questions under a gentle timer, then compare against the model answer and Telugu mentor tip.
+              Practice answering real English engineering questions under a gentle timer, then compare against the model answer and coach tip.
             </p>
           </div>
           <div className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1.5 font-mono-code text-xs tabular-nums">
@@ -202,7 +204,7 @@ export default function InterviewsPage() {
               className="inline-flex items-center gap-1.5 rounded-[10px] border border-[var(--border-strong)] bg-[var(--bg-elevated)] px-4 py-2 text-xs font-semibold hover:bg-[var(--bg-surface-hover)]"
             >
               {revealed ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />}
-              {revealed ? "Hide Model Answer" : "Reveal Model Answer & Telugu Tip"}
+              {revealed ? "Hide Model Answer" : "Reveal Model Answer & Coach Tip"}
             </button>
             <button
               onClick={() => resetCard(idx)}
@@ -220,12 +222,14 @@ export default function InterviewsPage() {
                   {current.modelAnswer}
                 </p>
               </div>
-              <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.07] p-4">
-                <p className="text-xs font-semibold text-[var(--status-warn)]">Telugu Coach Tip</p>
-                <p className="font-telugu mt-1.5 text-sm leading-relaxed text-[var(--text-primary)]">
-                  {current.teluguTip}
-                </p>
-              </div>
+              {activeLang === "te" && (
+                <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.07] p-4">
+                  <p className="text-xs font-semibold text-[var(--status-warn)]">Telugu Coach Tip</p>
+                  <p className="font-telugu mt-1.5 text-sm leading-relaxed text-[var(--text-primary)]">
+                    {current.teluguTip}
+                  </p>
+                </div>
+              )}
 
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
                 <span className="text-xs text-[var(--text-muted)]">How did you do? (+25 XP first review)</span>

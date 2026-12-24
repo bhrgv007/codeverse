@@ -77,7 +77,7 @@ export default function LoginPage() {
             <Badge variant="cyan">Local / Supabase</Badge>
           </div>
           <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
-            Sign in to continue your Telugu-first coding journey. When Supabase env vars are not set, progress persists locally in your browser.
+            Sign in to continue your multilingual coding journey across English, Telugu, Hindi, Tamil, Kannada, and Malayalam. When Supabase env vars are not set, progress persists locally in your browser.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">

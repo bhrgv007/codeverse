@@ -61,6 +61,7 @@ export default function DashboardPage() {
 
   const maxWeeklyXp = Math.max(100, ...progress.streak.weeklyHistory.map((d) => d.xp));
   const displayName = user?.name?.split(" ")[0] ?? "Learner";
+  const activeLang = progress.settings.language ?? "en";
 
   return (
     <AppShell>
@@ -220,7 +221,7 @@ export default function DashboardPage() {
                       progress.completedLessonIds.length > 0 ? "text-[var(--status-ok)]" : "text-slate-600"
                     }`}
                   />
-                  <span className="text-xs">Complete 1 Telugu lesson</span>
+                  <span className="text-xs">Complete 1 lesson</span>
                 </div>
                 <div className="flex items-center gap-2.5 rounded-xl bg-[var(--bg-elevated)] p-3">
                   <CheckCircle2
@@ -265,8 +266,8 @@ export default function DashboardPage() {
                   </span>
                 </div>
                 <h2 className="mt-2 text-base font-bold text-[var(--text-primary)]">{featured.title}</h2>
-                <p className="font-telugu mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                  {featured.teluguExplanation}
+                <p className={`mt-1 text-xs leading-relaxed text-[var(--text-secondary)] ${activeLang === "te" ? "font-telugu" : ""}`}>
+                  {activeLang === "te" ? featured.teluguExplanation : featured.englishSummary}
                 </p>
               </div>
               <div className="flex shrink-0 flex-wrap gap-2">
@@ -331,8 +332,8 @@ export default function DashboardPage() {
                   className="block rounded-xl bg-[var(--bg-elevated)] p-3 hover:bg-[var(--bg-surface-hover)]"
                 >
                   <p className="text-xs font-semibold">{n.topic}</p>
-                  <p className="font-telugu mt-0.5 line-clamp-1 text-[11px] text-[var(--text-muted)]">
-                    {n.oneLineTelugu}
+                  <p className={`mt-0.5 line-clamp-1 text-[11px] text-[var(--text-muted)] ${activeLang === "te" ? "font-telugu" : ""}`}>
+                    {activeLang === "te" ? n.oneLineTelugu : n.englishDefinition}
                   </p>
                 </Link>
               ))}

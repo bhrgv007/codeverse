@@ -62,7 +62,7 @@ export default function SignupPage() {
         <div className="cv-card p-6 sm:p-8">
           <h1 className="text-xl font-bold text-[var(--text-primary)]">Create your CodeVerse account</h1>
           <p className="mt-1.5 text-xs text-[var(--text-secondary)]">
-            Start earning XP, keeping streaks, and learning CS & AI in Telugu.
+            Start earning XP, keeping streaks, and learning CS &amp; AI in your preferred language.
           </p>
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>

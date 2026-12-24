@@ -6,10 +6,13 @@ import { Badge, DifficultyBadge } from "@/components/ui/primitives";
 import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
 import { FLASHCARDS, REVISION_NOTES } from "@/data/revision";
 import { computeNextSrs, countDueFlashcards, loadSrsMap, saveSrsMap, type SrsMap } from "@/lib/srs";
+import { TEACHING_LOCALES } from "@/lib/locales";
 import { Bookmark, BookmarkCheck, CheckCircle2, Download, Search, RotateCw } from "lucide-react";
 
 export default function RevisionPage() {
   const { progress, toggleBookmarkNote, toggleUnderstoodNote, reviewFlashcard, pushToast } = useCodeVerse();
+  const activeLang = progress.settings.language ?? "en";
+  const activeLocale = TEACHING_LOCALES.find((l) => l.code === activeLang) ?? TEACHING_LOCALES[0];
   const [tab, setTab] = useState<"notes" | "flashcards">("notes");
   const [query, setQuery] = useState("");
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
@@ -68,7 +71,7 @@ export default function RevisionPage() {
           <div className="min-w-0">
             <h1 className="text-2xl font-bold tracking-[-0.025em] sm:text-3xl">Revision Center</h1>
             <p className="mt-1 text-sm text-[var(--text-secondary)]">
-              2-minute memory notes, Telugu summaries, interview definitions, bookmarks, and spaced-repetition flashcards.
+              2-minute memory notes, {activeLocale.name} summaries, interview definitions, bookmarks, and spaced-repetition flashcards.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -157,8 +160,8 @@ export default function RevisionPage() {
                             )}
                           </button>
                         </div>
-                        <p className="font-telugu mt-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-xs text-[var(--text-primary)]">
-                          {n.oneLineTelugu}
+                        <p className={`mt-2.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-3 text-xs text-[var(--text-primary)] ${activeLang === "te" ? "font-telugu" : ""}`}>
+                          {activeLang === "te" ? n.oneLineTelugu : n.englishDefinition}
                         </p>
                         <p className="mt-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
                           {n.englishDefinition}
@@ -208,14 +211,16 @@ export default function RevisionPage() {
                 <>
                   <p className="text-lg font-bold sm:text-xl">{activeCard.front}</p>
                   <p className="mt-4 inline-flex items-center gap-1.5 text-xs text-[var(--text-muted)]">
-                    <RotateCw className="h-3.5 w-3.5" /> Tap card to reveal Telugu + English answer
+                    <RotateCw className="h-3.5 w-3.5" /> Tap card to reveal {activeLocale.name} + English answer
                   </p>
                 </>
               ) : (
                 <div className="space-y-3">
-                  <p className="font-telugu text-sm font-medium text-[var(--text-primary)] sm:text-base">
-                    {activeCard.backTelugu}
-                  </p>
+                  {activeLang === "te" && (
+                    <p className="font-telugu text-sm font-medium text-[var(--text-primary)] sm:text-base">
+                      {activeCard.backTelugu}
+                    </p>
+                  )}
                   <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
                     {activeCard.backEnglish}
                   </p>

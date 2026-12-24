@@ -200,7 +200,7 @@ export default function ChallengesPage() {
                     <p className="text-xs text-[var(--text-secondary)]">
                       {finished.score >= Math.ceil(finished.total * 0.6)
                         ? `Boss defeated! +${active.xpReward} XP awarded.`
-                        : "Review the Telugu explanations above and try a rematch."}
+                        : "Review the explanations above and try a rematch."}
                     </p>
                   </div>
                 </div>

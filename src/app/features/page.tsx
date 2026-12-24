@@ -18,12 +18,12 @@ const FEATURE_BLOCKS = [
   {
     icon: Languages,
     title: "Strict Language Separation",
-    desc: "Every button, dashboard metric, and technical term stays in crisp English to prepare you for real engineering teams. Every explanation uses natural conversational Telugu (~80% TE / 20% EN) paired with English interview definitions.",
+    desc: "Every button, dashboard metric, and technical term stays in crisp English to prepare you for real engineering teams. Explanations adapt across English, Telugu, Hindi, Tamil, Kannada, and Malayalam paired with English interview definitions.",
     tag: "Core Philosophy",
   },
   {
     icon: Headphones,
-    title: "Telugu Audio Teaching Engine",
+    title: "Multilingual Audio Teaching Engine",
     desc: "Built on a swappable TTS provider abstraction. Supports Play/Pause, Replay, 0.75x–1.5x speed, synchronized paragraph highlighting, transcript reading, and honest fallback to text-only mode when audio is unavailable.",
     tag: "Audio First",
   },
@@ -35,7 +35,7 @@ const FEATURE_BLOCKS = [
   },
   {
     icon: Bot,
-    title: "AI Telugu Teacher",
+    title: "AI Coding Tutor",
     desc: "Powered by server-side open-source LLM routes (Ollama / vLLM / OpenRouter open-weight models) with rate limiting. Explains code line-by-line, gives hints before revealing answers, runs mock interviews, and falls back honestly to a built-in zero-AI bilingual engine.",
     tag: "AI Mentorship",
   },
@@ -54,7 +54,7 @@ const FEATURE_BLOCKS = [
   {
     icon: FolderGit2,
     title: "Project-Based Learning",
-    desc: "Build Beginner (Calculator, Expense Tracker), Intermediate (OOP Student System, FastAPI REST API), and Advanced (RAG Telugu Chatbot, AI Agent) projects with step-by-step Telugu guides.",
+    desc: "Build Beginner (Calculator, Expense Tracker), Intermediate (OOP Student System, FastAPI REST API), and Advanced (RAG Chatbot, AI Agent) projects with step-by-step guided walkthroughs.",
     tag: "Portfolio Ready",
   },
   {
@@ -76,7 +76,7 @@ export default function FeaturesPage() {
             Everything you need to go from <span className="cv-gradient-text">zero to AI Engineer</span>
           </h1>
           <p className="mt-4 text-base text-[var(--text-secondary)]">
-            CodeVerse combines Duolingo-style motivation, Linear-grade visual craft, and deep Computer Science mentorship designed specifically for Telugu-speaking learners.
+            CodeVerse combines focused practice, clean visual craft, and CS mentorship across English, Telugu, Hindi, Tamil, Kannada, and Malayalam.
           </p>
         </div>
 

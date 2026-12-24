@@ -75,3 +75,6 @@ export async function middleware(request: NextRequest) {
 export const config = {
   matcher: ["/admin/:path*"],
 };
+
+/** Middleware uses the Supabase server client with cookie handling; Node.js runtime is most reliable. */
+export const runtime = "nodejs";
