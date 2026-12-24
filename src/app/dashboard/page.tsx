@@ -93,6 +93,12 @@ export default function DashboardPage() {
                   {completedCount === 0 ? "Start lesson 1" : "Continue Learning"}
                 </Link>
                 <Link
+                  href="/reels"
+                  className="inline-flex items-center gap-2 rounded-xl border border-[var(--accent)]/40 bg-[var(--accent-soft)] px-4 py-2.5 text-sm font-semibold text-[var(--accent-text)] hover:bg-[var(--bg-surface-hover)]"
+                >
+                  60s Concept Reels
+                </Link>
+                <Link
                   href="/arcade"
                   className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-semibold hover:bg-[var(--bg-surface-hover)]"
                 >

@@ -2,9 +2,10 @@
 
 import React, { useState } from "react";
 import type { Lesson } from "@/types/codeverse";
-import { X, ChevronLeft, ChevronRight, Sparkles, Volume2, Code2, Lightbulb, Briefcase } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, Sparkles, Volume2, Code2, Lightbulb, Briefcase, Eye } from "lucide-react";
 import { Badge } from "@/components/ui/primitives";
 import { useCodeVerse } from "@/components/providers/CodeVerseProvider";
+import { TEACHING_LOCALES } from "@/lib/locales";
 
 export function ReelModeModal({
   lesson,
@@ -16,8 +17,11 @@ export function ReelModeModal({
   onClose: () => void;
 }) {
   const { progress } = useCodeVerse();
+  const activeLang = progress.settings.language ?? "en";
+  const activeLocale = TEACHING_LOCALES.find((l) => l.code === activeLang) ?? TEACHING_LOCALES[0];
   const [step, setStep] = useState(0);
   const [speaking, setSpeaking] = useState(false);
+  const [revealed, setRevealed] = useState(false);
 
   if (!open) return null;
 
@@ -65,10 +69,7 @@ export function ReelModeModal({
     if (!text || speaking) return;
     setSpeaking(true);
     try {
-      const voice =
-        progress.settings.preferredTeluguVoice.startsWith("te-IN-")
-          ? progress.settings.preferredTeluguVoice
-          : "te-IN-ShrutiNeural";
+      const voice = activeLocale.edgeVoiceFemale;
       const res = await fetch("/api/tts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -95,7 +96,7 @@ export function ReelModeModal({
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text);
-      u.lang = "te-IN";
+      u.lang = activeLocale.ttsLocale;
       u.onend = () => setSpeaking(false);
       u.onerror = () => setSpeaking(false);
       window.speechSynthesis.speak(u);
@@ -156,9 +157,19 @@ export function ReelModeModal({
               <pre className="overflow-x-auto rounded-2xl border border-white/10 bg-[#050811] p-3.5 font-mono-code text-[11px] leading-5 text-cyan-200">
                 {current.code}
               </pre>
-              <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 py-2 font-mono-code text-[11px] text-emerald-200">
-                &gt; {current.output}
-              </div>
+              {revealed ? (
+                <div className="rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 py-2 font-mono-code text-[11px] text-emerald-200">
+                  &gt; {current.output}
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setRevealed(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-indigo-500"
+                >
+                  <Eye className="h-3.5 w-3.5" /> Predict &amp; Reveal Output
+                </button>
+              )}
             </div>
           )}
           <p className="font-telugu text-base font-medium leading-relaxed text-slate-100">
@@ -187,7 +198,7 @@ export function ReelModeModal({
             className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-indigo-600 py-2.5 text-xs font-bold text-white shadow-lg transition hover:bg-indigo-500"
           >
             <Volume2 className="h-4 w-4" />
-            {speaking ? "Speaking Telugu..." : "Listen (Telugu Voice)"}
+            {speaking ? `Speaking ${activeLocale.name}...` : `Listen (${activeLocale.name})`}
           </button>
 
           <button
