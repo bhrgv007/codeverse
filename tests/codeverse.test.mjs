@@ -255,3 +255,17 @@ test("Daily Dabba bot API, certificate verify API & Employer Board preview exist
     assert.ok(fs.existsSync(path.join(root, rel)), `Missing ${rel}`);
   }
 });
+
+test("every Concept Card has complete 6-language native packs (en, te, hi, ta, kn, ml)", () => {
+  const txt = fs.readFileSync(path.join(root, "src/data/concept-cards.ts"), "utf8");
+  const cardCount = (txt.match(/usedInProduct:\s*"/g) || []).length;
+  assert.ok(cardCount >= 6, `Expected >= 6 fundamental concept cards, found ${cardCount}`);
+  for (const locale of ["en", "te", "hi", "ta", "kn", "ml"]) {
+    const count = (txt.match(new RegExp(`^\\s*${locale}:\\s*\\{`, "gm")) || []).length;
+    assert.equal(
+      count,
+      cardCount,
+      `Locale '${locale}' has ${count}/${cardCount} concept card packs`
+    );
+  }
+});

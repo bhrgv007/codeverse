@@ -69,6 +69,8 @@ export default function ReelsFeedPage() {
   const [loadingAudio, setLoadingAudio] = useState(false);
   const [playingId, setPlayingId] = useState<string | null>(null);
   const [learnedIds, setLearnedIds] = useState<string[]>([]);
+  const [translatedReelMap, setTranslatedReelMap] = useState<Record<string, { hook: string; analogy: string }>>({});
+  const [translatingReel, setTranslatingReel] = useState(false);
 
   useEffect(() => {
     try {
@@ -141,10 +143,65 @@ export default function ReelsFeedPage() {
 
   const reels = source === "fundamentals" ? fundamentalReels : lessonReels;
   const reel = reels[index % reels.length];
+  const translatedOverride =
+    source === "lessons" && activeLang !== "en" && activeLang !== "te"
+      ? translatedReelMap[`${activeLang}:${reel.id}`]
+      : undefined;
+  const activeHook = translatedOverride?.hook ?? reel.hook;
+  const activeAnalogy = translatedOverride?.analogy ?? reel.analogy;
   const isLearned = learnedIds.includes(reel.id);
   const bookmarked = reel.lessonId ? progress.bookmarkedLessonIds.includes(reel.lessonId) : false;
   const currentBeatMeta = BEAT_META[beat];
   const BeatIcon = currentBeatMeta.icon;
+
+  const translateLessonReel = async () => {
+    if (translatingReel || activeLang === "en" || activeLang === "te") return;
+    const key = `${activeLang}:${reel.id}`;
+    const cacheKey = `cv_reel_i18n_v1:${key}`;
+    try {
+      const cached = window.localStorage.getItem(cacheKey);
+      if (cached) {
+        const parsed = JSON.parse(cached) as { hook: string; analogy: string };
+        setTranslatedReelMap((prev) => ({ ...prev, [key]: parsed }));
+        return;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    setTranslatingReel(true);
+    try {
+      const r1 = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: reel.hook, targetLanguage: activeLocale.name }),
+      });
+      const d1 = await r1.json();
+      const r2 = await fetch("/api/translate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: reel.analogy, targetLanguage: activeLocale.name }),
+      });
+      const d2 = await r2.json();
+      if (r1.ok && d1.translated) {
+        const payload = {
+          hook: String(d1.translated),
+          analogy: r2.ok && d2.translated ? String(d2.translated) : reel.analogy,
+        };
+        setTranslatedReelMap((prev) => ({ ...prev, [key]: payload }));
+        try {
+          window.localStorage.setItem(cacheKey, JSON.stringify(payload));
+        } catch {
+          // ignore quota
+        }
+      } else {
+        pushToast("Translation unavailable", `Showing English for ${activeLocale.name} right now.`, "warning");
+      }
+    } catch {
+      pushToast("Translation failed", "Check connection and try again.", "warning");
+    } finally {
+      setTranslatingReel(false);
+    }
+  };
 
   // Auto-advance beats during 60s playback mode
   useEffect(() => {
@@ -203,8 +260,8 @@ export default function ReelsFeedPage() {
   };
 
   const spokenText = [
-    reel.hook,
-    beat === 2 ? reel.mistake : reel.analogy,
+    activeHook,
+    beat === 2 ? reel.mistake : activeAnalogy,
     beat === 3 ? reel.takeaway : "",
   ]
     .filter(Boolean)
@@ -417,8 +474,19 @@ export default function ReelsFeedPage() {
                     activeLang === "te" ? "font-telugu" : ""
                   }`}
                 >
-                  {reel.hook}
+                  {activeHook}
                 </p>
+                {source === "lessons" && activeLang !== "en" && activeLang !== "te" && !translatedOverride && (
+                  <button
+                    type="button"
+                    onClick={translateLessonReel}
+                    disabled={translatingReel}
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-surface)] px-3 py-1.5 text-[11px] font-semibold text-[var(--accent-text)] hover:bg-[var(--bg-surface-hover)] disabled:opacity-60"
+                  >
+                    {translatingReel ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
+                    {translatingReel ? `Translating to ${activeLocale.name}...` : `Translate to ${activeLocale.nativeName}`}
+                  </button>
+                )}
                 <div className="rounded-xl border border-amber-500/25 bg-amber-500/[0.08] p-4">
                   <p className="flex items-center gap-1.5 text-xs font-semibold text-[var(--status-warn)]">
                     <Lightbulb className="h-3.5 w-3.5" /> Everyday Analogy
@@ -428,7 +496,7 @@ export default function ReelsFeedPage() {
                       activeLang === "te" ? "font-telugu" : ""
                     }`}
                   >
-                    {reel.analogy}
+                    {activeAnalogy}
                   </p>
                 </div>
               </div>
